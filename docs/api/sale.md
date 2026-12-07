@@ -3,7 +3,7 @@
 Endpoints para gerenciar vendas: abrir um carrinho, adicionar itens e pagamentos, e finalizar ou cancelar a venda. A venda organiza o que foi vendido — o pagamento financeiro é feito separadamente via `POST /transaction`.
 
 !!! warning "Autenticação"
-    Todas as requisições exigem Basic Auth. Use as credenciais configuradas no TEF IP (`admin` / senha definida na instalação).
+    Use as credenciais configuradas no TEF IP. Veja [Autenticação da API](../comportamento.md#autenticacao-da-api).
 
 !!! info "Fluxo de venda"
     Uma venda segue a sequência: **iniciar** → **adicionar itens** → **adicionar pagamentos** → **finalizar** (ou **cancelar**). Apenas uma venda pode estar ativa por vez.

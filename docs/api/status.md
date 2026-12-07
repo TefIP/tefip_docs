@@ -3,7 +3,7 @@
 Endpoints para monitorar a saúde do servidor TEF IP, consultar informações do dispositivo e reiniciar o aplicativo remotamente. Estes endpoints são sempre seguros de chamar — respondem mesmo durante pagamentos em andamento.
 
 !!! warning "Autenticação"
-    Todas as requisições exigem Basic Auth. Use as credenciais configuradas no TEF IP (`admin` / senha definida na instalação).
+    Use as credenciais configuradas no TEF IP. Veja [Autenticação da API](../comportamento.md#autenticacao-da-api).
 
 !!! tip "Disponíveis mesmo durante operações"
     `GET /status`, `GET /info` e `POST /restart` respondem normalmente mesmo quando há uma operação em andamento (`isBusy=true`). Use-os livremente para monitorar o estado do servidor sem risco de `503`.
@@ -103,8 +103,8 @@ Retorna informações detalhadas sobre o aplicativo e o dispositivo, incluindo o
   "build": "42",
   "platform": "android",
   "locale": "pt_BR",
-  "timeZone": "America/Sao_Paulo",
-  "mode": "production",
+  "timeZone": "-03",
+  "mode": "Release",
   "isActive": true,
   "isBusy": false
 }
@@ -118,12 +118,12 @@ Retorna informações detalhadas sobre o aplicativo e o dispositivo, incluindo o
 | `platform` | string | Plataforma do dispositivo (`android`, `windows`, etc.) |
 | `locale` | string | Locale configurado no dispositivo |
 | `timeZone` | string | Fuso horário do dispositivo |
-| `mode` | string | Modo de operação (`production`, `emulator`) |
+| `mode` | string | Modo de compilação (`Release`, `Profile` ou `Debug`) |
 | `isActive` | bool | `true` quando o app está em primeiro plano |
 | `isBusy` | bool | `true` quando há uma operação em andamento (pagamento, impressão) |
 
 !!! tip "Monitorando isBusy"
-    Use `isBusy` para saber se o terminal está livre antes de enviar uma nova operação. Requisições enviadas enquanto `isBusy` é `true` serão rejeitadas com `503`.
+    Use `isBusy` para saber se há uma operação exclusiva em andamento. As rotas sujeitas ao bloqueio retornam `503` enquanto ele estiver ativo.
 
 !!! info "Saiba mais"
     Veja [Comportamento → Servidor ocupado](../comportamento.md#servidor-ocupado) para entender como o servidor lida com operações simultâneas.

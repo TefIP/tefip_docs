@@ -3,7 +3,7 @@
 Endpoints para imprimir imagens, comprovantes formatados e cupons fiscais (XML/DANFE) na impressora do terminal.
 
 !!! warning "Autenticação"
-    Todas as requisições exigem Basic Auth. Use as credenciais configuradas no TEF IP (`admin` / senha definida na instalação).
+    Use as credenciais configuradas no TEF IP. Veja [Autenticação da API](../comportamento.md#autenticacao-da-api).
 
 !!! info "Bloqueio durante impressão"
     Todos os endpoints de impressão definem `isBusy = true` enquanto a operação está em andamento. Novas requisições que verificam o estado ocupado serão rejeitadas com `503`.
@@ -37,6 +37,8 @@ Para que a impressão ocorra sem erros, o XML deve:
 ---
 
 ## POST /print/image
+
+Envie os bytes brutos da imagem. Na fila de ordens, `POST /card` com `type: print_image` usa um corpo JSON e recebe a imagem em base64 no campo `payload.image`. Veja [Imagens na fila de ordens](../comportamento.md#imagens-na-fila-de-ordens).
 
 Imprime uma imagem diretamente na impressora do terminal.
 
@@ -424,17 +426,8 @@ Texto puro com as tags ACBr.
 === "Dart"
 
     ```dart
-    // TODO: o SDK Dart ainda não expõe método para ACBr — usando http diretamente
-    import 'package:http/http.dart' as http;
-
-    final layout = '</ce><n>TEF IP</n>\n</ae>Obrigado pela compra!\n</linha_simples>';
-    await http.post(
-      Uri.parse('http://localhost:9050/print/acbr'),
-      headers: {
-        'Authorization': 'Basic ${base64Encode(utf8.encode('admin:1234'))}',
-        'Content-Type': 'text/plain',
-      },
-      body: layout,
+    await TefIP.instance.printAcbr.post(
+      content: '</ce><n>TEF IP</n>\n</ae>Obrigado pela compra!\n</linha_simples>',
     );
     ```
 

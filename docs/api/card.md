@@ -1,0 +1,774 @@
+# Fila de Ordens
+
+Endpoints para enfileirar comandos que o operador executa no terminal: cobrança, estorno, impressão, pergunta, notificação e exibição. Cada comando vira uma **ordem** na tela inicial do TEF IP. A ordem não é executada automaticamente: o operador toca nela quando estiver pronto. Uma falha devolve a ordem para a fila com a mensagem do motivo.
+
+!!! warning "Autenticação"
+    Use as credenciais configuradas no TEF IP. Veja [Autenticação da API](../comportamento.md#autenticacao-da-api).
+
+---
+
+## Como funciona
+
+O PDV cria a ordem com um `referenceId` próprio e usa essa mesma referência para acompanhar a ordem:
+
+| Ação | Requisição |
+|------|------------|
+| Criar | `POST /card` |
+| Consultar | `GET /card/{referenceId}` |
+| Cancelar uma ordem pendente | `DELETE /card/{referenceId}` |
+| Concluir por fora do terminal | `POST /card/{referenceId}/complete` |
+| Estornar a cobrança de uma ordem | `POST /card` com `type: "reversal"` e `payload.cardReferenceId` |
+
+O `id` da resposta é gerado pelo terminal e é apenas informativo: nenhuma requisição o usa.
+
+- **Referência na URL:** codifique o `referenceId` para URL (percent-encoding). Espaço vira `%20`, `/` vira `%2F`, `#` vira `%23`, `?` vira `%3F` e `%` vira `%25`. Por exemplo, a referência `Mesa 12/A` fica `/card/Mesa%2012%2FA`. As referências `.` e `..` não podem ser usadas na URL.
+- **Limite do corpo:** qualquer requisição em `/card` aceita corpo de até **1 MiB**. Acima disso, a resposta é `400`, inclusive em `GET`, `DELETE` e `/complete`.
+- **Servidor ocupado:** as rotas `/card` respondem mesmo com um pagamento em andamento — não recebem o `503` de [servidor ocupado](../comportamento.md#servidor-ocupado). A cobrança de uma ordem, quando o operador a executa, continua sujeita ao bloqueio de pagamento.
+- **Tela do terminal:** no Android, `POST /card` e `POST /card/{referenceId}/complete` acordam a tela. `GET` e `DELETE` não acordam, então a consulta periódica não liga o visor.
+- **Retenção:** a ordem e o seu `referenceId` ficam guardados até a limpeza automática — **7 dias** após o estado final para ordens não financeiras e **90 dias** para `payment` e `reversal`. Depois disso, a consulta responde `404`.
+
+!!! info "Origem das transações da fila"
+    Cobranças e estornos executados pela fila são registrados no histórico com `chargeOrigin` / `reversalOrigin` igual a `terminal`, porque quem os executa é o operador. A fila não usa o cabeçalho `X-Caller-Name`. Veja [Transações](transaction.md#identificacao-da-origem).
+
+---
+
+## POST /card
+
+Cria uma ordem na fila do terminal.
+
+**Corpo da requisição**
+
+```json
+{
+  "referenceId": "PDV-PAG-001",
+  "type": "payment",
+  "description": "Mesa 12",
+  "payload": {
+    "amount": 60.00,
+    "tPag": "03",
+    "installments": 1,
+    "installmentType": "single"
+  }
+}
+```
+
+| Campo | Tipo | Obrigatório | Descrição |
+|-------|------|:-----------:|-----------|
+| `referenceId` | string | Sim | Chave de idempotência do PDV, de 1 a 64 caracteres, única por terminal enquanto a ordem existir |
+| `type` | string | Sim | Tipo da ordem (ver tabela abaixo) |
+| `description` | string | Não | Texto exibido na ordem para o operador, até 80 caracteres. Nunca é registrado em log |
+| `payload` | object | Sim | Conteúdo da ordem; o formato depende de `type` |
+
+**Tipos de ordem**
+
+| `type` | O que o operador executa | `payload` |
+|--------|--------------------------|-----------|
+| `payment` | Cobrança | [Pagamento](#pagamento-payment) |
+| `reversal` | Estorno de uma transação deste terminal | [Estorno](#estorno-reversal) |
+| `print_text` | Impressão de texto formatado | Mesmo corpo de [`POST /print/text`](print.md) em `content` |
+| `print_image` | Impressão de imagem | `image` em base64 |
+| `print_xml` | Impressão de DANFE a partir do XML | `xml` |
+| `print_acbr` | Impressão de layout ACBr | `content` |
+| `ask` | Pergunta ao operador | Mesmo corpo de [`POST /ask`](ask.md) |
+| `ask_form` | Formulário ao operador | Mesmo corpo de [`POST /ask/form`](ask.md) |
+| `notification` | Notificação local | Mesmo corpo de [`POST /notification`](notification.md) |
+| `display_text` | Texto em tela cheia | Mesmo corpo de [`POST /display/text`](display.md) |
+| `display_image` | Imagem em tela cheia | `image` (URL ou base64) e `showCloseButton` |
+
+!!! tip "Reenvio idempotente"
+    Use um novo `referenceId` para cada nova ordem. Reenviar o **mesmo corpo** com a mesma referência devolve a ordem existente com `200`, sem criar outra. Reutilizar a referência com um **corpo diferente** retorna `409`. Assim, o PDV pode repetir com segurança um `POST /card` cuja resposta se perdeu.
+
+### Pagamento (`payment`)
+
+```json
+{
+  "referenceId": "PDV-PAG-002",
+  "type": "payment",
+  "description": "Pedido 42",
+  "payload": {
+    "amount": 150.00,
+    "tPag": "03",
+    "installments": 3,
+    "installmentType": "seller"
+  }
+}
+```
+
+| Campo | Tipo | Obrigatório | Descrição |
+|-------|------|:-----------:|-----------|
+| `amount` | number | Sim | Valor em reais, mínimo `0.01`, com no máximo duas casas decimais (como em `/transaction`) |
+| `tPag` | string | Não | `03` crédito, `04` débito, `10` vale alimentação, `11` vale refeição, `13` vale combustível, `17` PIX |
+| `installments` | int | Não | Número de parcelas (padrão: `1`). Com `installmentType` `single`, a cobrança é feita em uma parcela |
+| `installmentType` | string | Não | `single` à vista (padrão), `seller` parcelado sem juros, `buyer` parcelado com juros |
+| `details` | object | Não | Parâmetros da adquirente, como em `/transaction` |
+
+- Sem `tPag` (ausente ou `null`), o terminal abre a tela "Forma de pagamento" quando o operador toca na ordem, e a cobrança é à vista.
+- `installmentType` `seller` ou `buyer` exige `tPag`; sem ele, a resposta é `400` e a ordem não é criada.
+- Qualquer outro `tPag` (como `01`, `02`, `05`, `99` ou texto vazio) responde `400` e a ordem não é criada.
+- O operador pode cobrar várias ordens de pagamento juntas em uma única transação. Nesse caso, todas as ordens do grupo compartilham o mesmo `result.charge`.
+
+### Estorno (`reversal`)
+
+Informe **exatamente um** alvo. O alvo é resolvido na criação da ordem.
+
+Pela ordem de pagamento:
+
+```json
+{
+  "referenceId": "PDV-EST-001",
+  "type": "reversal",
+  "description": "Estornar a cobrança da mesa 12",
+  "payload": { "cardReferenceId": "PDV-PAG-001" }
+}
+```
+
+Pela transação:
+
+```json
+{
+  "referenceId": "PDV-EST-002",
+  "type": "reversal",
+  "description": "Estornar a cobrança do pedido 42",
+  "payload": { "transactionReferenceId": "PDV-TRANSACAO-042" }
+}
+```
+
+| Campo | Descrição |
+|-------|-----------|
+| `cardReferenceId` | `referenceId` de uma ordem de pagamento deste terminal já concluída por uma cobrança |
+| `transactionReferenceId` | Referência de uma única transação deste terminal (`409` se houver mais de uma) |
+
+### Impressão (`print_text`, `print_image`, `print_xml`, `print_acbr`)
+
+```json
+{
+  "referenceId": "PDV-IMP-001",
+  "type": "print_text",
+  "description": "Imprimir a senha de retirada",
+  "payload": {
+    "content": [
+      { "line": { "content": "Retirada de pedidos", "customization": { "font_size": 16, "alignment": 1 } } },
+      { "line": { "content": "Senha A042", "customization": { "font_size": 24, "alignment": 1 } } }
+    ]
+  }
+}
+```
+
+| `type` | `payload` |
+|--------|-----------|
+| `print_text` | `content`: JSON de impressão (lista ou objeto, como o corpo de `/print/text`). Texto é recusado |
+| `print_image` | `image`: imagem em base64, enviada à impressora como foi recebida (igual a `POST /print/image`). A ordem só confere que é base64 válido e não vazio; o único limite de tamanho é o do corpo (1 MiB) |
+| `print_xml` | `xml`: XML da nota fiscal, validado na criação |
+| `print_acbr` | `content`: layout ACBr, validado na criação |
+
+```json
+{
+  "referenceId": "PDV-IMP-004",
+  "type": "print_acbr",
+  "description": "Imprimir o pedido para retirada",
+  "payload": { "content": "</ce><n>Pedido 42</n>\nRetire no balcão" }
+}
+```
+
+### Pergunta e formulário (`ask`, `ask_form`)
+
+O `payload` é o mesmo corpo de [`POST /ask`](ask.md) e [`POST /ask/form`](ask.md). As respostas do operador aparecem em `result.answers`.
+
+```json
+{
+  "referenceId": "PDV-PER-001",
+  "type": "ask",
+  "description": "Escolher o modo de entrega",
+  "payload": {
+    "parameters": { "showCancelButton": true },
+    "question": {
+      "id": 1,
+      "type": "LIST",
+      "question": "Como o pedido será entregue?",
+      "required": true,
+      "options": [
+        { "id": 1, "name": "Retirada no balcão" },
+        { "id": 2, "name": "Entrega na mesa" }
+      ]
+    }
+  }
+}
+```
+
+```json
+{
+  "referenceId": "PDV-PER-002",
+  "type": "ask_form",
+  "description": "Informar os dados da entrega",
+  "payload": {
+    "parameters": { "buttonText": "Confirmar entrega", "showCancelButton": true },
+    "questions": [
+      { "id": 1, "type": "NUMBER", "question": "Qual é o número da mesa?", "required": true },
+      { "id": 2, "type": "TEXT", "question": "Alguma observação sobre a entrega?", "maxLength": 80 }
+    ]
+  }
+}
+```
+
+### Notificação (`notification`)
+
+Disponível nas versões do terminal com suporte a notificações locais; nas demais, a resposta é `501`.
+
+```json
+{
+  "referenceId": "PDV-NOT-001",
+  "type": "notification",
+  "description": "Avisar que o pedido está pronto",
+  "payload": {
+    "title": "Pedido 42",
+    "message": "O pedido está pronto para retirada no balcão."
+  }
+}
+```
+
+### Exibição (`display_text`, `display_image`)
+
+```json
+{
+  "referenceId": "PDV-TELA-001",
+  "type": "display_text",
+  "description": "Exibir instruções de retirada",
+  "payload": {
+    "content": [
+      { "line": { "content": "Pedido 42", "customization": { "font_size": 24, "alignment": 1 } } },
+      { "line": { "content": "Retire seu pedido no balcão.", "customization": { "font_size": 16, "alignment": 1 } } }
+    ],
+    "showCloseButton": true
+  }
+}
+```
+
+```json
+{
+  "referenceId": "PDV-TELA-003",
+  "type": "display_image",
+  "description": "Exibir uma imagem hospedada",
+  "payload": {
+    "image": "https://example.com/promocao.png",
+    "showCloseButton": true
+  }
+}
+```
+
+| Campo de `display_image` | Descrição |
+|--------------------------|-----------|
+| `image` | URL http(s) (até 2048 caracteres, sem usuário e senha) ou imagem em base64. A ordem guarda o valor como foi enviado e só valida o formato. Com URL, o terminal baixa a imagem quando a ordem é executada — até **20 MiB**, **15 segundos** e **8192 × 8192 pixels** — e, se o download falhar, a ordem termina com falha. Qualquer formato de imagem que o terminal leia é aceito |
+| `showCloseButton` | Exibe o botão de fechar sobre a imagem (padrão: `true`) |
+
+**Resposta — 201** (ordem criada) **/ 200** (reenvio do mesmo corpo)
+
+```json
+{
+  "id": "0193a5b4-7c1e-7d2a-9f00-000000000001",
+  "referenceId": "PDV-PAG-001",
+  "type": "payment",
+  "status": "pending",
+  "description": "Mesa 12",
+  "amount": 60.00,
+  "createdAt": 1763560000,
+  "updatedAt": 1763560000,
+  "lastAttempt": null
+}
+```
+
+Veja todos os campos em [Modelo da ordem](#modelo-da-ordem).
+
+**Resposta — 409** (referência reutilizada com outro corpo)
+
+```json
+{ "code": 409, "message": "referenceId já utilizado com dados diferentes" }
+```
+
+**Erros**
+
+| Código | Quando |
+|--------|--------|
+| `400` | JSON inválido, dados da ordem recusados (`"Requisição inválida: ..."`, incluindo `payload.tPag` fora dos valores aceitos ou parcelamento sem `tPag`), `payload` inválido de `ask`, `ask_form` e `display_text`, XML de `print_xml` ou layout de `print_acbr` inválidos, ou corpo maior que 1 MiB |
+| `404` | `"Transação de origem não encontrada"` — alvo do estorno inexistente |
+| `409` | `"referenceId já utilizado com dados diferentes"`, `"Terminal não ativado"` ou `"Referência de transação ambígua"` |
+| `500` | Corpo que não é um objeto JSON ou campo com tipo ou valor inválido (`"Erro inesperado ocorreu!"`) |
+| `501` | Ordem `notification` em uma versão do terminal sem notificações |
+
+```json
+{
+  "code": 400,
+  "message": "Requisição inválida: payload.tPag é obrigatório quando payload.installmentType é seller ou buyer"
+}
+```
+
+### Exemplos de integração
+
+=== "cURL"
+
+    ```bash
+    curl -u admin:1234 \
+         -H "Content-Type: application/json" \
+         -X POST http://localhost:9050/card \
+         -d '{"referenceId":"PDV-PAG-001","type":"payment","description":"Mesa 12","payload":{"amount":60.00,"tPag":"03"}}'
+    ```
+
+=== "Dart"
+
+    ```dart
+    // pub.dev/packages/dart_tefip — configure uma vez; demais exemplos nesta página omitem esta etapa
+    TefIP.baseUrl = 'http://localhost:9050';
+    TefIP.username = 'admin';
+    TefIP.password = '1234';
+    final order = await TefIP.instance.card.post(
+      request: CardRequestModel.payment(
+        referenceId: 'PDV-PAG-001',
+        description: 'Mesa 12',
+        payload: CardPaymentPayloadModel(
+          amount: 60.00,
+          type: TefIPCardPaymentType.credit, // omita para o operador escolher no terminal
+        ),
+      ),
+    );
+    print(order.status); // TefIPCardStatus.pending
+    ```
+
+=== "JavaScript"
+
+    ```js
+    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
+    const res = await fetch('http://localhost:9050/card', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Basic ' + btoa('admin:1234'),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        referenceId: 'PDV-PAG-001',
+        type: 'payment',
+        description: 'Mesa 12',
+        payload: { amount: 60.00, tPag: '03' },
+      }),
+    });
+    const data = await res.json();
+    ```
+
+=== "PHP"
+
+    ```php
+    <?php
+    // TODO: pacote PHP ainda não criado — usando curl diretamente
+    $ch = curl_init('http://localhost:9050/card');
+    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
+        'referenceId' => 'PDV-PAG-001',
+        'type' => 'payment',
+        'description' => 'Mesa 12',
+        'payload' => ['amount' => 60.00, 'tPag' => '03'],
+    ]));
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    $response = json_decode(curl_exec($ch), true);
+    curl_close($ch);
+    ```
+
+=== "Ruby"
+
+    ```ruby
+    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
+    require 'net/http'
+    require 'json'
+
+    uri = URI('http://localhost:9050/card')
+    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
+    req.basic_auth('admin', '1234')
+    req.body = {
+      referenceId: 'PDV-PAG-001',
+      type: 'payment',
+      description: 'Mesa 12',
+      payload: { amount: 60.00, tPag: '03' }
+    }.to_json
+    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
+    data = JSON.parse(res.body)
+    ```
+
+**Ordens no SDK Dart**
+
+Cada tipo tem uma fábrica de `CardRequestModel`, que fixa o `type` e monta o `payload`:
+
+| `type` | Fábrica |
+|--------|---------|
+| `payment` | `CardRequestModel.payment(referenceId:, payload: CardPaymentPayloadModel(...))` |
+| `reversal` | `CardRequestModel.reversalByCard(referenceId:, cardReferenceId:)` ou `CardRequestModel.reversalByTransaction(referenceId:, transactionReferenceId:)` |
+| `print_text` | `CardRequestModel.printText(referenceId:, content:)` |
+| `print_image` | `CardRequestModel.printImage(referenceId:, image:)` |
+| `print_xml` | `CardRequestModel.printXml(referenceId:, xml:)` |
+| `print_acbr` | `CardRequestModel.printAcbr(referenceId:, content:)` |
+| `ask` | `CardRequestModel.ask(referenceId:, payload: AskSingleQuestionRequestModel(...))` |
+| `ask_form` | `CardRequestModel.askForm(referenceId:, payload: AskFormRequestModel(...))` |
+| `notification` | `CardRequestModel.notification(referenceId:, payload: NotificationRequestModel(...))` |
+| `display_text` | `CardRequestModel.displayText(referenceId:, payload: DisplayTextRequestModel(...))` |
+| `display_image` | `CardRequestModel.displayImage(referenceId:, payload: DisplayImageRequestModel(...))` |
+
+Todas aceitam `description:` opcional. `CardRequestModel.payment` lança `ArgumentError` antes de enviar a requisição quando `installmentType` é `seller` ou `buyer` sem `type`.
+
+---
+
+## GET /card/{referenceId}
+
+Consulta o estado e o resultado da ordem criada com este `referenceId`. Feita para consulta periódica: responde mesmo com um pagamento em andamento e não acorda a tela.
+
+**Parâmetros de rota**
+
+| Parâmetro | Tipo | Descrição |
+|-----------|------|-----------|
+| `referenceId` | string | O mesmo `referenceId` enviado no `POST /card` (não o `id` da resposta), codificado para URL |
+
+**Resposta — 200**
+
+```json
+{
+  "id": "0193a5b4-7c1e-7d2a-9f00-000000000001",
+  "referenceId": "PDV-0091",
+  "type": "payment",
+  "status": "completed",
+  "description": "Mesa 12",
+  "amount": 60.00,
+  "createdAt": 1763560000,
+  "updatedAt": 1763560100,
+  "lastAttempt": {
+    "attemptId": "0193a5b4-7c1e-7d2a-9f00-0000000000a1",
+    "outcome": "succeeded",
+    "message": null,
+    "finishedAt": 1763560100
+  },
+  "result": {
+    "charge": {
+      "transactionReferenceId": "0193a5b4-7c1e-7d2a-9f00-0000000000a1",
+      "chargedTotal": 100.00,
+      "groupCardIds": ["0193a5b4-7c1e-7d2a-9f00-000000000001", "0193a5b4-7c1e-7d2a-9f00-000000000002"],
+      "groupReferenceIds": ["PDV-0091", "PDV-0092"],
+      "nsu": "123",
+      "cAut": "456",
+      "tBand": "01",
+      "tPag": "03",
+      "acquirer": "Getnet",
+      "installments": 1,
+      "installmentType": "single"
+    }
+  }
+}
+```
+
+No exemplo, o operador cobrou duas ordens juntas (`PDV-0091` e `PDV-0092`) em uma única transação de R$ 100,00.
+
+**Resposta — 404**
+
+```json
+{ "code": 404, "message": "Ordem não encontrada" }
+```
+
+Ocorre quando não há ordem com esse `referenceId` neste terminal, quando a ordem já foi removida pela limpeza automática ou quando o terminal não está ativado. Um corpo maior que 1 MiB responde `400`.
+
+### Exemplos de integração
+
+=== "cURL"
+
+    ```bash
+    curl -u admin:1234 \
+         http://localhost:9050/card/PDV-0091
+    ```
+
+=== "Dart"
+
+    ```dart
+    // o SDK codifica o referenceId na URL
+    final order = await TefIP.instance.card.get(referenceId: 'PDV-0091');
+    print(order.status);                // TefIPCardStatus.completed
+    print(order.lastAttempt?.outcome);  // TefIPCardAttemptOutcome.succeeded
+    print(order.result?.charge?.nsu);
+    ```
+
+=== "JavaScript"
+
+    ```js
+    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
+    const referenceId = encodeURIComponent('PDV-0091');
+    const res = await fetch(`http://localhost:9050/card/${referenceId}`, {
+      headers: {
+        'Authorization': 'Basic ' + btoa('admin:1234'),
+      },
+    });
+    const data = await res.json();
+    ```
+
+=== "PHP"
+
+    ```php
+    <?php
+    // TODO: pacote PHP ainda não criado — usando curl diretamente
+    $referenceId = rawurlencode('PDV-0091');
+    $ch = curl_init("http://localhost:9050/card/{$referenceId}");
+    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    $response = json_decode(curl_exec($ch), true);
+    curl_close($ch);
+    ```
+
+=== "Ruby"
+
+    ```ruby
+    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
+    require 'net/http'
+    require 'json'
+    require 'erb'
+
+    reference_id = ERB::Util.url_encode('PDV-0091')
+    uri = URI("http://localhost:9050/card/#{reference_id}")
+    req = Net::HTTP::Get.new(uri)
+    req.basic_auth('admin', '1234')
+    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
+    data = JSON.parse(res.body)
+    ```
+
+---
+
+## DELETE /card/{referenceId}
+
+Cancela uma ordem pendente. A ordem não é apagada: fica com `status` `cancelled` e o `referenceId` continua reservado. Responde mesmo com um pagamento em andamento.
+
+**Parâmetros de rota**
+
+| Parâmetro | Tipo | Descrição |
+|-----------|------|-----------|
+| `referenceId` | string | O mesmo `referenceId` enviado no `POST /card`, codificado para URL |
+
+**Resposta — 200**
+
+A ordem com `status` `cancelled` — também quando ela já estava cancelada. Mesmo formato do [Modelo da ordem](#modelo-da-ordem).
+
+**Erros**
+
+| Código | Quando |
+|--------|--------|
+| `400` | Corpo da requisição maior que 1 MiB |
+| `404` | `"Ordem não encontrada"`: referência sem ordem neste terminal, ordem já removida pela limpeza automática ou terminal não ativado |
+| `409` | `"Ordem em execução"` ou `"Ordem já concluída"` |
+
+### Exemplos de integração
+
+=== "cURL"
+
+    ```bash
+    curl -u admin:1234 \
+         -X DELETE http://localhost:9050/card/PDV-0091
+    ```
+
+=== "Dart"
+
+    ```dart
+    final order = await TefIP.instance.card.delete(referenceId: 'PDV-0091');
+    print(order.status); // TefIPCardStatus.cancelled
+    ```
+
+=== "JavaScript"
+
+    ```js
+    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
+    const referenceId = encodeURIComponent('PDV-0091');
+    const res = await fetch(`http://localhost:9050/card/${referenceId}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': 'Basic ' + btoa('admin:1234'),
+      },
+    });
+    const data = await res.json();
+    ```
+
+=== "PHP"
+
+    ```php
+    <?php
+    // TODO: pacote PHP ainda não criado — usando curl diretamente
+    $referenceId = rawurlencode('PDV-0091');
+    $ch = curl_init("http://localhost:9050/card/{$referenceId}");
+    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    $response = json_decode(curl_exec($ch), true);
+    curl_close($ch);
+    ```
+
+=== "Ruby"
+
+    ```ruby
+    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
+    require 'net/http'
+    require 'json'
+    require 'erb'
+
+    reference_id = ERB::Util.url_encode('PDV-0091')
+    uri = URI("http://localhost:9050/card/#{reference_id}")
+    req = Net::HTTP::Delete.new(uri)
+    req.basic_auth('admin', '1234')
+    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
+    data = JSON.parse(res.body)
+    ```
+
+---
+
+## POST /card/{referenceId}/complete
+
+Marca uma ordem pendente como concluída por fora do terminal — por exemplo, quando o cliente pagou em outro caixa. A ordem `pending` passa a `completed` com `result.resolvedExternally` igual a `true`; esse campo marca somente essa transição.
+
+Uma ordem que já estava concluída responde `200` com o status atual e o resultado original (por exemplo, `result.charge` ou `result.answers`), sem `resolvedExternally`. A requisição não tem corpo.
+
+**Parâmetros de rota**
+
+| Parâmetro | Tipo | Descrição |
+|-----------|------|-----------|
+| `referenceId` | string | O mesmo `referenceId` enviado no `POST /card`, codificado para URL |
+
+**Resposta — 200**
+
+```json
+{
+  "id": "0193a5b4-7c1e-7d2a-9f00-000000000003",
+  "referenceId": "PDV-0093",
+  "type": "payment",
+  "status": "completed",
+  "description": "Mesa 7",
+  "amount": 45.90,
+  "createdAt": 1763560000,
+  "updatedAt": 1763560200,
+  "lastAttempt": null,
+  "result": { "resolvedExternally": true }
+}
+```
+
+**Erros**
+
+| Código | Quando |
+|--------|--------|
+| `400` | Corpo da requisição maior que 1 MiB |
+| `404` | `"Ordem não encontrada"`: referência sem ordem neste terminal, ordem já removida pela limpeza automática ou terminal não ativado |
+| `409` | `"Ordem em execução"` ou `"Ordem cancelada"` |
+
+### Exemplos de integração
+
+=== "cURL"
+
+    ```bash
+    curl -u admin:1234 \
+         -X POST http://localhost:9050/card/PDV-0093/complete
+    ```
+
+=== "Dart"
+
+    ```dart
+    final order = await TefIP.instance.card.complete(referenceId: 'PDV-0093');
+    print(order.result?.resolvedExternally); // true
+    ```
+
+=== "JavaScript"
+
+    ```js
+    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
+    const referenceId = encodeURIComponent('PDV-0093');
+    const res = await fetch(`http://localhost:9050/card/${referenceId}/complete`, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Basic ' + btoa('admin:1234'),
+      },
+    });
+    const data = await res.json();
+    ```
+
+=== "PHP"
+
+    ```php
+    <?php
+    // TODO: pacote PHP ainda não criado — usando curl diretamente
+    $referenceId = rawurlencode('PDV-0093');
+    $ch = curl_init("http://localhost:9050/card/{$referenceId}/complete");
+    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    $response = json_decode(curl_exec($ch), true);
+    curl_close($ch);
+    ```
+
+=== "Ruby"
+
+    ```ruby
+    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
+    require 'net/http'
+    require 'json'
+    require 'erb'
+
+    reference_id = ERB::Util.url_encode('PDV-0093')
+    uri = URI("http://localhost:9050/card/#{reference_id}/complete")
+    req = Net::HTTP::Post.new(uri)
+    req.basic_auth('admin', '1234')
+    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
+    data = JSON.parse(res.body)
+    ```
+
+---
+
+## Modelo da ordem
+
+Todas as rotas `/card` respondem com a ordem. Datas em segundos desde a época Unix.
+
+| Campo | Tipo | Descrição |
+|-------|------|-----------|
+| `id` | string | UUIDv7 gerado pelo terminal. Informativo; aparece em `result.charge.groupCardIds` |
+| `referenceId` | string | Referência enviada pelo PDV |
+| `type` | string | Tipo da ordem |
+| `status` | string | `pending`, `executing`, `completed`, `reversed` ou `cancelled` |
+| `description` | string | Texto da ordem; ausente quando não informado |
+| `amount` | number | Valor em reais (apenas `payment`) |
+| `createdAt` | int | Criação da ordem |
+| `updatedAt` | int | Última alteração |
+| `lastAttempt` | object | Última execução; `null` se a ordem nunca foi executada |
+| `result` | object | Resultado; ausente quando não há |
+
+**Valores de `status`**
+
+| Valor | Descrição |
+|-------|-----------|
+| `pending` | Aguardando o operador (também depois de uma falha) |
+| `executing` | O operador está executando a ordem |
+| `completed` | Ordem concluída |
+| `reversed` | Ordem de pagamento concluída cuja transação foi estornada por qualquer caminho — pela fila, por [`POST /transaction/{referenceId}/reversal`](transaction.md#post-transactionreferenceidreversal) ou pelo histórico no terminal. É derivado, não gravado |
+| `cancelled` | Cancelada por `DELETE /card/{referenceId}` |
+
+**`lastAttempt`**
+
+| Campo | Tipo | Descrição |
+|-------|------|-----------|
+| `attemptId` | string | Identificador da execução |
+| `outcome` | string | `inFlight`, `succeeded`, `failed` ou `interrupted` |
+| `message` | string | Motivo da falha ou interrupção. É sempre um texto fixo do TEF IP, nunca o texto da adquirente; uma recusa é `"Pagamento não aprovado pela adquirente."` ou `"Estorno não aprovado pela adquirente."` |
+| `finishedAt` | int | Fim da execução |
+
+**`result`**
+
+| Campo | Presente em | Descrição |
+|-------|-------------|-----------|
+| `charge` | `payment` | Cobrança que concluiu a ordem, compartilhada pelas ordens cobradas juntas |
+| `reversal` | `reversal` | `transactionReferenceId` estornada e `alreadyReversed` (a transação já estava estornada) |
+| `answers` | `ask`, `ask_form` | Respostas do operador, no mesmo formato de [`POST /ask`](ask.md) |
+| `resolvedExternally` | qualquer tipo | `true` quando a ordem foi concluída por `POST /card/{referenceId}/complete` ou pelo operador |
+
+**`result.charge`**
+
+| Campo | Tipo | Descrição |
+|-------|------|-----------|
+| `transactionReferenceId` | string | Referência da transação no [histórico](transaction.md#get-transactionreferenceid) |
+| `chargedTotal` | number | Total cobrado em reais (soma das ordens do grupo) |
+| `groupCardIds` | array | `id` das ordens cobradas juntas |
+| `groupReferenceIds` | array | `referenceId` das ordens cobradas juntas, na mesma sequência de `groupCardIds` |
+| `nsu`, `cAut`, `tBand`, `tPag`, `acquirer` | string | Dados da adquirente; podem ser `null` |
+| `installments` | int | Número de parcelas |
+| `installmentType` | string | `single`, `seller` ou `buyer` |

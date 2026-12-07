@@ -3,7 +3,7 @@
 Endpoint para disparar uma notificação local no dispositivo que executa o TEF IP. É útil para chamar o operador de volta ao app ou sinalizar um evento importante no fluxo de pagamento.
 
 !!! warning "Autenticação"
-    Todas as requisições exigem Basic Auth. Use as credenciais configuradas no TEF IP (`admin` / senha definida na instalação).
+    Use as credenciais configuradas no TEF IP. Veja [Autenticação da API](../comportamento.md#autenticacao-da-api).
 
 !!! tip "Comportamento no Android"
     Em dispositivos Android, o TEF IP acorda a tela antes de exibir a notificação.
@@ -44,6 +44,10 @@ Envia uma notificação local com título e mensagem.
   "message": "Corpo da requisição inválido"
 }
 ```
+
+**Resposta — 501**
+
+Retornada pelas versões do terminal sem suporte a notificações locais (por exemplo, a versão Getnet).
 
 ### Exemplos de integração
 

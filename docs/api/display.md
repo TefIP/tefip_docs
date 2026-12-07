@@ -3,7 +3,7 @@
 Endpoints para controlar a tela do terminal — exibir imagens, textos formatados, carrosséis e limpar o display.
 
 !!! warning "Autenticação"
-    Todas as requisições exigem Basic Auth. Use as credenciais configuradas no TEF IP (`admin` / senha definida na instalação).
+    Use as credenciais configuradas no TEF IP. Veja [Autenticação da API](../comportamento.md#autenticacao-da-api).
 
 ---
 
@@ -22,9 +22,9 @@ Ao finalizar ou cancelar uma venda (`POST /sale/finalize` / `POST /sale/cancel`)
 
 ## POST /display/image
 
-Exibe uma imagem em tela cheia na tela do terminal.
+Exibe uma imagem em tela cheia na tela do terminal, com zoom interativo. A imagem pode ser enviada de duas formas.
 
-**Corpo da requisição**
+**Corpo da requisição — bytes da imagem**
 
 Bytes binários da imagem, enviados diretamente no corpo da requisição.
 
@@ -32,13 +32,42 @@ Bytes binários da imagem, enviados diretamente no corpo da requisição.
 |--------|-------|
 | `Content-Type` | `application/octet-stream` |
 
+| Parâmetro de query | Tipo | Descrição |
+|--------------------|------|-----------|
+| `showCloseButton` | boolean | Envie `false` para ocultar o botão de fechar sobre a imagem. Qualquer outro valor, ou a ausência do parâmetro, mantém o botão visível. Vale apenas para o corpo de bytes |
+
+**Corpo da requisição — JSON com URL ou base64**
+
+Com `Content-Type: application/json`, envie a URL da imagem ou a imagem em base64:
+
+```json
+{
+  "image": "https://example.com/promocao.png",
+  "showCloseButton": true
+}
+```
+
+| Campo | Tipo | Obrigatório | Descrição |
+|-------|------|:-----------:|-----------|
+| `image` | string | Sim | URL http(s) da imagem (até 2048 caracteres, sem usuário e senha) ou a imagem em base64. Valores iniciados por `http://` ou `https://` são tratados como URL; os demais, como base64 |
+| `showCloseButton` | boolean | Não | Se `false`, oculta o botão de fechar sobre a imagem (padrão: `true`) |
+
+Com URL, o terminal baixa a imagem antes de abrir a tela:
+
+- tamanho máximo de **20 MiB**;
+- no máximo **15 segundos** de download;
+- até **8192 × 8192 pixels**;
+- até **3 redirecionamentos**.
+
+Qualquer formato de imagem que o terminal consiga ler é aceito (PNG, JPG, GIF, WebP, BMP). Se o servidor da URL não responder `200`, passar do limite de tamanho ou de tempo, ou devolver algo que não seja imagem, a resposta é `502` e nenhuma tela é aberta.
+
 **Resposta — 200**
 
 ```json
 { "message": "Imagem exibida com sucesso" }
 ```
 
-**Resposta — 400** (nenhuma imagem enviada)
+**Resposta — 400** (nenhuma imagem enviada, JSON inválido ou `image` fora do formato)
 
 ```json
 { "code": 400, "message": "Nenhuma imagem enviada" }
@@ -48,6 +77,12 @@ Bytes binários da imagem, enviados diretamente no corpo da requisição.
 
 ```json
 { "code": 500, "message": "Erro ao exibir imagem" }
+```
+
+**Resposta — 502** (falha ao baixar a imagem da URL)
+
+```json
+{ "code": 502, "message": "Não foi possível baixar a imagem da URL informada" }
 ```
 
 ### Exemplos de integração
@@ -118,6 +153,77 @@ Bytes binários da imagem, enviados diretamente no corpo da requisição.
     req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/octet-stream')
     req.basic_auth('admin', '1234')
     req.body = image_data
+    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
+    data = JSON.parse(res.body)
+    ```
+
+**Com URL (JSON)**
+
+=== "cURL"
+
+    ```bash
+    curl -u admin:1234 \
+         -H "Content-Type: application/json" \
+         -X POST http://localhost:9050/display/image \
+         -d '{"image": "https://example.com/promocao.png", "showCloseButton": true}'
+    ```
+
+=== "Dart"
+
+    ```dart
+    // falha no download lança TefIPRequestException com statusCode 502
+    await TefIP.instance.displayImage.postSource(
+      request: DisplayImageRequestModel(
+        image: 'https://example.com/promocao.png', // ou a imagem em base64
+        showCloseButton: true,
+      ),
+    );
+    ```
+
+=== "JavaScript"
+
+    ```js
+    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
+    const res = await fetch('http://localhost:9050/display/image', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Basic ' + btoa('admin:1234'),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ image: 'https://example.com/promocao.png', showCloseButton: true }),
+    });
+    const data = await res.json();
+    ```
+
+=== "PHP"
+
+    ```php
+    <?php
+    // TODO: pacote PHP ainda não criado — usando curl diretamente
+    $ch = curl_init('http://localhost:9050/display/image');
+    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
+        'image' => 'https://example.com/promocao.png',
+        'showCloseButton' => true,
+    ]));
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    $response = json_decode(curl_exec($ch), true);
+    curl_close($ch);
+    ```
+
+=== "Ruby"
+
+    ```ruby
+    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
+    require 'net/http'
+    require 'json'
+
+    uri = URI('http://localhost:9050/display/image')
+    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
+    req.basic_auth('admin', '1234')
+    req.body = { image: 'https://example.com/promocao.png', showCloseButton: true }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
     ```

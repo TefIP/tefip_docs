@@ -9,6 +9,7 @@ Aceite pagamentos com qualquer adquirente usando uma única API HTTP local. Inst
 | Cobrar no crédito, débito, PIX, dinheiro ou vale, à vista ou parcelado | `POST /transaction` | [Transações](api/transaction.md) |
 | Consultar um pagamento pelo `referenceId` | `GET /transaction/{referenceId}` | [Transações](api/transaction.md) |
 | Estornar um pagamento | `POST /transaction/{referenceId}/reversal` | [Transações](api/transaction.md) |
+| Deixar ordens de cobrança, estorno, impressão ou pergunta para o operador executar no terminal | `/card` | [Fila de Ordens](api/card.md) |
 | Mostrar ao cliente a venda sendo montada, com itens, descontos e pagamentos | `/sale` | [Vendas](api/sale.md) |
 | Pedir CPF/CNPJ, e-mail, CEP, texto livre ou uma escolha ao operador | `POST /ask` | [Coleta de Dados](api/ask.md) |
 | Exibir texto, imagem ou carrossel na tela do terminal | `/display` | [Visor do Terminal](api/display.md) |

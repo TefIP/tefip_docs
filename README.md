@@ -21,6 +21,7 @@ Site de documentação pública da API do [TEF IP](https://github.com/TefIP) —
 | [API — Impressão](https://tefip.github.io/tefip_docs/api/print/) | Imprimir imagens, comprovantes formatados e cupons fiscais |
 | [API — Status](https://tefip.github.io/tefip_docs/api/status/) | Consultar status, informações do app e reiniciar o servidor |
 | [API — Transações](https://tefip.github.io/tefip_docs/api/transaction/) | Processar pagamentos, consultar histórico e realizar estornos |
+| [API — Fila de Ordens](https://tefip.github.io/tefip_docs/api/card/) | Enfileirar ordens de cobrança, estorno, impressão, pergunta e exibição para o operador |
 | [API — Swagger](https://tefip.github.io/tefip_docs/api/swagger/) | Documentação OpenAPI interativa disponível no próprio terminal |
 
 Todos os exemplos de integração estão disponíveis em **cURL, Dart, JavaScript, PHP e Ruby**.
@@ -73,9 +74,10 @@ docs/
     ask.md                  POST /ask · /ask/form · /ask/cancel
     display.md              POST /display/image · text · carousel · clear · pop
     sale.md                 POST/PATCH /sale · item · payment · finalize · cancel
-    print.md                POST /print/image · text · xml
+    print.md                POST /print/image · text · xml · acbr
     status.md               GET /status · /info · POST /restart
     transaction.md          POST/GET /transaction · reversal
+    card.md                 POST /card · GET/DELETE /card/{referenceId} · /complete
     swagger.md              GET /docs · /openapi.bundle.yaml
 ```
 

@@ -3,7 +3,7 @@
 Esta página descreve como o TEF IP se comporta em situações que afetam diretamente a sua integração. Leia antes de implementar os endpoints — as decisões aqui (especialmente sobre `referenceId` e o comportamento de servidor ocupado) determinam se sua integração vai funcionar corretamente em produção.
 
 !!! danger "Leitura obrigatória antes de integrar"
-    Desenvolvedores que pulam esta página frequentemente descobrem em produção que não conseguem estornar transações (por falta de `referenceId`) ou não tratam corretamente o `503` de servidor ocupado.
+    Guarde a referência da transação para consultar ou solicitar estorno e trate o `503` de servidor ocupado ou app em segundo plano.
 
 ---
 
@@ -30,10 +30,7 @@ Durante esse tempo o servidor fica bloqueado: nenhuma outra operação pode ser 
 
 Para consultar ou estornar uma transação depois, você precisa de um **identificador** que ligue o seu sistema ao TEF IP. Esse identificador — chamado de `referenceId` — é informado pelo PDV no momento do pagamento.
 
-- **Com `referenceId`:** você pode consultar a transação diretamente e solicitar estorno a qualquer momento.
-- **Sem `referenceId`:** a transação aparece apenas na listagem geral e não pode ser estornada individualmente.
-
-Use um identificador já existente no seu sistema — número do pedido, UUID da venda — qualquer valor único serve. O TEF IP armazena esse vínculo e o devolve na resposta.
+Use uma referência única do seu sistema, como o número do pedido ou o UUID da venda. O TEF IP registra essa referência no histórico. Se o PDV omitir o campo, o TEF IP usa o NSU da adquirente ou gera um UUID quando o NSU está vazio ou ausente. O histórico em `GET /transaction` expõe a referência registrada.
 
 ---
 
@@ -82,6 +79,7 @@ O TEF IP processa **uma operação por vez**. Enquanto um pagamento, estorno ou 
 | `POST /print/image` | Impressão de imagem em andamento |
 | `POST /print/text` | Impressão de texto em andamento |
 | `POST /print/xml` | Impressão de XML em andamento |
+| `POST /print/acbr` | Impressão de conteúdo ACBR em andamento |
 
 **O que acontece ao enviar uma requisição durante esse período:**
 
@@ -97,13 +95,13 @@ O TEF IP processa **uma operação por vez**. Enquanto um pagamento, estorno ou 
 Use `GET /info` para consultar o estado atual. Se o servidor estiver ocupado, aguarde antes de enviar uma nova operação.
 
 !!! tip "Endpoints sempre disponíveis"
-    `GET /status`, `GET /info` e `POST /restart` respondem normalmente mesmo durante uma operação — use-os para monitorar o estado do servidor.
+    `GET /status`, `GET /info`, `POST /restart` e as rotas da [fila de ordens](api/card.md) (`/card`) ficam fora do bloqueio HTTP por ocupação. A execução de cobranças da fila continua sujeita ao bloqueio de pagamento.
 
 ---
 
 ## App em segundo plano
 
-Pagamentos e estornos exigem que o TEF IP esteja **visível na tela** do terminal. Se o operador minimizou o app, o servidor aguarda automaticamente até **15 segundos** pelo retorno ao primeiro plano.
+Nas cobranças e nos estornos enviados pelo PDV à API direta, o TEF IP aguarda até **15 segundos** pelo retorno ao primeiro plano. Quando o operador inicia um pagamento manual ou um estorno pela tela da maquininha, a operação usa o mesmo bloqueio de pagamento e segue sem essa espera ou uma checagem explícita de primeiro plano antes de chamar a adquirente.
 
 **O que acontece:**
 
@@ -119,9 +117,6 @@ Pagamentos e estornos exigem que o TEF IP esteja **visível na tela** do termina
 }
 ```
 
-!!! info "Notificação automática"
-    Ao receber o comando, o TEF IP envia uma notificação ao operador pedindo para restaurar o aplicativo. Veja a seção [Notificações ao operador](#notificacoes-ao-operador) abaixo.
-
 **Como verificar se o app está em primeiro plano:**
 
 Use `GET /info` para consultar o estado atual do aplicativo.
@@ -130,40 +125,44 @@ Use `GET /info` para consultar o estado atual do aplicativo.
 
 ## Notificações ao operador
 
-Sempre que o TEF IP recebe um comando do PDV, ele exibe automaticamente uma notificação no terminal alertando o operador para restaurar o aplicativo.
-
-Isso é especialmente útil quando o operador minimizou o TEF IP — a notificação serve como aviso para que o app volte ao primeiro plano antes do tempo limite de 15 segundos expirar.
-
-Nenhuma configuração é necessária — o comportamento é automático.
-
-Se o seu fluxo precisar disparar um alerta manual fora desse comportamento automático, use o endpoint [Notificações → `POST /notification`](api/notification.md).
+No Android, determinados comandos do PDV acionam o despertar da tela. Se o fluxo precisar exibir um alerta para o operador, use [`POST /notification`](api/notification.md) nos terminais com suporte a notificações.
 
 ---
 
-## Endpoints sem autenticação
+## Autenticação da API
 
-A maioria dos endpoints exige Basic Auth. As únicas exceções são:
+Use as credenciais de **Configurações → API** nas rotas protegidas. As rotas públicas são as seguintes.
 
 | Endpoint | Descrição |
 |----------|-----------|
+| `GET /` | Página inicial |
 | `GET /docs` | Swagger UI |
 | `GET /openapi.bundle.yaml` | Especificação OpenAPI |
+| `GET /logs/viewer` | Interface do visualizador de logs |
 
-Todos os demais endpoints exigem credenciais válidas. Requisições sem autenticação ou com credenciais inválidas recebem `401`.
+Com credenciais configuradas, requisições às demais rotas recebem `401` se a autenticação estiver ausente ou inválida.
+Se o usuário e a senha estiverem ambos vazios, o servidor local permite requisições sem autenticação. Configure os dois antes de disponibilizar o terminal na rede.
 
 ---
 
 ## CORS
 
-O TEF IP aceita requisições de qualquer origem. Nenhuma configuração adicional é necessária para clientes web ou browser:
+Por padrão, o middleware CORS aceita requisições de qualquer origem.
 
 - **Origens permitidas:** todas
-- **Métodos permitidos:** `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS`
+- **Métodos permitidos:** `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS`, `PATCH`
 - **Headers permitidos:** qualquer
-- **Preflight (`OPTIONS`):** respondido com `204 No Content`
+- **Preflight (`OPTIONS`)** recebe `204 No Content` ao chegar ao CORS. A autenticação vem antes e pode devolver `401` em um preflight sem credenciais.
 
 ---
 
+## Imagens na fila de ordens
+
+Em [`POST /card`](api/card.md), o corpo HTTP de qualquer requisição em `/card` tem limite de **1 MiB**.
+
+- **`print_image`:** `payload.image` recebe a imagem em base64, enviada à impressora como foi recebida. A ordem só confere que o valor é base64 válido e não vazio; o único limite de tamanho é o do corpo.
+- **`display_image`:** `payload.image` recebe uma URL http(s) ou a imagem em base64, em qualquer formato que o terminal consiga ler. A ordem guarda o valor como foi enviado e só valida o formato (valor fora do formato: `400`). Com URL, o terminal baixa a imagem quando o operador executa a ordem — até **20 MiB**, **15 segundos** e **8192 × 8192 pixels** — e, se o download falhar, a ordem termina com falha.
+
 ## Respostas de erro
 
-Todos os erros retornam `{ "code": <status>, "message": "..." }`. Veja a [Visão Geral de Erros](api/erros.md) para a referência completa de códigos HTTP e sugestões de tratamento.
+A maioria dos erros retorna `{ "code": <status>, "message": "..." }`. A falha de Basic Auth responde `401` com o corpo `Unauthorized`. Veja a [Visão Geral de Erros](api/erros.md) para os códigos HTTP.

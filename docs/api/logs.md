@@ -3,7 +3,9 @@
 Endpoints para consultar, acompanhar em tempo real e exportar os logs do TEF IP. Eles ajudam a investigar falhas de integração, comportamento do servidor e eventos de roteamento HTTP.
 
 !!! warning "Autenticação"
-    Todas as requisições exigem Basic Auth. Use as credenciais configuradas no TEF IP (`admin` / senha definida na instalação).
+    O visualizador em `GET /logs/viewer` é público. Use as credenciais configuradas no TEF IP para consultar, baixar ou acompanhar os logs. Veja [Autenticação da API](../comportamento.md#autenticacao-da-api).
+
+A captura HTTP local registra o caminho das requisições de `/card`, incluindo a referência quando ela aparece na URL. Os corpos de requisição e resposta dessas rotas ficam fora do log. Use referências sem dados pessoais.
 
 !!! tip "Quando usar cada endpoint"
     Use `GET /logs` para análise pontual, `GET /logs/stream` para monitoramento em tempo real e `GET /logs/zip/download` quando precisar anexar os registros a um chamado ou auditoria.
@@ -19,7 +21,7 @@ Retorna uma lista de logs, com suporte a filtros por nível, origem, intervalo d
 | Parâmetro | Tipo | Obrigatório | Descrição |
 |-----------|------|-------------|-----------|
 | `level` | string | Não | Nível do log: `fatal`, `error`, `warning`, `info`, `trace`, `path`, `debug` |
-| `source` | string | Não | Origem do log: `app`, `router`, `http` |
+| `source` | string | Não | Origem do log: `app`, `router`, `http`, `relay` |
 | `dateFrom` | string | Não | Data/hora inicial em ISO 8601 |
 | `dateTo` | string | Não | Data/hora final em ISO 8601 |
 | `limit` | int | Não | Número máximo de registros retornados |

@@ -18,7 +18,7 @@ Este guia leva você da instalação até a primeira resposta real do terminal d
 ### No Windows (Emulador)
 
 1. **Porta 9050**: Certifique-se de que a porta `9050` está aberta no Firewall do Windows para conexões de entrada.
-2. **Basic Auth**: Configure o usuário e senha desejados no arquivo de configurações do app.
+2. **Basic Auth**: Configure o usuário e a senha em **Configurações → API**.
 3. **Visual C++ Redistributable**: Pode ser necessário para a execução do app em algumas versões do Windows.
 
 ---
@@ -63,12 +63,15 @@ Para verificar os servidores ativos:
 
 Nessa tela é possível visualizar os IPs detectados e executar ações como reiniciar ou parar os serviços.
 
+A porta padrão é `9050` e o servidor usa HTTP por padrão. Se habilitar HTTPS nas configurações do servidor, use
+`https://` nos exemplos. Uma falha ao carregar o certificado ou a chave impede a inicialização HTTPS.
+
 ![GIF do TEF IP entrando nos servidores ativos](assets/gif/emulador-terminal-entrar-servidores.gif){ style="display: block; margin: 0 auto;" }
 
 ## Verificando a conexão
 
 !!! warning "Autenticação"
-    Todas as requisições exigem Basic Auth. Use as credenciais configuradas no TEF IP (`admin` / senha definida na instalação). Os únicos endpoints sem autenticação são `/docs` e `/openapi.bundle.yaml`.
+    `GET /status` exige credenciais válidas quando a autenticação local está configurada. Veja [Autenticação da API](comportamento.md#autenticacao-da-api).
 
 Use o endpoint `GET /status` para confirmar que o servidor está respondendo:
 
@@ -150,4 +153,5 @@ Com o servidor respondendo, o caminho natural é:
 1. **[Comportamento](comportamento.md)** — entenda como o servidor lida com operações simultâneas, app em segundo plano e autenticação antes de integrar os endpoints.
 2. **[Transações](api/transaction.md)** — processe pagamentos e estornos.
 3. **[Vendas](api/sale.md)** — monte carrinho com itens e múltiplas formas de pagamento.
-4. **[Swagger UI](api/swagger.md)** — explore e teste todos os endpoints diretamente no terminal.
+4. **[Fila de Ordens](api/card.md)** — deixe cobranças, impressões e perguntas para o operador executar no terminal.
+5. **[Swagger UI](api/swagger.md)** — explore e teste todos os endpoints diretamente no terminal.

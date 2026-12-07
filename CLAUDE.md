@@ -13,9 +13,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```
 POS/PDV System
   → dart_tefip SDK (ou curl / qualquer cliente HTTP)
-  → TEF IP HTTP Server (Basic Auth obrigatório)
-  → Middleware: auth → cors → json → busy → notification → error handler
-  → Resources: ask | display | sale | print | log | notification | status | transaction | swagger
+  → TEF IP HTTP/HTTPS Server (Basic Auth nas rotas protegidas quando configurado)
+  → Middleware: log → capture → auth → cors → json → wake screen → busy → error handler → body size limit
+  → Resources: ask | display | sale | print | log | notification | status | transaction | card | swagger
   → Hardware: Stone, Getnet, Rede
   → Resposta ao POS/PDV
 ```
@@ -31,7 +31,8 @@ POS/PDV System
 | `log` | GET /logs · GET /logs/stream · GET /logs/zip/download |
 | `notification` | POST /notification |
 | `status` | GET /status · GET /info · POST /restart |
-| `transaction` | POST /transaction · GET /transaction · GET /transaction/{referenceId} · POST /transaction/{referenceId}/reversal |
+| `transaction` | POST /transaction · GET /transaction · GET /transaction/{referenceId} · POST /transaction/{referenceId}/reversal (header opcional `X-Caller-Name` nos dois POST) |
+| `card` | POST /card · GET /card/{referenceId} · DELETE /card/{referenceId} · POST /card/{referenceId}/complete |
 | `swagger` | GET /docs · GET /openapi.bundle.yaml |
 
 ## Integration Tab Template
@@ -132,7 +133,9 @@ final result = await TefIP.instance.transaction.post(
 
 Ao escrever exemplos Dart, prefira os modelos e accessors reais do SDK:
 
-- `TefIP.instance.transaction.post(transactionRequest: TransactionRequestModel(...))`
+- `TefIP.instance.transaction.post(transactionRequest: TransactionRequestModel(...), callerName: '...')`
+- `TefIP.instance.reversal.post(referenceId: '...', callerName: '...')`
+- `TefIP.instance.card.post(request: CardRequestModel.payment(...))`, `.get(referenceId:)`, `.delete(referenceId:)`, `.complete(referenceId:)` — fábricas: `payment`, `reversalByCard`, `reversalByTransaction`, `printText`, `printImage`, `printXml`, `printAcbr`, `ask`, `askForm`, `notification`, `displayText`, `displayImage`
 - `TefIP.instance.sale.post(request: SaleStartRequestModel(...))`
 - `TefIP.instance.saleItem.post(item: SaleItemModel(...))`
 - `TefIP.instance.salePayment.post(payment: SalePaymentModel(...))`
@@ -141,6 +144,8 @@ Ao escrever exemplos Dart, prefira os modelos e accessors reais do SDK:
 - `TefIP.instance.ask.post(questionRequest: AskSingleQuestionRequestModel(...))`
 - `TefIP.instance.askForm.post(form: AskFormRequestModel(...))`
 - `TefIP.instance.displayText.post(displayTextRequest: DisplayTextRequestModel(...))`
+- `TefIP.instance.displayImage.post(imageData: ...)`, `TefIP.instance.displayImage.postSource(request: DisplayImageRequestModel(...))`
+- `TefIP.instance.printAcbr.post(content: '...')`
 - `TefIP.instance.notification.post(request: NotificationRequestModel(...))`
 - `TefIP.instance.log.getAll(...)`, `TefIP.instance.log.stream()`, `TefIP.instance.log.downloadZip(...)`
 
@@ -151,7 +156,7 @@ Ao escrever exemplos Dart, prefira os modelos e accessors reais do SDK:
 3. **Autenticação:** adicione um admonition antes do primeiro endpoint de cada página:
    ```markdown
    !!! warning "Autenticação"
-       Todas as requisições exigem Basic Auth. Use as credenciais configuradas no TEF IP (`admin` / senha definida na instalação).
+       Use as credenciais configuradas no TEF IP. Veja a seção Autenticação da API em `docs/comportamento.md`.
    ```
 4. **Nomes de tab consistentes:** use exatamente `cURL`, `Dart`, `JavaScript`, `PHP`, `Ruby` em todo o site para que o `content.tabs.link` sincronize corretamente.
 5. **Idioma:** toda a documentação é escrita em **português do Brasil**.
@@ -211,6 +216,7 @@ docs/
     print.md
     status.md
     transaction.md
+    card.md
     swagger.md
 ```
 
