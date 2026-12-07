@@ -821,6 +821,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../card/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fila de Ordens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../status/" class="md-nav__link">
         
   
@@ -1380,7 +1408,7 @@
 
 
 <h1 id="codigos-de-erro">Códigos de Erro</h1>
-<p>O TEF IP utiliza códigos de status HTTP padrão para indicar o sucesso ou falha de uma requisição. Todas as respostas de erro acompanham um corpo JSON com detalhes adicionais.</p>
+<p>O TEF IP utiliza códigos de status HTTP para indicar sucesso ou falha. A maioria das respostas de erro tem corpo JSON. A falha de Basic Auth retorna <code>401</code> com o corpo <code>Unauthorized</code>.</p>
 <h2 id="formato-de-erro">Formato de Erro</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;code&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">400</span><span class="p">,</span>
@@ -1404,6 +1432,11 @@
 <td>A operação foi processada com sucesso.</td>
 </tr>
 <tr>
+<td><code>201</code></td>
+<td>Created</td>
+<td>Ordem criada na fila (<code>POST /card</code>).</td>
+</tr>
+<tr>
 <td><code>204</code></td>
 <td>No Content</td>
 <td>Sucesso, mas não há conteúdo de retorno (ex.: respostas de CORS).</td>
@@ -1411,7 +1444,7 @@
 <tr>
 <td><code>400</code></td>
 <td>Bad Request</td>
-<td>O corpo da requisição (JSON/XML/Binário) é inválido ou faltam campos obrigatórios.</td>
+<td>O corpo da requisição (JSON/XML/Binário) é inválido, faltam campos obrigatórios, o corpo em <code>/card</code> passa de 1 MiB ou o cabeçalho <code>X-Caller-Name</code> é inválido.</td>
 </tr>
 <tr>
 <td><code>401</code></td>
@@ -1426,12 +1459,12 @@
 <tr>
 <td><code>404</code></td>
 <td>Not Found</td>
-<td>Recurso inexistente: venda, item, pagamento, desconto ou acréscimo não encontrado, ou nenhuma pergunta ativa em <code>/ask/cancel</code>.</td>
+<td>Recurso inexistente: venda, item, pagamento, desconto ou acréscimo não encontrado, nenhuma pergunta ativa em <code>/ask/cancel</code>, ordem da fila não encontrada ou transação alvo de um estorno na fila não encontrada.</td>
 </tr>
 <tr>
 <td><code>409</code></td>
 <td>Conflict</td>
-<td>Você tentou iniciar uma operação que conflita com o estado atual (ex.: iniciar venda com outra aberta).</td>
+<td>Você tentou iniciar uma operação que conflita com o estado atual (ex.: iniciar venda com outra aberta, reutilizar o <code>referenceId</code> de uma ordem da fila com outro corpo, cancelar uma ordem em execução ou já concluída).</td>
 </tr>
 <tr>
 <td><code>499</code></td>
@@ -1444,6 +1477,16 @@
 <td>Ocorreu um erro inesperado no servidor. Verifique os logs do dispositivo.</td>
 </tr>
 <tr>
+<td><code>501</code></td>
+<td>Not Implemented</td>
+<td>Notificação (<code>POST /notification</code> ou ordem <code>notification</code> da fila) em uma versão do terminal sem suporte a notificações.</td>
+</tr>
+<tr>
+<td><code>502</code></td>
+<td>Bad Gateway</td>
+<td>O terminal não conseguiu baixar uma imagem válida da URL informada em <code>POST /display/image</code>.</td>
+</tr>
+<tr>
 <td><code>503</code></td>
 <td>Service Unavailable</td>
 <td>O servidor está ocupado (<code>isBusy</code>) ou o aplicativo está em segundo plano (<code>isActive = false</code>).</td>
@@ -1453,7 +1496,7 @@
 <hr />
 <h2 id="sugestoes-de-tratamento">Sugestões de Tratamento</h2>
 <ul>
-<li><strong>Tratamento de 503 (Ocupado):</strong> O PDV deve aguardar alguns segundos e tentar novamente (retry). Se o erro persistir por mais de 15 segundos com a mensagem de "Segundo Plano", avise o operador para abrir o app TEF IP na tela do terminal.</li>
+<li><strong>Tratamento de 503:</strong> Se o terminal estiver ocupado, aguarde a operação em andamento terminar. Se a mensagem indicar segundo plano, a API já esperou até 15 segundos. Peça ao operador para abrir o TEF IP antes de reenviar.</li>
 <li><strong>Tratamento de 409 (Conflito):</strong> Se receber 409 ao iniciar uma venda, o seu sistema deve perguntar ao operador se deseja "Recuperar" a venda em aberto ou "Cancelar" a anterior antes de prosseguir.</li>
 <li><strong>Tratamento de 401 (Não Autorizado):</strong> Verifique as configurações de usuário e senha no seu sistema e no terminal. Geralmente o padrão é <code>admin</code> / senha configurada.</li>
 </ul>

@@ -910,6 +910,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/card/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fila de Ordens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/status/" class="md-nav__link">
         
   
@@ -1574,7 +1602,7 @@
 <h3 id="no-windows-emulador">No Windows (Emulador)</h3>
 <ol>
 <li><strong>Porta 9050</strong>: Certifique-se de que a porta <code>9050</code> está aberta no Firewall do Windows para conexões de entrada.</li>
-<li><strong>Basic Auth</strong>: Configure o usuário e senha desejados no arquivo de configurações do app.</li>
+<li><strong>Basic Auth</strong>: Configure o usuário e a senha em <strong>Configurações → API</strong>.</li>
 <li><strong>Visual C++ Redistributable</strong>: Pode ser necessário para a execução do app em algumas versões do Windows.</li>
 </ol>
 <hr />
@@ -1612,11 +1640,13 @@
 <li>Se não aparecer na tela inicial, abra o menu → <strong>Configurações → Servidores</strong>.</li>
 </ol>
 <p>Nessa tela é possível visualizar os IPs detectados e executar ações como reiniciar ou parar os serviços.</p>
+<p>A porta padrão é <code>9050</code> e o servidor usa HTTP por padrão. Se habilitar HTTPS nas configurações do servidor, use
+<code>https://</code> nos exemplos. Uma falha ao carregar o certificado ou a chave impede a inicialização HTTPS.</p>
 <p><img alt="GIF do TEF IP entrando nos servidores ativos" src="../assets/gif/emulador-terminal-entrar-servidores.gif" style="display: block; margin: 0 auto;" /></p>
 <h2 id="verificando-a-conexao">Verificando a conexão</h2>
 <div class="admonition warning">
 <p class="admonition-title">Autenticação</p>
-<p>Todas as requisições exigem Basic Auth. Use as credenciais configuradas no TEF IP (<code>admin</code> / senha definida na instalação). Os únicos endpoints sem autenticação são <code>/docs</code> e <code>/openapi.bundle.yaml</code>.</p>
+<p><code>GET /status</code> exige credenciais válidas quando a autenticação local está configurada. Veja <a href="../comportamento/#autenticacao-da-api">Autenticação da API</a>.</p>
 </div>
 <p>Use o endpoint <code>GET /status</code> para confirmar que o servidor está respondendo:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:5"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><input id="__tabbed_1_5" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">cURL</label><label for="__tabbed_1_2">Dart</label><label for="__tabbed_1_3">JavaScript</label><label for="__tabbed_1_4">PHP</label><label for="__tabbed_1_5">Ruby</label></div>
@@ -1687,6 +1717,7 @@
 <li><strong><a href="../comportamento/">Comportamento</a></strong> — entenda como o servidor lida com operações simultâneas, app em segundo plano e autenticação antes de integrar os endpoints.</li>
 <li><strong><a href="../api/transaction/">Transações</a></strong> — processe pagamentos e estornos.</li>
 <li><strong><a href="../api/sale/">Vendas</a></strong> — monte carrinho com itens e múltiplas formas de pagamento.</li>
+<li><strong><a href="../api/card/">Fila de Ordens</a></strong> — deixe cobranças, impressões e perguntas para o operador executar no terminal.</li>
 <li><strong><a href="../api/swagger/">Swagger UI</a></strong> — explore e teste todos os endpoints diretamente no terminal.</li>
 </ol>
 

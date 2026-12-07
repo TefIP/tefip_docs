@@ -939,6 +939,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../card/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fila de Ordens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../status/" class="md-nav__link">
         
   
@@ -1619,7 +1647,7 @@
 <p>Endpoints para imprimir imagens, comprovantes formatados e cupons fiscais (XML/DANFE) na impressora do terminal.</p>
 <div class="admonition warning">
 <p class="admonition-title">Autenticação</p>
-<p>Todas as requisições exigem Basic Auth. Use as credenciais configuradas no TEF IP (<code>admin</code> / senha definida na instalação).</p>
+<p>Use as credenciais configuradas no TEF IP. Veja <a href="../../comportamento/#autenticacao-da-api">Autenticação da API</a>.</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">Bloqueio durante impressão</p>
@@ -1647,6 +1675,7 @@
 </div>
 <hr />
 <h2 id="post-printimage">POST /print/image</h2>
+<p>Envie os bytes brutos da imagem. Na fila de ordens, <code>POST /card</code> com <code>type: print_image</code> usa um corpo JSON e recebe a imagem em base64 no campo <code>payload.image</code>. Veja <a href="../../comportamento/#imagens-na-fila-de-ordens">Imagens na fila de ordens</a>.</p>
 <p>Imprime uma imagem diretamente na impressora do terminal.</p>
 <p><strong>Corpo da requisição</strong></p>
 <p>Bytes binários da imagem, enviados diretamente no corpo da requisição.</p>
@@ -2013,18 +2042,9 @@
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="c1">// TODO: o SDK Dart ainda não expõe método para ACBr — usando http diretamente</span>
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="k">import</span><span class="w"> </span><span class="s1">&#39;package:http/http.dart&#39;</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">http</span><span class="p">;</span>
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="kd">final</span><span class="w"> </span><span class="n">layout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;&lt;/ce&gt;&lt;n&gt;TEF IP&lt;/n&gt;</span><span class="se">\n</span><span class="s1">&lt;/ae&gt;Obrigado pela compra!</span><span class="se">\n</span><span class="s1">&lt;/linha_simples&gt;&#39;</span><span class="p">;</span>
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a><span class="kd">await</span><span class="w"> </span><span class="n">http</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a><span class="w">  </span><span class="n">Uri</span><span class="p">.</span><span class="n">parse</span><span class="p">(</span><span class="s1">&#39;http://localhost:9050/print/acbr&#39;</span><span class="p">),</span>
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a><span class="w">  </span><span class="nl">headers:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a><span class="w">    </span><span class="s1">&#39;Authorization&#39;</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Basic </span><span class="si">${</span><span class="n">base64Encode</span><span class="p">(</span><span class="n">utf8</span><span class="p">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">&#39;admin:1234&#39;</span><span class="p">))</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">,</span>
-<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a><span class="w">    </span><span class="s1">&#39;Content-Type&#39;</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;text/plain&#39;</span><span class="p">,</span>
-<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a><span class="w">  </span><span class="p">},</span>
-<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a><span class="w">  </span><span class="nl">body:</span><span class="w"> </span><span class="n">layout</span><span class="p">,</span>
-<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">printAcbr</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="w">  </span><span class="nl">content:</span><span class="w"> </span><span class="s1">&#39;&lt;/ce&gt;&lt;n&gt;TEF IP&lt;/n&gt;</span><span class="se">\n</span><span class="s1">&lt;/ae&gt;Obrigado pela compra!</span><span class="se">\n</span><span class="s1">&lt;/linha_simples&gt;&#39;</span><span class="p">,</span>
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a><span class="p">);</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">

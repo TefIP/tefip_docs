@@ -736,6 +736,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/card/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fila de Ordens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/status/" class="md-nav__link">
         
   
@@ -1238,6 +1266,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sdk-dart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SDK Dart
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#como-identificar-a-versao" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1330,6 +1369,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sdk-dart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SDK Dart
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#como-identificar-a-versao" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1392,6 +1442,17 @@
 </tr>
 </tbody>
 </table>
+<h2 id="sdk-dart">SDK Dart</h2>
+<p>A versão atual do <a href="../../sdk-dart/"><code>dart_tefip</code></a> é a <strong>1.6.0</strong>. Ela acrescenta:</p>
+<ul>
+<li>a <a href="../../api/card/">fila de ordens</a> (<code>TefIP.instance.card</code>), com as fábricas de <code>CardRequestModel</code> para pagamento, estorno, impressão, pergunta, notificação e exibição;</li>
+<li><code>callerName</code> em <code>transaction.post</code> e <code>reversal.post</code>, enviado como o cabeçalho <code>X-Caller-Name</code>;</li>
+<li>os campos <code>cancelledAt</code>, <code>chargeOrigin</code>, <code>chargeIdentification</code>, <code>reversalOrigin</code> e <code>reversalIdentification</code> em <code>TransactionModel</code>, com o enum <code>TefIPTransactionOrigin</code>;</li>
+<li><code>displayImage.postSource</code>, que exibe uma imagem por URL ou base64;</li>
+<li>os vales <code>voucherFood</code>, <code>voucherMeal</code> e <code>voucherFuel</code> em <code>TefIPSalePaymentType</code>;</li>
+<li>as fontes de log <code>relay</code> e <code>unknown</code> em <code>TefIPLogSource</code>.</li>
+</ul>
+<p>Também corrige a leitura de logs com fonte <code>relay</code> (ou desconhecida) em <code>log.getAll</code> e <code>log.stream</code>, e a leitura do campo <code>type</code> das transações do histórico.</p>
 <h2 id="como-identificar-a-versao">Como Identificar a Versão</h2>
 <p>Ao abrir o aplicativo TEF IP, a versão e o adquirente configurado geralmente constam na tela "Sobre" ou no rodapé da tela inicial. Certifique-se de que o logotipo do adquirente no app corresponde ao terminal físico que você possui.</p>
 
