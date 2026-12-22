@@ -1551,11 +1551,12 @@
 <ul>
 <li>Cobrança e estorno são enviados no máximo uma vez. O SDK nunca repete a chamada sozinho e não segue redirecionamento. Os SDKs PHP, C# e Java, e o JavaScript no Node.js, abrem uma conexão nova a cada chamada.</li>
 <li>Cobrança, estorno e perguntas esperam o tempo que o terminal levar. Eles ignoram o tempo limite geral do cliente; só vale um tempo limite passado na própria chamada, e desistir do seu lado não cancela nada no terminal.</li>
-<li>Resultado desconhecido é sinalizado. Quando a cobrança ou o estorno podem ter acontecido (conexão perdida depois do envio, tempo esgotado, resposta de sucesso ilegível, HTTP <code>408</code> ou <code>5xx</code>), a exceção traz o indicador de resultado desconhecido (<code>outcomeUnknown</code>, <code>OutcomeUnknown</code> ou <code>isOutcomeUnknown()</code>). O único <code>503</code> tratado como resultado conhecido é o do próprio terminal ocupado, <code>{"code":503,"message":...}</code>.</li>
+<li>Resultado desconhecido é sinalizado. Quando a cobrança ou o estorno podem ter acontecido (conexão perdida depois do envio, tempo esgotado, resposta de sucesso ilegível, HTTP <code>408</code> ou <code>5xx</code>), a exceção traz o indicador de resultado desconhecido (<code>outcomeUnknown</code>, <code>OutcomeUnknown</code> ou <code>isOutcomeUnknown()</code>). O SDK PHP tem uma exceção a essa regra, descrita abaixo. O único <code>503</code> tratado como resultado conhecido é o do próprio terminal ocupado, <code>{"code":503,"message":...}</code>.</li>
 <li>Valores são conferidos antes do envio. Valor positivo em reais com no máximo 2 casas decimais; o SDK nunca arredonda.</li>
 <li>Senha fora das mensagens. A senha e o cabeçalho <code>Authorization</code> não aparecem em mensagens de erro. Nos SDKs PHP, C# e Java, também não aparecem ao imprimir o cliente (<code>var_dump</code>, <code>ToString()</code>, <code>toString()</code>).</li>
 </ul>
 <p>O <code>dart_tefip</code> 1.6.0, publicado no pub.dev, não sinaliza resultado desconhecido nem confere valores antes do envio. A versão 1.7.0, ainda não publicada, passa a sinalizar o resultado desconhecido (<code>outcomeUnknown</code>) e a conferir valores e identificadores antes do envio; veja <a href="../sdk-dart/#valores-e-validacoes">Valores e validações</a>.</p>
+<p>O <code>tefip/sdk</code> 1.0.0 (PHP) e o <code>dart_tefip</code> (1.6.0 e a 1.7.0 ainda não publicada) não sinalizam uma resposta de sucesso em JSON sem os dados da transação, como <code>{}</code>: a chamada retorna normalmente, com <code>nsu</code> nulo. Nesses SDKs, se <code>nsu</code> vier nulo, não considere a cobrança ou o estorno confirmados antes de consultar <code>GET /transaction/{referenceId}</code>.</p>
 <h2 id="resultado-desconhecido">Resultado desconhecido</h2>
 <p>Guarde o <code>referenceId</code>, o valor e a modalidade junto ao pedido antes de enviar a cobrança. Se o resultado ficar desconhecido, consulte <code>GET /transaction/{referenceId}</code> e confira valor, modalidade e estado. Em um estorno, confira também se a transação já consta como cancelada.</p>
 <p>Se a consulta falhar, responder <code>404</code> ou mostrar um estado inconclusivo, mantenha o pedido pendente e confirme no terminal ou na adquirente. O terminal grava a transação depois da resposta da adquirente. Nunca repita a cobrança ou o estorno automaticamente.</p>
@@ -1597,7 +1598,7 @@
 </tbody>
 </table>
 <p>Um sistema na nuvem não alcança o terminal na rede da loja. Nesse caso, ative a <strong>Comunicação remota</strong> no terminal e use o endereço do relay mostrado ali como URL base em qualquer SDK. Pelo relay, o download do zip de logs, o stream de logs e as ordens da fila cujo <code>referenceId</code> contém <code>/</code> não estão disponíveis.</p>
-<p>A <a href="../api/transaction/">referência da API</a> traz exemplos com o SDK Dart e chamadas HTTP diretas em cURL, JavaScript, PHP e Ruby. Use os guias da tabela acima para exemplos com os pacotes oficiais de JavaScript, PHP, C# e Java.</p>
+<p>A <a href="../api/transaction/">referência da API</a> traz exemplos em cURL, Dart, JavaScript, PHP, Ruby, Java, Kotlin e C#. Os de Dart, JavaScript, PHP, Java, Kotlin e C# usam os SDKs oficiais; cURL e Ruby chamam a API direto por HTTP.</p>
 
 
 

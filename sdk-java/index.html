@@ -1639,12 +1639,12 @@
 </tr>
 <tr>
 <td><code>transport</code></td>
-<td><code>HttpURLConnection</code></td>
+<td><code>HttpURLConnection</code>; cobrança, estorno e <code>PATCH</code> usam uma conexão própria do SDK</td>
 <td>Como as requisições são enviadas</td>
 </tr>
 </tbody>
 </table>
-<p>As chamadas são síncronas. No Android ou em corrotinas, rode-as fora da thread principal (<code>withContext(Dispatchers.IO)</code>) e declare a permissão <code>INTERNET</code>. Valores em dinheiro são <code>BigDecimal</code> e campos opcionais da resposta vêm como <code>Optional</code>.</p>
+<p>As chamadas são síncronas. No Android ou em corrotinas, rode-as fora da thread principal (<code>withContext(Dispatchers.IO)</code>) e declare a permissão <code>INTERNET</code>. No Android 9 ou mais novo, um terminal acessado por <code>http</code> também exige uma configuração de segurança de rede que permita tráfego sem criptografia para o endereço dele. Valores em dinheiro são <code>BigDecimal</code> e campos opcionais da resposta vêm como <code>Optional</code>.</p>
 <hr />
 <h2 id="cobranca-e-estorno">Cobrança e estorno</h2>
 <p>Os exemplos a seguir usam o cliente da seção Configuração. No PDV, guarde o <code>referenceId</code>, o valor e a modalidade junto ao pedido antes de enviar a cobrança.</p>
@@ -1663,7 +1663,7 @@
 <a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
 <a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="k">try</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">    </span><span class="n">TransactionResponse</span><span class="w"> </span><span class="n">payment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tefip</span><span class="p">.</span><span class="na">transaction</span><span class="p">().</span><span class="na">post</span><span class="p">(</span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="n">MoneyCallOptions</span><span class="p">.</span><span class="na">callerName</span><span class="p">(</span><span class="s">&quot;Caixa 1&quot;</span><span class="p">));</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">payment</span><span class="p">.</span><span class="na">getTxid</span><span class="p">());</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">payment</span><span class="p">.</span><span class="na">getTxid</span><span class="p">().</span><span class="na">orElse</span><span class="p">(</span><span class="kc">null</span><span class="p">));</span>
 <a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">TefIPException</span><span class="w"> </span><span class="n">exception</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">exception</span><span class="p">.</span><span class="na">isOutcomeUnknown</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="w">        </span><span class="k">throw</span><span class="w"> </span><span class="n">exception</span><span class="p">;</span>
@@ -1737,7 +1737,7 @@
 </tr>
 <tr>
 <td><code>TefIPRequestException</code></td>
-<td>Status de erro, ou terminal inacessível (<code>-1</code>)</td>
+<td>Status de erro; ou <code>-1</code> para terminal inacessível, tempo esgotado ou conexão perdida. Um <code>-1</code> não garante que nada foi enviado: confira <code>isOutcomeUnknown()</code></td>
 <td><code>getStatusCode()</code>, <code>getResponseBody()</code>, <code>isTerminalBusy()</code></td>
 </tr>
 <tr>

@@ -1552,7 +1552,7 @@
 
 
 <h1 id="sdk-php">SDK PHP</h1>
-<p>O <a href="https://packagist.org/packages/tefip/sdk"><code>tefip/sdk</code></a> é o SDK oficial para PHP 8.3+. Usa as extensões <code>curl</code> e <code>json</code>. Código-fonte: <a href="https://github.com/TefIP/php_tefip">TefIP/php_tefip</a>.</p>
+<p>O <a href="https://packagist.org/packages/tefip/sdk"><code>tefip/sdk</code></a> é o SDK oficial para PHP 8.3+. Usa as extensões <code>curl</code> (com libcurl 7.85.0 ou mais nova) e <code>json</code>. Código-fonte: <a href="https://github.com/TefIP/php_tefip">TefIP/php_tefip</a>.</p>
 <hr />
 <h2 id="instalacao">Instalação</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>composer<span class="w"> </span>require<span class="w"> </span>tefip/sdk
@@ -1638,6 +1638,10 @@
 <a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="x">    echo $transaction-&gt;transactionStatus-&gt;value;</span>
 <a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="x">}</span>
 </code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Resposta sem a transação</p>
+<p>A versão 1.0.0 retorna normalmente, com <code>nsu</code> nulo, quando a resposta de sucesso é um JSON sem os dados da transação, como <code>{}</code>. Se <code>$payment-&gt;nsu</code> vier nulo, não considere a cobrança ou o estorno confirmados antes de consultar <code>GET /transaction/{referenceId}</code>.</p>
+</div>
 <p>Se a consulta retornar uma transação, confira o valor, a modalidade e o estado antes de atualizar o pedido. Se a consulta falhar ou retornar <code>404</code>, mantenha o pedido pendente de conferência no terminal ou na adquirente. Nunca reenvie a cobrança automaticamente. Veja <a href="../sdks/#resultado-desconhecido">Resultado desconhecido</a>.</p>
 <p>Execute o estorno separadamente, quando solicitado para uma cobrança aprovada. Se o resultado do estorno ficar desconhecido, consulte a mesma referência e verifique se o estado confirma o cancelamento.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="x">$tefip-&gt;reversal-&gt;post(&#39;PEDIDO-1001&#39;, callerName: &#39;Gerente&#39;);</span>
@@ -1693,7 +1697,7 @@
 </tr>
 <tr>
 <td><code>RequestException</code></td>
-<td>Status de erro, ou terminal inacessível (<code>-1</code>)</td>
+<td>Status de erro; ou <code>-1</code> para terminal inacessível, tempo esgotado ou conexão perdida. Um <code>-1</code> não garante que nada foi enviado: confira <code>outcomeUnknown</code></td>
 <td><code>statusCode</code>, <code>rawBody</code>, <code>outcomeUnknown</code></td>
 </tr>
 <tr>

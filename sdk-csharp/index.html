@@ -1557,6 +1557,7 @@
 <h2 id="instalacao">Instalação</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w"> </span>TefIP.Sdk
 </code></pre></div>
+<p>Em projetos .NET Framework 4.8, defina <code>&lt;LangVersion&gt;9.0&lt;/LangVersion&gt;</code> ou superior no projeto. A versão padrão, C# 7.3, não compila os modelos criados com inicializador, como <code>new SaleClosingOptions { ... }</code>.</p>
 <hr />
 <h2 id="configuracao">Configuração</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">using</span><span class="w"> </span><span class="nn">System</span><span class="p">;</span>
@@ -1656,7 +1657,7 @@
 </code></pre></div>
 <hr />
 <h2 id="erros">Erros</h2>
-<p>Todas as exceções derivam de <code>TefIPException</code>, que tem <code>OutcomeUnknown</code>.</p>
+<p>As exceções do SDK derivam de <code>TefIPException</code>, que tem <code>OutcomeUnknown</code>. Uma requisição nula lança <code>ArgumentNullException</code>, e um cancelamento antes do envio lança <code>OperationCanceledException</code>.</p>
 <table>
 <thead>
 <tr>
@@ -1673,7 +1674,7 @@
 </tr>
 <tr>
 <td><code>TefIPRequestException</code></td>
-<td>Status de erro, ou terminal inacessível (<code>-1</code>)</td>
+<td>Status de erro; ou <code>-1</code> para terminal inacessível, tempo esgotado ou conexão perdida. Um <code>-1</code> não garante que nada foi enviado: confira <code>OutcomeUnknown</code></td>
 <td><code>StatusCode</code>, <code>ResponseBody</code>, <code>OutcomeUnknown</code></td>
 </tr>
 <tr>
