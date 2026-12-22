@@ -254,7 +254,7 @@
           
   
   
-  API Reference
+  Referência da API
 
         </a>
       </li>
@@ -451,6 +451,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../primeira-venda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Primeira venda com cobrança
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../emulator/" class="md-nav__link">
         
   
@@ -537,7 +565,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Referência da API
   
 
     
@@ -553,7 +581,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    API Reference
+    Referência da API
   
 
           </label>
@@ -1309,10 +1337,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#checklist-de-conectividade" class="md-nav__link">
+  <a href="#verifique-a-conexao-com-o-pdv" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Checklist de Conectividade
+        Verifique a conexão com o PDV
       
     </span>
   </a>
@@ -1423,10 +1451,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#checklist-de-conectividade" class="md-nav__link">
+  <a href="#verifique-a-conexao-com-o-pdv" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Checklist de Conectividade
+        Verifique a conexão com o PDV
       
     </span>
   </a>
@@ -1512,16 +1540,16 @@
 
 
 <h1 id="resolucao-de-problemas">Resolução de Problemas</h1>
-<p>Situações comuns na instalação e na operação do TEF IP.</p>
+<p>Use este guia para verificar a conexão entre o PDV e o TEF IP, identificar mensagens de erro e reunir logs para o suporte. A página também explica quando reiniciar o aplicativo.</p>
 <hr />
-<h2 id="checklist-de-conectividade">Checklist de Conectividade</h2>
-<p>Se o PDV não conseguir se comunicar com o TEF IP, verifique:</p>
+<h2 id="verifique-a-conexao-com-o-pdv">Verifique a conexão com o PDV</h2>
+<p>Se o PDV não conseguir se comunicar com o TEF IP, siga estes passos.</p>
 <ol>
-<li><strong>Rede:</strong> o terminal de pagamento e o computador do PDV estão na mesma rede (Wi-Fi ou cabo)?</li>
-<li><strong>IP e porta:</strong> o endereço configurado no PDV é o mesmo que aparece na tela <strong>Servidores</strong> do app? Se a porta <code>9050</code> estiver ocupada, o TEF IP usa outra porta livre.</li>
-<li><strong>Ativação:</strong> o terminal está ativado? Sem ativação, o servidor fica parado.</li>
-<li><strong>Basic Auth:</strong> o usuário e a senha configurados no seu sistema são os mesmos de <strong>Configurações</strong>, tela <strong>API</strong>?</li>
-<li><strong>Firewall:</strong> no Windows, a porta usada pelo TEF IP está liberada para conexões de entrada?</li>
+<li>Confirme que o terminal de pagamento e o computador do PDV estão na mesma rede, por Wi-Fi ou cabo.</li>
+<li>Compare o endereço e a porta configurados no PDV com os da tela <strong>Servidores</strong> do TEF IP. Se a porta <code>9050</code> estiver ocupada, o TEF IP usa outra porta livre.</li>
+<li>Confirme que o terminal está ativado. Sem ativação, o servidor fica parado.</li>
+<li>Compare o usuário e a senha da API no PDV com os de <strong>Configurações</strong>, tela <strong>API</strong>.</li>
+<li>No Windows, confira se o firewall permite conexões de entrada na porta usada pelo TEF IP.</li>
 </ol>
 <hr />
 <h2 id="mensagens-de-erro">Mensagens de Erro</h2>
@@ -1536,6 +1564,7 @@
 <ul>
 <li><strong>Causa:</strong> o app TEF IP estava minimizado e não voltou ao primeiro plano em 15 segundos. No estorno, a mensagem termina com "concluir o estorno".</li>
 <li><strong>Solução:</strong> abra o app TEF IP no terminal e reenvie. Veja <a href="../../comportamento/#app-em-segundo-plano">App em segundo plano</a>.</li>
+<li><strong>Atenção:</strong> o reenvio vale só para a resposta <code>503</code> com essa mensagem. Se a resposta se perdeu ou o relay não devolveu o resultado, não reenvie a cobrança nem o estorno: trate como <a href="../../sdks/#resultado-desconhecido">resultado desconhecido</a>.</li>
 </ul>
 <hr />
 <h2 id="coletando-evidencias-com-logs">Coletando evidências com logs</h2>

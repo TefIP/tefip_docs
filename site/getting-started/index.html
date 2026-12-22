@@ -14,7 +14,7 @@
         <link rel="prev" href="..">
       
       
-        <link rel="next" href="../emulator/">
+        <link rel="next" href="../primeira-venda/">
       
       
         
@@ -258,7 +258,7 @@
           
   
   
-  API Reference
+  Referência da API
 
         </a>
       </li>
@@ -552,21 +552,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#windows-emulador-para-desenvolvimento-e-testes" class="md-nav__link">
+  <a href="#instalacao-do-emulador-para-testes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Windows (emulador, para desenvolvimento e testes)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#emulador-apk-android-para-desenvolvimento-e-testes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Emulador (APK Android, para desenvolvimento e testes)
+        Instalação do emulador para testes
       
     </span>
   </a>
@@ -626,6 +615,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../primeira-venda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Primeira venda com cobrança
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -724,7 +741,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Referência da API
   
 
     
@@ -740,7 +757,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    API Reference
+    Referência da API
   
 
           </label>
@@ -1548,21 +1565,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#windows-emulador-para-desenvolvimento-e-testes" class="md-nav__link">
+  <a href="#instalacao-do-emulador-para-testes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Windows (emulador, para desenvolvimento e testes)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#emulador-apk-android-para-desenvolvimento-e-testes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Emulador (APK Android, para desenvolvimento e testes)
+        Instalação do emulador para testes
       
     </span>
   </a>
@@ -1636,7 +1642,7 @@
 
 
 <h1 id="primeiros-passos">Primeiros Passos</h1>
-<p>Este guia vai da instalação até a primeira resposta do terminal de pagamento: servidor rodando e respondendo às suas requisições.</p>
+<p>Instale e ative o TEF IP. Depois, faça a primeira requisição para confirmar que o servidor da API está respondendo.</p>
 <h2 id="pre-requisitos">Pré-requisitos</h2>
 <ul>
 <li><strong>Hardware:</strong> terminal Android compatível (veja os <a href="../#adquirentes-suportados">adquirentes suportados</a>) ou computador com Windows 10 ou superior</li>
@@ -1665,23 +1671,8 @@
 <li><strong>Rede:</strong> distribuído pela Rede via canal de parceiros.</li>
 </ul>
 <p>Caso encontre alguma dificuldade, entre em contato com o nosso <a href="https://wa.me/551533243333?text=Ol%C3%A1%2C+tenho+interesse+em+come%C3%A7ar+a+usar+o+TEF+IP+e+preciso+de+mais+informa%C3%A7%C3%B5es.">suporte</a>.</p>
-<h3 id="windows-emulador-para-desenvolvimento-e-testes">Windows (emulador, para desenvolvimento e testes)</h3>
-<ol>
-<li>Obtenha o instalador <code>TefIPSetup.exe</code> (veja a <a href="../emulator/#download">página do Emulador</a>).</li>
-<li>Execute o instalador e siga o assistente.</li>
-<li>Ao final, marque a opção de abrir o TEF IP ou abra-o pelo menu Iniciar.</li>
-</ol>
-<p>O TEF IP no Windows é um aplicativo comum: não é instalado como serviço e não inicia com o Windows. Deixe-o aberto enquanto usar a API.</p>
-<div class="admonition info">
-<p class="admonition-title">Build com emulador</p>
-<p>O instalador Windows inclui o emulador de hardware, para desenvolvimento e testes sem terminal físico. Para uso em produção, utilize o app distribuído pelo seu adquirente no terminal Android correspondente.</p>
-</div>
-<h3 id="emulador-apk-android-para-desenvolvimento-e-testes">Emulador (APK Android, para desenvolvimento e testes)</h3>
-<p>O APK Android disponível na <a href="../emulator/#download">página do Emulador</a> é o build com emulador de hardware, destinado a desenvolvimento e testes sem terminal físico.</p>
-<div class="admonition warning">
-<p class="admonition-title">Não usar em produção</p>
-<p>Este APK não deve ser instalado em terminais físicos de produção. Para terminais físicos, obtenha o app pelo canal do seu adquirente, como descrito acima.</p>
-</div>
+<h3 id="instalacao-do-emulador-para-testes">Instalação do emulador para testes</h3>
+<p>Para desenvolver e testar a integração sem um terminal de pagamento, instale a versão com emulador, para Windows ou Android, pelas instruções da página <a href="../emulator/#download">Emulador</a>. Em produção, instale no terminal Android compatível o aplicativo distribuído pelo seu adquirente.</p>
 <h2 id="ativando-o-terminal">Ativando o terminal</h2>
 <p>Na primeira abertura, depois da apresentação do app, o TEF IP pede a ativação. Enquanto o terminal não estiver ativado, o servidor HTTP fica parado.</p>
 <div class="admonition note">
@@ -1695,11 +1686,11 @@
 </video>
 
 <ol>
-<li>Na tela <strong>Ative seu terminal</strong>, digite o código do terminal (25 caracteres).</li>
-<li>Ou, no Android, toque em <strong>Ler QR Code</strong> e aponte a câmera para o QR Code exibido no painel TEF IP.</li>
+<li>No painel TEF IP, abra <strong>Terminais</strong> e selecione o terminal. Para cadastrar um, use <strong>Novo terminal</strong>.</li>
+<li>No aplicativo, na tela <strong>Ative seu terminal</strong>, digite o código de 25 caracteres. No Android, você também pode tocar em <strong>Ler QR Code</strong> e apontar a câmera para o código exibido no painel.</li>
 <li>Toque em <strong>Ativar terminal</strong>.</li>
 </ol>
-<p>O código fica no painel TEF IP: em <strong>Terminais</strong>, abra o terminal ou cadastre um em <strong>Novo terminal</strong>. O link <strong>Onde encontrar o código</strong>, na tela de ativação, mostra esse caminho e um QR Code para abrir o painel.</p>
+<p>O link <strong>Onde encontrar o código</strong>, na tela de ativação, mostra como localizar o código e exibe um QR Code para abrir o painel.</p>
 <p>Vídeo: no painel TEF IP, cadastro em <strong>Novo terminal</strong>, código de ativação com QR Code e detalhe do terminal.</p>
 <video controls preload="metadata" playsinline width="100%">
   <source src="../assets/videos/painel-cadastrar-e-abrir-terminal.mp4" type="video/mp4">
@@ -1727,14 +1718,14 @@
 <li>Se o botão não aparecer, abra o menu lateral, toque em <strong>Configuração</strong> e depois em <strong>Servidores</strong>.</li>
 </ol>
 <p>Nessa tela aparecem os endereços e portas em uso, com os botões <strong>Iniciar todos</strong>, <strong>Parar todos</strong> e <strong>Reiniciar todos</strong>.</p>
-<p>Vídeo: parar e iniciar os servidores. <strong>Parar todos</strong> e <strong>Iniciar todos</strong> alternam os endereços entre parado e ativo; depois, a tela <strong>Servidores</strong> é reaberta pelo menu, em <strong>Configuração</strong>.</p>
+<p>Vídeo: parar e iniciar todos os servidores e reabrir a tela <strong>Servidores</strong> pelo menu, em <strong>Configuração</strong>.</p>
 <video controls preload="metadata" playsinline width="100%">
   <source src="../assets/videos/servidores-parar-iniciar-e-reabrir.mp4" type="video/mp4">
   Seu navegador não consegue reproduzir este vídeo.
 </video>
 
 <p>A porta preferida é <code>9050</code>. Se ela estiver ocupada, o TEF IP usa outra porta livre: confira a porta real na tela <strong>Servidores</strong>. A porta preferida e o endereço de rede ficam em <strong>Configurações</strong>, tela <strong>Rede</strong>.</p>
-<p>O servidor usa HTTP por padrão. Se ativar <strong>Usar HTTPS</strong> em <strong>Configurações</strong>, tela <strong>Rede</strong>, use <code>https://</code> nos exemplos. Uma falha ao carregar o certificado ou a chave impede a inicialização HTTPS.</p>
+<p>O servidor usa HTTP por padrão. Se ativar <strong>Usar HTTPS</strong> em <strong>Configurações</strong>, tela <strong>Rede</strong>, o endereço passa a começar com <code>https://</code>. Os exemplos usam <code>http://localhost:9050</code>: troque pelo endereço completo mostrado na tela <strong>Servidores</strong>, com protocolo e porta. O endereço <code>localhost</code> só serve quando o seu sistema roda na mesma máquina que o TEF IP. Uma falha ao carregar o certificado ou a chave impede a inicialização HTTPS.</p>
 <h2 id="verificando-a-conexao">Verificando a conexão</h2>
 <div class="admonition warning">
 <p class="admonition-title">Autenticação</p>
@@ -1836,6 +1827,7 @@
 <h2 id="proximos-passos">Próximos passos</h2>
 <p>Com o servidor respondendo, siga para:</p>
 <ol>
+<li><a href="../primeira-venda/">Primeira venda com cobrança</a>: venda no visor, cobrança e encerramento, do início ao fim.</li>
 <li><a href="../comportamento/">Comportamento</a>: como o servidor lida com operações simultâneas, app em segundo plano e autenticação.</li>
 <li><a href="../api/transaction/">Transações</a>: pagamentos e estornos.</li>
 <li><a href="../api/sale/">Vendas</a>: carrinho com itens e várias formas de pagamento.</li>

@@ -256,7 +256,7 @@
           
   
   
-  API Reference
+  Referência da API
 
         </a>
       </li>
@@ -453,6 +453,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../primeira-venda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Primeira venda com cobrança
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../emulator/" class="md-nav__link">
         
   
@@ -539,7 +567,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Referência da API
   
 
     
@@ -555,7 +583,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    API Reference
+    Referência da API
   
 
           </label>
@@ -1589,66 +1617,76 @@
 <hr />
 <h2 id="cobranca-e-estorno">Cobrança e estorno</h2>
 <p>Os exemplos a seguir usam o cliente da seção Configuração. No PDV, guarde o <code>referenceId</code>, o valor e a modalidade junto ao pedido antes de enviar a cobrança.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="x">use TefIP\Enum\TransactionType;</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="x">use TefIP\Exception\RequestException;</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="x">use TefIP\Exception\UnexpectedResponseException;</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="x">use TefIP\Model\Transaction\TransactionRequest;</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="x">$referenceId = &#39;PEDIDO-1001&#39;;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="cp">&lt;?php</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">use</span> <span class="nx">TefIP\Enum\TransactionType</span><span class="p">;</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">use</span> <span class="nx">TefIP\Exception\RequestException</span><span class="p">;</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">use</span> <span class="nx">TefIP\Exception\UnexpectedResponseException</span><span class="p">;</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">use</span> <span class="nx">TefIP\Model\Transaction\TransactionRequest</span><span class="p">;</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="x">try {</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="x">    $payment = $tefip-&gt;transaction-&gt;post(</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="x">        new TransactionRequest(tPag: TransactionType::Pix, amount: 10.50, referenceId: $referenceId),</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="x">        callerName: &#39;Caixa 1&#39;,</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="x">    );</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="x">    echo $payment-&gt;txid;</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="x">} catch (RequestException|UnexpectedResponseException $exception) {</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="x">    if (!$exception-&gt;outcomeUnknown) {</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="x">        throw $exception;</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="x">    }</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="x">    $transaction = $tefip-&gt;transaction-&gt;get($referenceId);</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="x">    echo $transaction-&gt;transactionStatus-&gt;value;</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="x">}</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nv">$referenceId</span> <span class="o">=</span> <span class="s1">&#39;PEDIDO-1001&#39;</span><span class="p">;</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="k">try</span> <span class="p">{</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="nv">$payment</span> <span class="o">=</span> <span class="nv">$tefip</span><span class="o">-&gt;</span><span class="na">transaction</span><span class="o">-&gt;</span><span class="na">post</span><span class="p">(</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="k">new</span> <span class="nx">TransactionRequest</span><span class="p">(</span><span class="nx">tPag</span><span class="o">:</span> <span class="nx">TransactionType</span><span class="o">::</span><span class="na">Pix</span><span class="p">,</span> <span class="nx">amount</span><span class="o">:</span> <span class="mf">10.50</span><span class="p">,</span> <span class="nx">referenceId</span><span class="o">:</span> <span class="nv">$referenceId</span><span class="p">),</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="nx">callerName</span><span class="o">:</span> <span class="s1">&#39;Caixa 1&#39;</span><span class="p">,</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="p">);</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="k">echo</span> <span class="nv">$payment</span><span class="o">-&gt;</span><span class="na">txid</span><span class="p">;</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="p">}</span> <span class="k">catch</span> <span class="p">(</span><span class="nx">RequestException</span><span class="o">|</span><span class="nx">UnexpectedResponseException</span> <span class="nv">$exception</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nv">$exception</span><span class="o">-&gt;</span><span class="na">outcomeUnknown</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>        <span class="k">throw</span> <span class="nv">$exception</span><span class="p">;</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="p">}</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="nv">$transaction</span> <span class="o">=</span> <span class="nv">$tefip</span><span class="o">-&gt;</span><span class="na">transaction</span><span class="o">-&gt;</span><span class="na">get</span><span class="p">(</span><span class="nv">$referenceId</span><span class="p">);</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="k">echo</span> <span class="nv">$transaction</span><span class="o">-&gt;</span><span class="na">transactionStatus</span><span class="o">-&gt;</span><span class="na">value</span><span class="p">;</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="p">}</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Resposta sem a transação</p>
 <p>A versão 1.0.0 retorna normalmente, com <code>nsu</code> nulo, quando a resposta de sucesso é um JSON sem os dados da transação, como <code>{}</code>. Se <code>$payment-&gt;nsu</code> vier nulo, não considere a cobrança ou o estorno confirmados antes de consultar <code>GET /transaction/{referenceId}</code>.</p>
 </div>
-<p>Se a consulta retornar uma transação, confira o valor, a modalidade e o estado antes de atualizar o pedido. Se a consulta falhar ou retornar <code>404</code>, mantenha o pedido pendente de conferência no terminal ou na adquirente. Nunca reenvie a cobrança automaticamente. Veja <a href="../sdks/#resultado-desconhecido">Resultado desconhecido</a>.</p>
+<p>Se a cobrança ficar sem confirmação, siga os passos de conferência em <a href="../sdks/#resultado-desconhecido">Resultado desconhecido</a> antes de atualizar o pedido. Nunca reenvie a cobrança automaticamente.</p>
 <p>Execute o estorno separadamente, quando solicitado para uma cobrança aprovada. Se o resultado do estorno ficar desconhecido, consulte a mesma referência e verifique se o estado confirma o cancelamento.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="x">$tefip-&gt;reversal-&gt;post(&#39;PEDIDO-1001&#39;, callerName: &#39;Gerente&#39;);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="cp">&lt;?php</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nv">$tefip</span><span class="o">-&gt;</span><span class="na">reversal</span><span class="o">-&gt;</span><span class="na">post</span><span class="p">(</span><span class="s1">&#39;PEDIDO-1001&#39;</span><span class="p">,</span> <span class="nx">callerName</span><span class="o">:</span> <span class="s1">&#39;Gerente&#39;</span><span class="p">);</span>
 </code></pre></div>
 <hr />
 <h2 id="fila-de-ordens">Fila de ordens</h2>
 <p>Crie uma ordem e consulte-a pela mesma referência. A cobrança acontece quando o operador executa a ordem no terminal. Veja <a href="../api/card/">Fila de Ordens</a>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="x">use TefIP\Model\Card\CardRequest;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="cp">&lt;?php</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="x">$orderId = &#39;ORDEM-1001&#39;;</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="x">$tefip-&gt;card-&gt;post(CardRequest::payment(referenceId: $orderId, amount: 15.00, description: &#39;Mesa 12&#39;));</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="x">$order = $tefip-&gt;card-&gt;get($orderId);</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="x">echo $order-&gt;status-&gt;value;</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">use</span> <span class="nx">TefIP\Model\Card\CardRequest</span><span class="p">;</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nv">$orderId</span> <span class="o">=</span> <span class="s1">&#39;ORDEM-1001&#39;</span><span class="p">;</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nv">$tefip</span><span class="o">-&gt;</span><span class="na">card</span><span class="o">-&gt;</span><span class="na">post</span><span class="p">(</span><span class="nx">CardRequest</span><span class="o">::</span><span class="na">payment</span><span class="p">(</span><span class="nx">referenceId</span><span class="o">:</span> <span class="nv">$orderId</span><span class="p">,</span> <span class="nx">amount</span><span class="o">:</span> <span class="mf">15.00</span><span class="p">,</span> <span class="nx">description</span><span class="o">:</span> <span class="s1">&#39;Mesa 12&#39;</span><span class="p">));</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nv">$order</span> <span class="o">=</span> <span class="nv">$tefip</span><span class="o">-&gt;</span><span class="na">card</span><span class="o">-&gt;</span><span class="na">get</span><span class="p">(</span><span class="nv">$orderId</span><span class="p">);</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="k">echo</span> <span class="nv">$order</span><span class="o">-&gt;</span><span class="na">status</span><span class="o">-&gt;</span><span class="na">value</span><span class="p">;</span>
 </code></pre></div>
 <hr />
 <h2 id="venda">Venda</h2>
 <p>Abra a venda, adicione um item, leia o resumo e finalize. A venda atualiza o visor. Para cobrar, use o recurso de transações. Veja <a href="../api/sale/">Venda</a>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="x">use TefIP\Model\Sale\SaleClosingOptions;</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="x">use TefIP\Model\Sale\SaleData;</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="x">use TefIP\Model\Sale\SaleItem;</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="x">$tefip-&gt;sale-&gt;post(new SaleData());</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="x">$tefip-&gt;saleItem-&gt;post(new SaleItem(</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="x">    id: &#39;ITEM-1&#39;, code: &#39;789&#39;, description: &#39;Café&#39;, quantity: 2, unitPrice: 7.50, total: 15.00,</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="x">));</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="x">$coupon = $tefip-&gt;sale-&gt;get();</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="x">$tefip-&gt;saleFinalize-&gt;post(new SaleClosingOptions(message: &#39;Obrigado!&#39;));</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="cp">&lt;?php</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="k">use</span> <span class="nx">TefIP\Model\Sale\SaleClosingOptions</span><span class="p">;</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="k">use</span> <span class="nx">TefIP\Model\Sale\SaleData</span><span class="p">;</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="k">use</span> <span class="nx">TefIP\Model\Sale\SaleItem</span><span class="p">;</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="nv">$tefip</span><span class="o">-&gt;</span><span class="na">sale</span><span class="o">-&gt;</span><span class="na">post</span><span class="p">(</span><span class="k">new</span> <span class="nx">SaleData</span><span class="p">());</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nv">$tefip</span><span class="o">-&gt;</span><span class="na">saleItem</span><span class="o">-&gt;</span><span class="na">post</span><span class="p">(</span><span class="k">new</span> <span class="nx">SaleItem</span><span class="p">(</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="nx">id</span><span class="o">:</span> <span class="s1">&#39;ITEM-1&#39;</span><span class="p">,</span> <span class="nx">code</span><span class="o">:</span> <span class="s1">&#39;789&#39;</span><span class="p">,</span> <span class="nx">description</span><span class="o">:</span> <span class="s1">&#39;Café&#39;</span><span class="p">,</span> <span class="nx">quantity</span><span class="o">:</span> <span class="mi">2</span><span class="p">,</span> <span class="nx">unitPrice</span><span class="o">:</span> <span class="mf">7.50</span><span class="p">,</span> <span class="nx">total</span><span class="o">:</span> <span class="mf">15.00</span><span class="p">,</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="p">));</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="nv">$coupon</span> <span class="o">=</span> <span class="nv">$tefip</span><span class="o">-&gt;</span><span class="na">sale</span><span class="o">-&gt;</span><span class="na">get</span><span class="p">();</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="nv">$tefip</span><span class="o">-&gt;</span><span class="na">saleFinalize</span><span class="o">-&gt;</span><span class="na">post</span><span class="p">(</span><span class="k">new</span> <span class="nx">SaleClosingOptions</span><span class="p">(</span><span class="nx">message</span><span class="o">:</span> <span class="s1">&#39;Obrigado!&#39;</span><span class="p">));</span>
 </code></pre></div>
 <hr />
 <h2 id="impressao">Impressão</h2>
 <p>Envie duas linhas de texto ao terminal. Para formatos como imagem, DANFE e ACBr, veja <a href="../api/print/">Impressão</a>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="x">$tefip-&gt;printText-&gt;post([</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="x">    [&#39;line&#39; =&gt; [&#39;content&#39; =&gt; &#39;Pedido 1001&#39;]],</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="x">    [&#39;line&#39; =&gt; [&#39;content&#39; =&gt; &#39;Café: 2 unidades&#39;]],</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="cp">&lt;?php</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nv">$tefip</span><span class="o">-&gt;</span><span class="na">printText</span><span class="o">-&gt;</span><span class="na">post</span><span class="p">([</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="p">[</span><span class="s1">&#39;line&#39;</span> <span class="o">=&gt;</span> <span class="p">[</span><span class="s1">&#39;content&#39;</span> <span class="o">=&gt;</span> <span class="s1">&#39;Pedido 1001&#39;</span><span class="p">]],</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="p">[</span><span class="s1">&#39;line&#39;</span> <span class="o">=&gt;</span> <span class="p">[</span><span class="s1">&#39;content&#39;</span> <span class="o">=&gt;</span> <span class="s1">&#39;Café: 2 unidades&#39;</span><span class="p">]],</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="p">]);</span>
 </code></pre></div>
 <hr />
 <h2 id="erros">Erros</h2>

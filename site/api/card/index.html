@@ -258,7 +258,7 @@
           
   
   
-  API Reference
+  Referência da API
 
         </a>
       </li>
@@ -453,6 +453,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../primeira-venda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Primeira venda com cobrança
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../emulator/" class="md-nav__link">
         
   
@@ -544,7 +572,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Referência da API
   
 
     
@@ -560,7 +588,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    API Reference
+    Referência da API
   
 
           </label>
@@ -805,6 +833,17 @@
     <span class="md-ellipsis">
       
         Como funciona
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#como-interpretar-o-resultado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Como interpretar o resultado
       
     </span>
   </a>
@@ -1564,6 +1603,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#como-interpretar-o-resultado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Como interpretar o resultado
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#post-card" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1770,7 +1820,7 @@
 
 
 <h1 id="fila-de-ordens">Fila de Ordens</h1>
-<p>Endpoints para enfileirar comandos que o operador executa no terminal: cobrança, estorno, impressão, pergunta, notificação e exibição. Cada comando vira uma ordem na tela inicial do TEF IP. A ordem não é executada automaticamente: o operador toca nela quando estiver pronto. Uma falha devolve a ordem para a fila com a mensagem do motivo.</p>
+<p>Use a fila para deixar ordens de cobrança, estorno, impressão, pergunta, notificação ou exibição para o operador. As ordens aparecem na tela inicial do TEF IP e só são executadas quando o operador toca nelas. Se a execução falhar, a ordem volta para a fila com uma mensagem que explica o motivo.</p>
 <div class="admonition warning">
 <p class="admonition-title">Autenticação</p>
 <p>Use as credenciais configuradas no TEF IP. Veja <a href="../../comportamento/#autenticacao-da-api">Autenticação da API</a>.</p>
@@ -1830,6 +1880,28 @@
   Seu navegador não consegue reproduzir este vídeo.
 </video>
 
+<hr />
+<h2 id="como-interpretar-o-resultado">Como interpretar o resultado</h2>
+<p>O <code>status</code> sozinho não diz se houve cobrança ou estorno. Uma ordem volta a <code>pending</code> depois de uma falha, inclusive em casos em que o dinheiro já pode ter sido movimentado. Em ordens <code>payment</code> e <code>reversal</code>, leia <code>lastAttempt.outcome</code> e <code>lastAttempt.message</code> antes de pedir ao operador que execute de novo.</p>
+<p>Conforme a mensagem, a ordem <strong>pode ser executada de novo</strong>:</p>
+<ul>
+<li><code>Pagamento não aprovado pela adquirente.</code> ou <code>Estorno não aprovado pela adquirente.</code>: houve recusa, cancelamento ou erro informado pelo SDK da adquirente.</li>
+<li><code>Aplicativo em segundo plano. Abra o app para concluir o pagamento.</code> (no estorno, <code>concluir o estorno.</code>): a adquirente não foi chamada. Abra o app e execute de novo.</li>
+</ul>
+<p>Com as mensagens abaixo, <strong>confira antes de executar de novo</strong>:</p>
+<ul>
+<li><code>Cobrança aprovada, mas não foi gravada. Verifique antes de executar novamente.</code>: a cobrança foi aprovada e o terminal não a gravou. Executar de novo gera outra cobrança.</li>
+<li><code>Estorno aprovado, mas não foi gravado. Verifique antes de executar novamente.</code>: o estorno foi aprovado e o terminal não o gravou.</li>
+<li><code>Execução interrompida pelo reinício. Verifique antes de executar novamente.</code> ou <code>Execução interrompida. Verifique antes de executar novamente.</code>: a execução parou no meio, sem registro local do fim. O resultado é desconhecido.</li>
+<li>Qualquer outra mensagem de falha: o texto não informa se a adquirente concluiu a operação. Trate o resultado como desconhecido.</li>
+</ul>
+<p>Nos casos de resultado incerto, consulte a transação em <a href="../transaction/#get-transactionreferenceid"><code>GET /transaction/{referenceId}</code></a> com a referência certa, que não é a <code>referenceId</code> da ordem:</p>
+<ul>
+<li>Em <code>payment</code>, use <code>lastAttempt.attemptId</code>: a fila cobra com essa referência.</li>
+<li>Em <code>reversal</code>, use a referência da transação original.</li>
+</ul>
+<p>Um <code>404</code> não prova que não houve cobrança, porque a transação pode não ter sido gravada. Nesse caso, confira na adquirente pelo valor e pelo horário. Em uma execução interrompida pelo reinício, <code>lastAttempt.finishedAt</code> é a hora em que o app voltou e a cobrança é anterior a ela: procure a partir de <code>createdAt</code> da ordem.</p>
+<p>Se a cobrança ou o estorno se confirmar, encerre a ordem com <a href="#post-cardreferenceidcomplete"><code>POST /card/{referenceId}/complete</code></a>, para que o operador não a execute de novo.</p>
 <hr />
 <h2 id="post-card">POST /card</h2>
 <p>Cria uma ordem na fila do terminal.</p>
@@ -1950,8 +2022,8 @@
 </tbody>
 </table>
 <div class="admonition tip">
-<p class="admonition-title">Reenvio idempotente</p>
-<p>Use um novo <code>referenceId</code> para cada nova ordem. Reenviar o mesmo corpo com a mesma referência devolve a ordem existente com <code>200</code>, sem criar outra. Reutilizar a referência com um corpo diferente retorna <code>409</code>. Assim, o PDV pode repetir com segurança um <code>POST /card</code> cuja resposta se perdeu.</p>
+<p class="admonition-title">Reenvio da mesma ordem</p>
+<p>Use um <code>referenceId</code> novo para cada ordem. Se a resposta se perder, reenvie <code>POST /card</code> com o mesmo corpo e o mesmo <code>referenceId</code>: no mesmo terminal e enquanto a ordem existir, a resposta é <code>200</code> com a ordem já criada, sem criar outra. Com um corpo diferente, a resposta é <code>409</code>.</p>
 </div>
 <h3 id="pagamento-payment">Pagamento (<code>payment</code>)</h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
@@ -2027,7 +2099,7 @@
 </video>
 
 <h3 id="estorno-reversal">Estorno (<code>reversal</code>)</h3>
-<p>Informe exatamente um alvo. O alvo é resolvido na criação da ordem.</p>
+<p>Informe uma única referência para o estorno: a da ordem de pagamento ou a da transação. O TEF IP localiza a cobrança ao criar a ordem de estorno.</p>
 <p>Pela ordem de pagamento:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">&quot;referenceId&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;PDV-EST-001&quot;</span><span class="p">,</span>
@@ -2206,7 +2278,7 @@
 <tbody>
 <tr>
 <td><code>image</code></td>
-<td>URL http(s) (até 2048 caracteres, sem usuário e senha) ou imagem em base64. A ordem guarda o valor como foi enviado e só valida o formato. Com URL, o terminal baixa a imagem quando a ordem é executada, com limite de 20 MiB, 15 segundos e 8192 × 8192 pixels; se o download falhar, a ordem termina com falha. Qualquer formato de imagem que o terminal leia é aceito</td>
+<td>Imagem em base64 ou URL HTTP ou HTTPS. Veja as regras abaixo da tabela</td>
 </tr>
 <tr>
 <td><code>showCloseButton</code></td>
@@ -2214,6 +2286,7 @@
 </tr>
 </tbody>
 </table>
+<p>Na imagem por URL, use até 2048 caracteres, sem usuário nem senha. Ao criar a ordem, o TEF IP valida só o formato do valor e o guarda como foi enviado. O download acontece quando o operador executa a ordem, com limite de 20 MiB, 15 segundos e 67.108.864 pixels no total (largura multiplicada pela altura). Se o download falhar, a ordem termina com falha. Vale qualquer formato de imagem que o terminal consiga ler.</p>
 <p><strong>Resposta 201</strong> (ordem criada) <strong>ou 200</strong> (reenvio do mesmo corpo)</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="p">{</span>
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;0193a5b4-7c1e-7d2a-9f00-000000000001&quot;</span><span class="p">,</span>
@@ -2695,8 +2768,8 @@
 </div>
 <hr />
 <h2 id="post-cardreferenceidcomplete">POST /card/{referenceId}/complete</h2>
-<p>Marca uma ordem pendente como concluída por fora do terminal, por exemplo quando o cliente pagou em outro caixa. A ordem <code>pending</code> passa a <code>completed</code> com <code>result.resolvedExternally</code> igual a <code>true</code>; esse campo marca somente essa transição.</p>
-<p>Uma ordem que já estava concluída responde <code>200</code> com o status atual e o resultado original (por exemplo, <code>result.charge</code> ou <code>result.answers</code>), sem <code>resolvedExternally</code>. A requisição não tem corpo.</p>
+<p>Marca uma ordem pendente como concluída por fora do terminal, por exemplo quando o cliente pagou em outro caixa. A ordem <code>pending</code> passa a <code>completed</code> com <code>result.resolvedExternally</code> igual a <code>true</code>; esse campo identifica a ordem encerrada por esta rota, sem resultado gravado pela execução no terminal.</p>
+<p>Uma ordem que já estava concluída responde <code>200</code> com o status atual e o resultado gravado. Se ela foi concluída no terminal, o resultado traz, por exemplo, <code>result.charge</code> ou <code>result.answers</code>. Se foi concluída por esta rota, repetir a chamada mantém <code>result.resolvedExternally</code> igual a <code>true</code>. A requisição não tem corpo.</p>
 <p>Vídeo: concluir por fora do terminal. O PDV cria uma ordem pendente, conclui por esta rota e a consulta mostra <code>resolvedExternally</code> igual a <code>true</code>.</p>
 <video controls preload="metadata" playsinline width="100%">
   <source src="../../assets/videos/fila-de-ordens-conclusao-externa.mp4" type="video/mp4">
@@ -2879,7 +2952,7 @@
 <tbody>
 <tr>
 <td><code>pending</code></td>
-<td>Aguardando o operador (também depois de uma falha)</td>
+<td>Aguardando o operador. A ordem também volta a este valor depois de uma falha ou interrupção; veja <a href="#como-interpretar-o-resultado">Como interpretar o resultado</a></td>
 </tr>
 <tr>
 <td><code>executing</code></td>
@@ -2912,7 +2985,7 @@
 <tr>
 <td><code>attemptId</code></td>
 <td>string</td>
-<td>Identificador da execução</td>
+<td>Identificador da execução. Em <code>payment</code>, é também a referência da transação no histórico</td>
 </tr>
 <tr>
 <td><code>outcome</code></td>

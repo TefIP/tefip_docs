@@ -258,7 +258,7 @@
           
   
   
-  API Reference
+  Referência da API
 
         </a>
       </li>
@@ -453,6 +453,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../primeira-venda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Primeira venda com cobrança
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../emulator/" class="md-nav__link">
         
   
@@ -544,7 +572,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Referência da API
   
 
     
@@ -560,7 +588,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    API Reference
+    Referência da API
   
 
           </label>
@@ -1559,7 +1587,7 @@
 <hr />
 <h2 id="get-status">GET /status</h2>
 <p>Verifica se o servidor está no ar e retorna o tempo de atividade do aplicativo.</p>
-<p><code>GET /status</code> não é uma rota pública. Exige o mesmo Basic Auth das demais rotas e, sem ele, responde <code>401</code>. As rotas públicas estão em <a href="../../comportamento/#autenticacao-da-api">Autenticação da API</a>.</p>
+<p><code>GET /status</code> não é uma rota pública: segue a autenticação configurada no terminal. Com usuário e senha definidos, a chamada sem as credenciais corretas responde <code>401</code>. Com os dois vazios, o terminal aceita a chamada sem autenticação, por isso um <code>200</code> não comprova que a senha do seu sistema está correta. As rotas públicas estão em <a href="../../comportamento/#autenticacao-da-api">Autenticação da API</a>.</p>
 <p><strong>Resposta</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ok&quot;</span><span class="p">,</span>
