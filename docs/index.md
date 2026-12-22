@@ -1,6 +1,6 @@
 # TEF IP
 
-Aceite pagamentos com qualquer adquirente usando uma única API HTTP local. Instale no terminal e comece a processar.
+O TEF IP liga o seu PDV ao terminal de pagamento por uma API HTTP local, a mesma para todos os adquirentes suportados.
 
 ## O que você pode fazer
 
@@ -37,19 +37,18 @@ flowchart LR
     tefip -- "JSON" --> PDV
 ```
 
-Seu sistema faz chamadas HTTP para o TEF IP. O TEF IP se comunica com o hardware do adquirente e retorna o resultado em JSON, sem nenhuma SDK proprietária no seu lado.
+Seu sistema faz chamadas HTTP para o TEF IP. O TEF IP se comunica com o hardware do adquirente e retorna o resultado em JSON, sem SDK de adquirente no seu lado.
 
-!!! tip "Sem maquininha? Use o emulador!"
-    O TEF IP inclui um **modo emulador** que simula o hardware do adquirente localmente.
-    Você pode desenvolver e testar toda a integração sem nenhum terminal físico.
-    [Clique aqui para saber como usar o emulador](emulator.md)
+!!! tip "Emulador"
+    O build com emulador simula o hardware do adquirente, para desenvolver e testar a integração sem terminal físico.
+    Veja [Emulador](emulator.md).
 
 
 ---
 
 ## Integração rápida
 
-Qualquer cliente HTTP funciona. Veja um exemplo completo, um PIX de R$ 50,00, nas linguagens mais comuns:
+Qualquer cliente HTTP funciona. Exemplo de um PIX de R$ 50,00:
 
 === "cURL"
 
@@ -81,7 +80,6 @@ Qualquer cliente HTTP funciona. Veja um exemplo completo, um PIX de R$ 50,00, na
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/transaction', {
       method: 'POST',
       headers: {
@@ -97,7 +95,6 @@ Qualquer cliente HTTP funciona. Veja um exemplo completo, um PIX de R$ 50,00, na
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/transaction');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
@@ -109,13 +106,11 @@ Qualquer cliente HTTP funciona. Veja um exemplo completo, um PIX de R$ 50,00, na
     ]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -153,9 +148,13 @@ Não encontrou seu terminal? Fale com o suporte: novos modelos entram como um no
 | Linguagem | Pacote | Status |
 |-----------|--------|--------|
 | Dart / Flutter | [`dart_tefip`](https://pub.dev/packages/dart_tefip) | Disponível |
-| JavaScript | — | Sem pacote oficial no momento |
-| PHP | — | Sem pacote oficial no momento |
-| Ruby | — | Sem pacote oficial no momento |
+| JavaScript / TypeScript | [`@tefip/sdk`](https://www.npmjs.com/package/@tefip/sdk) | Disponível |
+| PHP | [`tefip/sdk`](https://packagist.org/packages/tefip/sdk) | Disponível |
+| C# / .NET | [`TefIP.Sdk`](https://www.nuget.org/packages/TefIP.Sdk) | Disponível |
+| Java / Kotlin | [`br.com.tefip:tefip-sdk`](https://central.sonatype.com/artifact/br.com.tefip/tefip-sdk) | Disponível |
+| Ruby | - | Sem pacote oficial no momento |
+
+Veja [SDKs](sdks.md) para instalação e regras comuns a todos.
 
 Qualquer cliente HTTP funciona diretamente; os SDKs são conveniência, não requisito.
 
@@ -163,4 +162,4 @@ Qualquer cliente HTTP funciona diretamente; os SDKs são conveniência, não req
 
 ## Próximos passos
 
-Novo por aqui? O guia de [Primeiros Passos](getting-started.md) mostra como instalar o TEF IP, verificar a conexão e fazer a primeira requisição em menos de 10 minutos.
+O guia de [Primeiros Passos](getting-started.md) mostra como instalar e ativar o TEF IP, verificar a conexão e fazer a primeira requisição.

@@ -1,9 +1,9 @@
 # Emulador
 
-O TEF IP inclui um **modo emulador** que simula o hardware do adquirente localmente — sem precisar de nenhum terminal físico. É a forma mais rápida de desenvolver e testar toda a integração com o TEF IP.
+O build com emulador simula o hardware do adquirente, sem terminal físico. Use-o para desenvolver e testar a integração com o TEF IP.
 
 !!! warning "Não usar em produção"
-    O build com emulador é destinado exclusivamente a **desenvolvimento e testes**. Para uso em produção, utilize o app distribuído pelo seu adquirente no terminal Android correspondente (veja os [adquirentes suportados](index.md#adquirentes-suportados)).
+    O build com emulador é destinado a desenvolvimento e testes. Para uso em produção, utilize o app distribuído pelo seu adquirente no terminal Android correspondente (veja os [adquirentes suportados](index.md#adquirentes-suportados)).
 
 Veja abaixo um pagamento sendo processado no emulador:
 
@@ -13,31 +13,31 @@ Veja abaixo um pagamento sendo processado no emulador:
 
 ## Download { #download }
 
-Escolha a plataforma para desenvolvimento e testes:
-
 | Plataforma | Arquivo | Observação |
 |------------|---------|------------|
-| **Windows 10+** | `TEF IP-emulador-setup.exe` | Instalador com assistente; registra o TEF IP como serviço do Windows |
-| **Android (APK)** | `TEF IP-emulador.apk` | Sideload manual; não disponível na Play Store |
+| Windows 10+ (64 bits) | `TefIPSetup.exe` | Instalador com assistente |
+| Android (APK) | `TEF IP-emulador.apk` | Instalação manual; não disponível na Play Store |
 
 !!! info "Onde baixar"
-    Os arquivos de download são disponibilizados pelo canal TEF IP. Entre em contato com o suporte para obter o link de download da versão mais recente.
+    Os arquivos são disponibilizados pelo canal TEF IP. Entre em contato com o suporte para obter o link da versão mais recente.
 
 ---
 
 ## Instalação no Windows
 
-1. Execute o instalador `TEF IP-emulador-setup.exe`.
-2. Siga o assistente de instalação (próximo → próximo → instalar).
-3. Ao final, o TEF IP é registrado como **serviço do Windows** e inicia automaticamente com o sistema.
-4. Um ícone aparecerá na bandeja do sistema — clique nele para abrir o painel de controle.
+1. Execute o instalador `TefIPSetup.exe`.
+2. Siga o assistente. O app é instalado em `C:\DJSYSTEM\TEF IP`, com atalho no menu Iniciar; o atalho na área de trabalho é opcional.
+3. Na última tela, deixe marcada a opção de abrir o TEF IP, ou abra-o depois pelo menu Iniciar.
+
+O TEF IP no Windows é um aplicativo comum: não é instalado como serviço e não inicia com o Windows. Deixe-o aberto enquanto usar a API.
 
 ![GIF de instalação no Windows](assets/gif/emulador-windows-instalacao.gif){ style="display: block; margin: 0 auto;" }
+
 ---
 
 ## Instalação do APK Android
 
-1. No dispositivo Android, acesse **Configurações → Segurança** e habilite **"Fontes desconhecidas"** (ou "Instalar apps desconhecidos").
+1. No dispositivo Android, permita a instalação de apps de fontes desconhecidas (o nome da opção varia: "Fontes desconhecidas" ou "Instalar apps desconhecidos").
 2. Transfira o arquivo `TEF IP-emulador.apk` para o dispositivo (via USB, e-mail ou link direto).
 3. Toque no arquivo `.apk` para iniciar a instalação e confirme.
 4. Abra o app **TEF IP** após a instalação.
@@ -47,12 +47,57 @@ Escolha a plataforma para desenvolvimento e testes:
 
 ---
 
+## Ativação
+
+Antes de usar a API, ative o terminal no app, como descrito em [Ativando o terminal](getting-started.md#ativando-o-terminal). No Windows, a ativação é só pelo código; a leitura de QR Code existe apenas no Android. Enquanto o terminal não estiver ativado, o servidor fica parado.
+
+A seção [Ativando o terminal](getting-started.md#ativando-o-terminal) tem vídeos da primeira abertura, do cadastro no painel e da digitação do código.
+
+---
+
+## Resultado das transações
+
+No emulador, cobranças e estornos não passam por adquirente: o resultado vem da configuração em **Configurações**, tela **Pagamento**.
+
+| Opção | Valores | Padrão |
+|-------|---------|--------|
+| **Resultado das transações** | Perguntar a cada transação, Aprovar sempre, Recusar sempre, Erro do SDK sempre | Perguntar a cada transação |
+| **CNPJ da credenciadora** | CNPJ devolvido nas transações aprovadas | `05481336000137` |
+| **Bandeira (tBand)** | Código da bandeira na NFC-e devolvido nas aprovações com cartão | `01` |
+| **Atraso da aprovação** | Segundos de espera da opção "Aprovar em N s" | `30` |
+
+### Perguntar a cada transação
+
+A cada cobrança ou estorno, o app abre a tela **Simulador** com a operação (Pagamento ou Cancelamento), o valor, a modalidade, a forma de pagamento e a referência. Toque no botão flutuante e escolha o resultado:
+
+- **Aprovar**: aprova na hora.
+- **Recusar**: recusa a operação.
+- **Erro do SDK**: simula uma falha do SDK da adquirente.
+- **Aprovar em N s**: aprova depois do atraso configurado.
+
+Voltar da tela cancela a operação. Se a tela não puder ser aberta, a operação também é cancelada.
+
+### Aprovar, Recusar ou Erro do SDK sempre
+
+Nos outros modos, o app responde sem abrir o simulador.
+
+### Respostas de recusa
+
+Em `POST /transaction` e `POST /transaction/{referenceId}/reversal`, toda recusa do emulador responde `403` com `{"message": "..."}`, como as recusas de adquirente. Nas ordens da [fila](api/card.md), a falha fica registrada na própria ordem.
+
+| Resultado | Mensagem no pagamento | Mensagem no estorno |
+|-----------|-----------------------|---------------------|
+| Recusar | `Pagamento negado pelo simulador` | `Cancelamento negado pelo simulador` |
+| Erro do SDK | `Erro no SDK da adquirente (simulado)` | `Erro no SDK da adquirente (simulado)` |
+| Cancelar (voltar da tela) | `Operação cancelada pelo cliente` | `Operação cancelada pelo cliente` |
+
+---
 
 ## Próximos passos
 
-- [Primeiros Passos](getting-started.md) — configure o servidor e faça a primeira requisição
-- [Referência da API: Transações](api/transaction.md) — processe pagamentos e estornos
-- [Referência da API: Status](api/status.md) — monitore e reinicie o servidor remotamente
+- [Primeiros Passos](getting-started.md): configure o servidor e faça a primeira requisição.
+- [Referência da API: Transações](api/transaction.md): pagamentos e estornos.
+- [Referência da API: Status](api/status.md): monitore e reinicie o servidor remotamente.
 
-!!! tip "Dica de validação rápida"
-    Depois da instalação, valide o emulador com `GET /status` em `http://localhost:9050/status` usando Basic Auth. Se precisar investigar comportamento interno, consulte também [Logs](api/logs.md).
+!!! tip "Validação rápida"
+    Depois da instalação, valide o emulador com `GET /status` em `http://localhost:9050/status` usando Basic Auth. Para investigar o comportamento interno, consulte também [Logs](api/logs.md).

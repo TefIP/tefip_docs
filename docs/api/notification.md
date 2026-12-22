@@ -1,12 +1,23 @@
 # Notificações
 
-Endpoint para disparar uma notificação local no dispositivo que executa o TEF IP. É útil para chamar o operador de volta ao app ou sinalizar um evento importante no fluxo de pagamento.
+Endpoint para disparar uma notificação local no dispositivo que executa o TEF IP, por exemplo para chamar o operador de volta ao app.
+
+!!! note "Vídeo de demonstração"
+    O corpo da notificação é fictício. A gravação usa o recurso real da API, com o canal do sistema simulado para não exibir uma notificação no computador.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/notificacao-api.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 !!! warning "Autenticação"
     Use as credenciais configuradas no TEF IP. Veja [Autenticação da API](../comportamento.md#autenticacao-da-api).
 
 !!! tip "Comportamento no Android"
-    Em dispositivos Android, o TEF IP acorda a tela antes de exibir a notificação.
+    No Android, o TEF IP acorda a tela antes de exibir a notificação.
+
+!!! info "Servidor ocupado"
+    Enquanto um pagamento, estorno ou impressão está em andamento, a rota responde `503`. Veja [Servidor ocupado](../comportamento.md#servidor-ocupado).
 
 ---
 
@@ -28,26 +39,42 @@ Envia uma notificação local com título e mensagem.
 | `title` | string | Sim | Título da notificação |
 | `message` | string | Sim | Corpo da notificação |
 
-**Resposta — 200**
+**Resposta 200**
 
 ```json
 {
-  "message": "Notificação enviada com sucesso"
+  "message": "Notificação enviada"
 }
 ```
 
-**Resposta — 400**
+**Resposta 400** (JSON malformado)
 
 ```json
 {
   "code": 400,
-  "message": "Corpo da requisição inválido"
+  "message": "Requisição inválida: <detalhe do erro>"
 }
 ```
 
-**Resposta — 501**
+**Resposta 500** (`title` ou `message` ausente, corpo que não é um objeto JSON ou canal de notificações não inicializado)
 
-Retornada pelas versões do terminal sem suporte a notificações locais (por exemplo, a versão Getnet).
+```json
+{
+  "code": -1,
+  "message": "Erro inesperado ocorreu!"
+}
+```
+
+**Resposta 501**
+
+Retornada pelas versões do terminal sem suporte a notificações locais (hoje, a versão Getnet).
+
+```json
+{
+  "code": 501,
+  "message": "Notificações não estão disponíveis neste build do TEF IP"
+}
+```
 
 ### Exemplos de integração
 
@@ -63,7 +90,9 @@ Retornada pelas versões do terminal sem suporte a notificações locais (por ex
 === "Dart"
 
     ```dart
-    // pub.dev/packages/dart_tefip — configure uma vez; demais exemplos nesta página omitem esta etapa
+    // pub.dev/packages/dart_tefip: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import 'package:dart_tefip/dart_tefip.dart';
+
     TefIP.baseUrl = 'http://localhost:9050';
     TefIP.username = 'admin';
     TefIP.password = '1234';
@@ -78,7 +107,6 @@ Retornada pelas versões do terminal sem suporte a notificações locais (por ex
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/notification', {
       method: 'POST',
       headers: {
@@ -97,7 +125,6 @@ Retornada pelas versões do terminal sem suporte a notificações locais (por ex
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/notification');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
@@ -108,13 +135,11 @@ Retornada pelas versões do terminal sem suporte a notificações locais (por ex
     ]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 

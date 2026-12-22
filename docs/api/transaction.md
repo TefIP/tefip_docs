@@ -7,12 +7,31 @@ Endpoints para processar pagamentos, consultar histórico e realizar estornos.
 
 ---
 
+!!! note "Vídeos de demonstração"
+    Os vídeos usam o simulador e dados fictícios. Nenhuma cobrança real é feita.
+
+Vídeo: fluxo completo. O PDV cobra R$ 34,90 em PIX, consulta a transação, estorna e consulta o histórico.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/pagamentos-cobrar-estornar-e-consultar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+---
+
 ## POST /transaction
 
-Inicia um pagamento no terminal. Se outra operação exclusiva estiver em andamento, o endpoint retorna `503`. Se o app estiver em segundo plano, o TEF IP aguarda até **15 segundos** pelo retorno e responde `503` se o prazo expirar.
+Inicia um pagamento no terminal. Se outra operação exclusiva estiver em andamento, o endpoint retorna `503`.
 
 !!! info "App em segundo plano"
-    Se o TEF IP estiver minimizado, aguarda até **15 s** pelo retorno ao primeiro plano antes de processar — caso contrário retorna `503`. Veja [Comportamento → App em segundo plano](../comportamento.md#app-em-segundo-plano).
+    Se o TEF IP estiver minimizado, ele aguarda até 15 segundos pelo retorno ao primeiro plano antes de chamar a adquirente. Se o prazo expirar, responde `503`. Veja [App em segundo plano](../comportamento.md#app-em-segundo-plano).
+
+Vídeo: cobrar. O PDV envia `POST /transaction` com `X-Caller-Name`, a cobrança é aprovada no simulador e o PDV recebe `tPag`, `nsu` e `cAut`.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/pagamentos-cobrar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Corpo da requisição**
 
@@ -30,9 +49,9 @@ Inicia um pagamento no terminal. Se outra operação exclusiva estiver em andame
 | Campo | Tipo | Obrigatório | Descrição |
 |-------|------|:-----------:|-----------|
 | `tPag` | string | Sim | Tipo de pagamento (ver tabela abaixo) |
-| `amount` | number | Sim | Valor em reais. Por exemplo, `25.90` representa R$ 25,90. |
-| `referenceId` | string | Não | Identificador externo para conciliação, consulta e estorno. Use o número do pedido ou UUID da venda. |
-| `installments` | int | Não | Número de parcelas (padrão: `1`) |
+| `amount` | number | Sim | Valor em reais, maior que zero e com no máximo duas casas decimais. Por exemplo, `25.90` representa R$ 25,90. Fora disso, a resposta é `400` e nada é enviado à adquirente |
+| `referenceId` | string | Não | Identificador externo para conciliação, consulta e estorno. Use o número do pedido ou o UUID da venda, sem espaços, acentos, `/`, `?`, `#` ou `%`: o TEF IP não decodifica a referência na URL de consulta e de estorno. Uma referência já registrada no terminal responde `403` |
+| `installments` | int | Não | Número de parcelas (padrão: `1`). Com `installmentType` `single`, a cobrança é feita em uma parcela |
 | `installmentType` | string | Não | Modalidade de parcelamento (padrão: `"single"`) |
 | `details` | object | Não | Metadados adicionais da transação |
 
@@ -67,7 +86,7 @@ Inicia um pagamento no terminal. Se outra operação exclusiva estiver em andame
 | `"seller"` | Parcelado pelo lojista (sem juros ao comprador) |
 | `"buyer"` | Parcelado pelo comprador (juros ao comprador) |
 
-**Exemplo de requisição — vale-alimentação (`tPag` `"10"`)**
+**Exemplo de requisição: vale-alimentação (`tPag` `"10"`)**
 
 ```json
 {
@@ -88,7 +107,7 @@ curl -u admin:1234 \
 
 Para vale-refeição use `"tPag": "11"`; para vale-combustível, `"tPag": "13"`. O restante do corpo é igual.
 
-**Resposta — 200**
+**Resposta 200**
 
 ```json
 {
@@ -98,30 +117,77 @@ Para vale-refeição use `"tPag": "11"`; para vale-combustível, `"tPag": "13"`.
   "txid": null,
   "tBand": "01",
   "tPag": "17",
-  "details": {}
+  "details": {},
+  "acquirer": "Stone"
 }
 ```
 
 | Campo | Tipo | Descrição |
 |-------|------|-----------|
-| `nsu` | string | Número sequencial único gerado pelo adquirente |
-| `cnpj` | string | CNPJ do adquirente/emissor retornado pelo terminal |
-| `cAut` | string | Código de autorização — presente em **crédito/débito**; `null` em PIX |
-| `txid` | string | Identificador da transação — presente apenas em **PIX**; `null` nos demais tipos |
-| `tBand` | string | Bandeira do cartão retornada pelo adquirente |
+| `nsu` | string | Número sequencial único gerado pela adquirente |
+| `cnpj` | string | CNPJ da adquirente ou do emissor retornado pelo terminal |
+| `cAut` | string | Código de autorização, presente em crédito e débito; `null` em PIX |
+| `txid` | string | Identificador da transação, presente apenas em PIX; `null` nos demais tipos |
+| `tBand` | string | Bandeira do cartão retornada pela adquirente |
 | `tPag` | string | Código do tipo de pagamento (ver tabela de `tPag`) |
-| `details` | object | Dados adicionais retornados pelo adquirente |
+| `details` | object | Dados adicionais retornados pela adquirente |
+| `acquirer` | string | Nome da adquirente que processou a transação |
 
-**Resposta — 400** (cabeçalho `X-Caller-Name` inválido)
+Todos os campos podem ser `null`, conforme a adquirente.
+
+**Resposta 400** (cabeçalho `X-Caller-Name` inválido)
 
 ```json
 {
   "code": 400,
-  "message": "X-Caller-Name inválido: use de 1 a 64 caracteres entre letras, números, espaço, \".\", \"-\" e \"_\"."
+  "message": "Requisição inválida: X-Caller-Name inválido: use de 1 a 64 caracteres entre letras, números, espaço, \".\", \"-\" e \"_\"."
 }
 ```
 
-**Resposta — 503** (app em segundo plano)
+**Resposta 400** (`amount` inválido)
+
+```json
+{
+  "code": 400,
+  "message": "Requisição inválida: amount deve ser maior que zero e ter no máximo duas casas decimais"
+}
+```
+
+Um corpo que não é JSON também responde `400` com a mensagem iniciada por `Requisição inválida:`. Pela comunicação remota (relay), a mensagem de `400` é apenas `Requisição inválida`.
+
+**Resposta 403** (pagamento recusado)
+
+Recusa ou cancelamento na adquirente, com a mensagem retornada por ela. O corpo tem só `message`, sem `code`:
+
+```json
+{
+  "message": "ReferenceId já existe"
+}
+```
+
+O exemplo acima é a resposta para um `referenceId` que já está registrado no terminal. Nesse caso, nada é enviado à adquirente.
+
+**Resposta 500** (resultado desconhecido)
+
+```json
+{
+  "code": -1,
+  "message": "Erro inesperado ocorreu!"
+}
+```
+
+Erro inesperado no terminal. Inclui o caso em que a adquirente aprovou a cobrança e a gravação no terminal falhou, por isso não repita a cobrança automaticamente: confirme no terminal ou na adquirente antes de cobrar de novo. Veja [como tratar resultado desconhecido](../sdks.md#resultado-desconhecido) em cada SDK.
+
+**Resposta 503** (outra operação em andamento)
+
+```json
+{
+  "code": 503,
+  "message": "Aplicativo ocupado realizando outra operação, tente mais tarde!"
+}
+```
+
+**Resposta 503** (app em segundo plano)
 
 ```json
 {
@@ -129,6 +195,8 @@ Para vale-refeição use `"tPag": "11"`; para vale-combustível, `"tPag": "13"`.
   "message": "Aplicativo em segundo plano. Abra o app para concluir o pagamento."
 }
 ```
+
+Nos dois casos de `503`, nada foi enviado à adquirente.
 
 ### Exemplos de integração
 
@@ -145,7 +213,9 @@ Para vale-refeição use `"tPag": "11"`; para vale-combustível, `"tPag": "13"`.
 === "Dart"
 
     ```dart
-    // pub.dev/packages/dart_tefip — configure uma vez; demais exemplos nesta página omitem esta etapa
+    // pub.dev/packages/dart_tefip: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import 'package:dart_tefip/dart_tefip.dart';
+
     TefIP.baseUrl = 'http://localhost:9050';
     TefIP.username = 'admin';
     TefIP.password = '1234';
@@ -155,9 +225,9 @@ Para vale-refeição use `"tPag": "11"`; para vale-combustível, `"tPag": "13"`.
         amount: 50.00,
         referenceId: 'pedido-001',
       ),
-      callerName: 'Caixa Loja 1', // opcional — enviado como X-Caller-Name
+      callerName: 'Caixa Loja 1', // opcional, enviado como X-Caller-Name
     );
-    print(result.nsu);          // NSU do adquirente
+    print(result.nsu);          // NSU da adquirente
     print(result.txid);         // preenchido em PIX
     print(result.cAut);         // preenchido em crédito/débito
     ```
@@ -165,7 +235,6 @@ Para vale-refeição use `"tPag": "11"`; para vale-combustível, `"tPag": "13"`.
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/transaction', {
       method: 'POST',
       headers: {
@@ -182,7 +251,6 @@ Para vale-refeição use `"tPag": "11"`; para vale-combustível, `"tPag": "13"`.
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/transaction');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, [
@@ -197,13 +265,11 @@ Para vale-refeição use `"tPag": "11"`; para vale-combustível, `"tPag": "13"`.
     ]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -219,9 +285,16 @@ Para vale-refeição use `"tPag": "11"`; para vale-combustível, `"tPag": "13"`.
 
 ## GET /transaction
 
-Lista todas as transações registradas no terminal.
+Lista todas as transações registradas no terminal. Durante um pagamento ou outra operação exclusiva, responde `503` como as demais rotas sujeitas ao [servidor ocupado](../comportamento.md#servidor-ocupado).
 
-**Resposta — 200**
+Vídeo: consultar. Um pagamento aprovado é consultado por `GET /transaction/{referenceId}` e depois no histórico, por `GET /transaction`.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/pagamentos-consultar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+**Resposta 200**
 
 Array com os registros do histórico. Cada registro tem os mesmos campos retornados por [`GET /transaction/{referenceId}`](#get-transactionreferenceid). O valor em `amount` está em reais e as datas usam segundos desde a época Unix.
 
@@ -275,7 +348,6 @@ Array com os registros do histórico. Cada registro tem os mesmos campos retorna
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/transaction', {
       headers: {
         'Authorization': 'Basic ' + btoa('admin:1234'),
@@ -288,18 +360,15 @@ Array com os registros do histórico. Cada registro tem os mesmos campos retorna
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/transaction');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -314,15 +383,17 @@ Array com os registros do histórico. Cada registro tem os mesmos campos retorna
 
 ## GET /transaction/{referenceId}
 
-Busca uma transação específica pelo identificador externo informado no momento do pagamento.
+Busca uma transação pelo identificador externo informado no momento do pagamento. Durante um pagamento ou outra operação exclusiva, responde `503`.
+
+O vídeo de consulta, em [GET /transaction](#get-transaction), também mostra esta rota.
 
 **Parâmetros de rota**
 
 | Parâmetro | Tipo | Descrição |
 |-----------|------|-----------|
-| `referenceId` | string | Identificador externo da transação |
+| `referenceId` | string | Identificador externo da transação. O TEF IP não decodifica a referência na URL: use referências sem espaços, acentos, `/`, `?`, `#` ou `%` |
 
-**Resposta — 200**
+**Resposta 200**
 
 ```json
 {
@@ -370,6 +441,20 @@ Busca uma transação específica pelo identificador externo informado no moment
 | `reversalOrigin` | string | Quem iniciou o estorno: `api` ou `terminal`; `null` enquanto não houver estorno |
 | `reversalIdentification` | string | Valor do cabeçalho `X-Caller-Name` enviado no estorno |
 
+**Resposta 404** (nenhuma transação com esse `referenceId`)
+
+```json
+{
+  "code": 404,
+  "message": "Transação não encontrada"
+}
+```
+
+!!! warning "Não encontrada não prova que não houve cobrança"
+    O terminal grava a transação depois que a adquirente responde. Se a gravação falhar, a cobrança pode ter sido aprovada sem deixar registro. Quando a cobrança terminou sem resposta, confirme no terminal ou na adquirente antes de cobrar de novo.
+
+Versões anteriores do TEF IP respondem `500` em vez de `404` para um `referenceId` inexistente.
+
 ### Exemplos de integração
 
 === "cURL"
@@ -386,13 +471,12 @@ Busca uma transação específica pelo identificador externo informado no moment
     print(transaction.nsu);
     print(transaction.chargeOrigin);         // TefIPTransactionOrigin.api
     print(transaction.chargeIdentification); // Caixa Loja 1
-    print(transaction.cancelledAt);          // DateTime? — null sem estorno
+    print(transaction.cancelledAt);          // DateTime?, null sem estorno
     ```
 
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/transaction/pedido-001', {
       headers: {
         'Authorization': 'Basic ' + btoa('admin:1234'),
@@ -405,19 +489,16 @@ Busca uma transação específica pelo identificador externo informado no moment
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $referenceId = 'pedido-001';
     $ch = curl_init("http://localhost:9050/transaction/{$referenceId}");
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -433,15 +514,22 @@ Busca uma transação específica pelo identificador externo informado no moment
 
 ## POST /transaction/{referenceId}/reversal
 
-Realiza o estorno de uma transação pelo seu `referenceId`. Assim como o pagamento, aguarda o app estar em primeiro plano por até **15 segundos**.
+Estorna uma transação pelo seu `referenceId`. Como no pagamento, aguarda até 15 segundos pelo app em primeiro plano e retorna `503` quando outra operação exclusiva está em andamento.
 
-Use este caminho sem barra final após `reversal`. O endpoint também retorna `503` quando outra operação exclusiva está em andamento.
+Use este caminho sem barra final depois de `reversal`.
+
+Vídeo: estornar. O PDV consulta o pagamento, envia o estorno, que é aprovado no simulador, e consulta de novo: `transactionStatus` passa a `cancelled`.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/pagamentos-cancelar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Parâmetros de rota**
 
 | Parâmetro | Tipo | Descrição |
 |-----------|------|-----------|
-| `referenceId` | string | Identificador externo da transação a estornar |
+| `referenceId` | string | Identificador externo da transação a estornar, sem codificação (veja [`GET /transaction/{referenceId}`](#get-transactionreferenceid)) |
 
 **Cabeçalhos**
 
@@ -451,7 +539,7 @@ Use este caminho sem barra final após `reversal`. O endpoint também retorna `5
 
 Não há corpo na requisição.
 
-**Resposta — 200**
+**Resposta 200**
 
 Mesma estrutura de `POST /transaction`.
 
@@ -463,24 +551,49 @@ Mesma estrutura de `POST /transaction`.
   "txid": null,
   "tBand": "01",
   "tPag": "17",
-  "details": {}
+  "details": {},
+  "acquirer": "Stone"
 }
 ```
 
-**Resposta — 400** (cabeçalho `X-Caller-Name` inválido)
+**Resposta 400** (cabeçalho `X-Caller-Name` inválido)
 
 ```json
 {
   "code": 400,
-  "message": "X-Caller-Name inválido: use de 1 a 64 caracteres entre letras, números, espaço, \".\", \"-\" e \"_\"."
+  "message": "Requisição inválida: X-Caller-Name inválido: use de 1 a 64 caracteres entre letras, números, espaço, \".\", \"-\" e \"_\"."
 }
 ```
 
-**Resposta — 403** (estorno recusado)
+**Resposta 403** (estorno recusado)
 
-Falha na operação de estorno, com a mensagem retornada pela adquirente.
+Recusa na adquirente. O corpo tem só `message`, com a mensagem retornada por ela.
 
-**Resposta — 503** (app em segundo plano)
+**Resposta 404** (nenhuma transação com esse `referenceId`; nada foi estornado)
+
+```json
+{
+  "code": 404,
+  "message": "Transação não encontrada"
+}
+```
+
+Versões anteriores do TEF IP respondem `500` nesse caso.
+
+**Resposta 500**
+
+```json
+{
+  "code": -1,
+  "message": "Erro inesperado ocorreu!"
+}
+```
+
+Transação já cancelada, ou estorno aprovado pela adquirente cuja gravação no terminal falhou. Os dois casos têm a mesma resposta. Não repita o estorno automaticamente: confirme no terminal ou na adquirente antes de tentar de novo.
+
+**Resposta 503** (outra operação em andamento ou app em segundo plano)
+
+Mesmas mensagens de `POST /transaction`; em segundo plano, a mensagem termina com "concluir o estorno":
 
 ```json
 {
@@ -504,7 +617,7 @@ Falha na operação de estorno, com a mensagem retornada pela adquirente.
     ```dart
     final result = await TefIP.instance.reversal.post(
       referenceId: 'pedido-001',
-      callerName: 'Caixa Loja 1', // opcional — enviado como X-Caller-Name
+      callerName: 'Caixa Loja 1', // opcional, enviado como X-Caller-Name
     );
     print(result.nsu);
     ```
@@ -512,7 +625,6 @@ Falha na operação de estorno, com a mensagem retornada pela adquirente.
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/transaction/pedido-001/reversal', {
       method: 'POST',
       headers: {
@@ -527,21 +639,18 @@ Falha na operação de estorno, com a mensagem retornada pela adquirente.
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $referenceId = 'pedido-001';
     $ch = curl_init("http://localhost:9050/transaction/{$referenceId}/reversal");
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['X-Caller-Name: Caixa Loja 1']);
-    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -573,4 +682,11 @@ Com origem `api`, o PDV pode enviar o cabeçalho opcional `X-Caller-Name` com o 
 - Um valor fora dessas regras responde `400` antes de qualquer chamada à adquirente. A mensagem de erro não repete o valor recebido.
 
 !!! warning "Não é autenticação"
-    `X-Caller-Name` é apenas uma identificação para auditoria — qualquer cliente pode enviar qualquer valor. A autenticação continua sendo o Basic Auth. Não envie dados pessoais, de cartão ou segredos nesse cabeçalho.
+    `X-Caller-Name` é apenas uma identificação para auditoria: qualquer cliente pode enviar qualquer valor. A autenticação continua sendo o Basic Auth. Não envie dados pessoais, de cartão ou segredos nesse cabeçalho.
+
+Vídeo: cobrança iniciada no terminal. Pelo botão **Cobrar agora**, o operador cobra R$ 25,90 no débito. Em **Transações**, o detalhe mostra **Cobrança feita por: Terminal**.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/pagamento-cobrar-agora-transacoes-detalhes.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>

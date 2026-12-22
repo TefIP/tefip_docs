@@ -1,32 +1,35 @@
 # Versões
 
-O TEF IP é distribuído em versões específicas para cada adquirente. Cada versão é otimizada para o hardware do adquirente correspondente. Escolher a versão correta é essencial para que a integração com o terminal funcione.
+O TEF IP é distribuído em um build para cada adquirente e modelo de terminal. A lista completa está em [Adquirentes suportados](../index.md#adquirentes-suportados). Instale o build que corresponde ao terminal físico que você possui.
 
 ---
 
 ## Versões Disponíveis
+
+Dependências conhecidas de app do adquirente no terminal. Para os demais builds, confirme com o suporte:
 
 | Adquirente | Hardware Alvo | Dependências Externas |
 |------------|---------------|-----------------------|
 | Stone | SmartPOS | App "Stone SDK" |
 | Rede | SmartPOS | App "Pagamento Rede" |
 | Getnet | SmartPOS | App "Global Payments" |
-| Emulador | Windows / Android | Nenhuma (perfeito para testes) |
+| Emulador | Windows / Android | Nenhuma |
 
 
 ## SDK Dart
 
-A versão atual do [`dart_tefip`](../sdk-dart.md) é a **1.6.0**. Ela acrescenta:
+A versão publicada no pub.dev do [`dart_tefip`](../sdk-dart.md) é a **1.6.0**. A **1.7.0**, ainda não publicada, acrescenta:
 
-- a [fila de ordens](../api/card.md) (`TefIP.instance.card`), com as fábricas de `CardRequestModel` para pagamento, estorno, impressão, pergunta, notificação e exibição;
-- `callerName` em `transaction.post` e `reversal.post`, enviado como o cabeçalho `X-Caller-Name`;
-- os campos `cancelledAt`, `chargeOrigin`, `chargeIdentification`, `reversalOrigin` e `reversalIdentification` em `TransactionModel`, com o enum `TefIPTransactionOrigin`;
-- `displayImage.postSource`, que exibe uma imagem por URL ou base64;
-- os vales `voucherFood`, `voucherMeal` e `voucherFuel` em `TefIPSalePaymentType`;
-- as fontes de log `relay` e `unknown` em `TefIPLogSource`.
+- `outcomeUnknown` em `TefIPRequestException` e `TefIPUnexpectedException`: `true` quando uma cobrança ou um estorno pode ter acontecido e não deve ser reenviado;
+- `TefIPMoney.toChargeAmount`;
+- validação antes do envio, com `ArgumentError`, de: valor de cobrança não positivo ou com mais de 2 casas decimais (`transaction.post` e `CardRequestModel.payment`); `referenceId` de `/transaction` vazio ou com espaços, acentos, `/`, `?`, `#` ou `%`; ids de entradas da venda inválidos, como `clear`; `referenceId` de ordem da fila vazio, `.` ou `..`; `callerName` fora de 1 a 64 caracteres de `A-Za-z0-9 ._-`.
 
-Também corrige a leitura de logs com fonte `relay` (ou desconhecida) em `log.getAll` e `log.stream`, e a leitura do campo `type` das transações do histórico.
+Também corrige respostas de erro que não são JSON (como o `401` em texto puro), que agora lançam `TefIPRequestException` com o status em vez de `TefIPUnexpectedException`.
+
+A versão 1.6.0 trouxe a [fila de ordens](../api/card.md) (`TefIP.instance.card`), `callerName` em `transaction.post` e `reversal.post` (cabeçalho `X-Caller-Name`), os campos de origem e cancelamento em `TransactionModel`, `displayImage.postSource` e os vales em `TefIPSalePaymentType`.
 
 ## Como Identificar a Versão
 
-Ao abrir o aplicativo TEF IP, a versão e o adquirente configurado geralmente constam na tela "Sobre" ou no rodapé da tela inicial. Certifique-se de que o logotipo do adquirente no app corresponde ao terminal físico que você possui.
+No app, abra o menu lateral e toque em **Sobre o app**: o item **Versão** mostra o modo, a versão e o build (por exemplo, `Release - 20.0.1 (24)`).
+
+Pela API, `GET /info` devolve os campos `version`, `build` e `mode`. Veja [Status e Manutenção](../api/status.md).

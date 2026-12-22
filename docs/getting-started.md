@@ -1,70 +1,120 @@
 # Primeiros Passos
 
-Este guia leva você da instalação até a primeira resposta real do terminal de pagamento. Ao final, você terá o servidor rodando e confirmará que ele responde às suas requisições — pronto para começar a integrar os endpoints de pagamento.
+Este guia vai da instalação até a primeira resposta do terminal de pagamento: servidor rodando e respondendo às suas requisições.
 
 ## Pré-requisitos
 
-- **Hardware:** terminal Android compatível (veja os [adquirentes suportados](index.md#adquirentes-suportados)) **ou** computador com Windows 10 ou superior
+- **Hardware:** terminal Android compatível (veja os [adquirentes suportados](index.md#adquirentes-suportados)) ou computador com Windows 10 ou superior
 - **Rede local:** o PDV e o terminal devem estar na mesma rede (ou usar `localhost` quando o TEF IP rodar na mesma máquina)
+- **Internet na ativação:** a ativação do terminal consulta o servidor TEF IP
 
 
 ### No Terminal Adquirente (SmartPOS)
 
-1. **Conectividade**: O terminal deve estar na mesma rede Wi-Fi que o PDV.
-2. **IP Estático**: Recomenda-se configurar um IP fixo para o terminal no roteador para evitar que o PDV perca a conexão.
-3. **Apps de Apoio**: Garanta que as dependências externas listadas na tabela acima estejam instaladas e atualizadas.
-4. **Permissões**: Ao abrir o TEF IP pela primeira vez, aceite todas as permissões de rede, telefone e armazenamento.
+1. **Conectividade:** o terminal deve estar na mesma rede Wi-Fi que o PDV.
+2. **IP estático:** configure um IP fixo para o terminal no roteador para que o PDV não perca a conexão.
+3. **Apps de apoio:** garanta que os apps do adquirente listados em [Versões](suporte/versoes.md#versoes-disponiveis) estejam instalados e atualizados.
+4. **Permissões:** ao abrir o TEF IP pela primeira vez, aceite as permissões que o app pedir (por exemplo, notificações e câmera para ler o QR Code de ativação).
 
 ### No Windows (Emulador)
 
-1. **Porta 9050**: Certifique-se de que a porta `9050` está aberta no Firewall do Windows para conexões de entrada.
-2. **Basic Auth**: Configure o usuário e a senha em **Configurações → API**.
-3. **Visual C++ Redistributable**: Pode ser necessário para a execução do app em algumas versões do Windows.
+1. **Porta 9050:** libere a porta `9050` no Firewall do Windows para conexões de entrada.
+2. **Basic Auth:** configure o usuário e a senha em **Configurações**, tela **API**.
 
 ---
 ## Instalação
 
 ### Terminais Android (Adquirentes)
 
-A instalação em terminais físicos é feita diretamente pela loja ou canal de distribuição do seu adquirente — o processo varia para cada um:
+A instalação em terminais físicos é feita pela loja ou canal de distribuição do seu adquirente, e o processo varia para cada um:
 
 - **Stone:** distribuído pela Stone via portal de parceiros.
 - **Getnet:** distribuído pela Getnet via canal de desenvolvedores.
 - **Rede:** distribuído pela Rede via canal de parceiros.
 
-Caso encontre alguma dificuldade, entre em contato com o nosso [SUPORTE](https://wa.me/551533243333?text=Ol%C3%A1%2C+tenho+interesse+em+come%C3%A7ar+a+usar+o+TEF+IP+e+preciso+de+mais+informa%C3%A7%C3%B5es.).
+Caso encontre alguma dificuldade, entre em contato com o nosso [suporte](https://wa.me/551533243333?text=Ol%C3%A1%2C+tenho+interesse+em+come%C3%A7ar+a+usar+o+TEF+IP+e+preciso+de+mais+informa%C3%A7%C3%B5es.).
 
-### Windows *(Emulador — desenvolvimento/testes)*
+### Windows (emulador, para desenvolvimento e testes)
 
-1. Baixe o instalador `.exe` na [página do Emulador](emulator.md#download).
-2. Execute o instalador e siga o assistente de instalação.
-3. Ao final, o TEF IP será registrado como serviço do Windows e iniciará automaticamente.
+1. Obtenha o instalador `TefIPSetup.exe` (veja a [página do Emulador](emulator.md#download)).
+2. Execute o instalador e siga o assistente.
+3. Ao final, marque a opção de abrir o TEF IP ou abra-o pelo menu Iniciar.
+
+O TEF IP no Windows é um aplicativo comum: não é instalado como serviço e não inicia com o Windows. Deixe-o aberto enquanto usar a API.
 
 !!! info "Build com emulador"
-    O instalador Windows disponível nas releases inclui o emulador de hardware — ideal para desenvolvimento e testes sem terminal físico. Para uso em produção, utilize o app distribuído pelo seu adquirente no terminal Android correspondente.
+    O instalador Windows inclui o emulador de hardware, para desenvolvimento e testes sem terminal físico. Para uso em produção, utilize o app distribuído pelo seu adquirente no terminal Android correspondente.
 
-### Emulador (APK Android) *(Emulador — desenvolvimento/testes)*
+### Emulador (APK Android, para desenvolvimento e testes)
 
-O APK Android disponível na [página do Emulador](emulator.md#download) é o build com emulador de hardware — destinado a **desenvolvimento e testes** sem terminal físico.
+O APK Android disponível na [página do Emulador](emulator.md#download) é o build com emulador de hardware, destinado a desenvolvimento e testes sem terminal físico.
 
 !!! warning "Não usar em produção"
-    Este APK **não deve ser instalado em terminais físicos de produção**. Para terminais físicos, obtenha o app pelo canal do seu adquirente conforme descrito acima.
+    Este APK não deve ser instalado em terminais físicos de produção. Para terminais físicos, obtenha o app pelo canal do seu adquirente, como descrito acima.
 
+## Ativando o terminal
+
+Na primeira abertura, depois da apresentação do app, o TEF IP pede a ativação. Enquanto o terminal não estiver ativado, o servidor HTTP fica parado.
+
+!!! note "Vídeos de demonstração"
+    Os vídeos de ativação usam códigos e cadastros fictícios.
+
+Vídeo: primeira abertura. As quatro telas de apresentação, até o botão **Ativar terminal**.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../assets/videos/tefip-zerado-primeira-abertura.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+1. Na tela **Ative seu terminal**, digite o código do terminal (25 caracteres).
+2. Ou, no Android, toque em **Ler QR Code** e aponte a câmera para o QR Code exibido no painel TEF IP.
+3. Toque em **Ativar terminal**.
+
+O código fica no painel TEF IP: em **Terminais**, abra o terminal ou cadastre um em **Novo terminal**. O link **Onde encontrar o código**, na tela de ativação, mostra esse caminho e um QR Code para abrir o painel.
+
+Vídeo: no painel TEF IP, cadastro em **Novo terminal**, código de ativação com QR Code e detalhe do terminal.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../assets/videos/painel-cadastrar-e-abrir-terminal.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+Vídeo: na tela de ativação, o link **Onde encontrar o código** abre o passo a passo, o QR Code e o botão para abrir o painel.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../assets/videos/tefip-zerado-onde-encontrar-codigo-ativacao.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+Vídeo: digitação do código na tela de ativação e chegada à tela inicial.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../assets/videos/tefip-ativar-terminal-pelo-codigo-do-painel.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 ## Iniciando o servidor
 
-Se for o primeiro acesso, a inicialização automática já estará ativa.
+Depois da ativação, o servidor inicia automaticamente (opção padrão).
 
 Para verificar os servidores ativos:
 
 1. Abra o aplicativo TEF IP no terminal.
-2. Acesse a seção **Servidores** na tela inicial.
-3. Se não aparecer na tela inicial, abra o menu → **Configurações → Servidores**.
+2. Toque no botão **Servidores** da tela inicial.
+3. Se o botão não aparecer, abra o menu lateral, toque em **Configuração** e depois em **Servidores**.
 
-Nessa tela é possível visualizar os IPs detectados e executar ações como reiniciar ou parar os serviços.
+Nessa tela aparecem os endereços e portas em uso, com os botões **Iniciar todos**, **Parar todos** e **Reiniciar todos**.
 
-A porta padrão é `9050` e o servidor usa HTTP por padrão. Se habilitar HTTPS nas configurações do servidor, use
-`https://` nos exemplos. Uma falha ao carregar o certificado ou a chave impede a inicialização HTTPS.
+Vídeo: parar e iniciar os servidores. **Parar todos** e **Iniciar todos** alternam os endereços entre parado e ativo; depois, a tela **Servidores** é reaberta pelo menu, em **Configuração**.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../assets/videos/servidores-parar-iniciar-e-reabrir.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+A porta preferida é `9050`. Se ela estiver ocupada, o TEF IP usa outra porta livre: confira a porta real na tela **Servidores**. A porta preferida e o endereço de rede ficam em **Configurações**, tela **Rede**.
+
+O servidor usa HTTP por padrão. Se ativar **Usar HTTPS** em **Configurações**, tela **Rede**, use `https://` nos exemplos. Uma falha ao carregar o certificado ou a chave impede a inicialização HTTPS.
 
 ![GIF do TEF IP entrando nos servidores ativos](assets/gif/emulador-terminal-entrar-servidores.gif){ style="display: block; margin: 0 auto;" }
 
@@ -98,7 +148,6 @@ Use o endpoint `GET /status` para confirmar que o servidor está respondendo:
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/status', {
       headers: {
         'Authorization': 'Basic ' + btoa('admin:1234'),
@@ -112,19 +161,16 @@ Use o endpoint `GET /status` para confirmar que o servidor está respondendo:
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/status');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     print_r($response);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -148,10 +194,10 @@ Use o endpoint `GET /status` para confirmar que o servidor está respondendo:
 
 ## Próximos passos
 
-Com o servidor respondendo, o caminho natural é:
+Com o servidor respondendo, siga para:
 
-1. **[Comportamento](comportamento.md)** — entenda como o servidor lida com operações simultâneas, app em segundo plano e autenticação antes de integrar os endpoints.
-2. **[Transações](api/transaction.md)** — processe pagamentos e estornos.
-3. **[Vendas](api/sale.md)** — monte carrinho com itens e múltiplas formas de pagamento.
-4. **[Fila de Ordens](api/card.md)** — deixe cobranças, impressões e perguntas para o operador executar no terminal.
-5. **[Swagger UI](api/swagger.md)** — explore e teste todos os endpoints diretamente no terminal.
+1. [Comportamento](comportamento.md): como o servidor lida com operações simultâneas, app em segundo plano e autenticação.
+2. [Transações](api/transaction.md): pagamentos e estornos.
+3. [Vendas](api/sale.md): carrinho com itens e várias formas de pagamento.
+4. [Fila de Ordens](api/card.md): cobranças, impressões e perguntas para o operador executar no terminal.
+5. [Swagger UI](api/swagger.md): explore e teste os endpoints no próprio terminal.

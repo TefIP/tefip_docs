@@ -1,24 +1,27 @@
 # Perguntas (Ask)
 
-Endpoints para exibir perguntas interativas na tela do terminal e coletar respostas do cliente — CPF, e-mail, texto livre, listas de opções e muito mais.
+Endpoints para exibir perguntas na tela do terminal e coletar respostas: CPF, CNPJ, e-mail, texto livre, valores, datas e listas de opções.
 
 !!! warning "Autenticação"
     Use as credenciais configuradas no TEF IP. Veja [Autenticação da API](../comportamento.md#autenticacao-da-api).
+
+!!! info "Servidor ocupado"
+    Enquanto um pagamento, estorno ou impressão está em andamento, as rotas `/ask` respondem `503`. Veja [Servidor ocupado](../comportamento.md#servidor-ocupado).
 
 ---
 
 ## Como funciona
 
-A requisição HTTP fica **aberta** até o usuário confirmar ou cancelar no terminal — ou o PDV enviar `POST /ask/cancel`. Use **Pergunta Única** (`/ask`) para campos avulsos e **Formulário** (`/ask/form`) para coletar vários campos em sequência; as respostas chegam todas juntas ao final.
+A requisição HTTP fica aberta até o usuário confirmar ou cancelar no terminal, ou até o PDV enviar `POST /ask/cancel`. Use `/ask` para uma pergunta avulsa e `/ask/form` para exibir várias perguntas na mesma tela; no formulário, as respostas chegam todas juntas ao final.
 
 !!! info "Timeout"
-    Configure o timeout do cliente para pelo menos **60 segundos**, pois a resposta depende da interação humana no terminal.
+    Configure o timeout do cliente para pelo menos 60 segundos, pois a resposta depende da interação no terminal. Se outra tela substituir a pergunta (por exemplo, uma nova venda iniciada com `POST /sale`), a requisição não recebe resposta e só termina pelo timeout do cliente.
 
 ---
 
 ## POST /ask
 
-Exibe uma única pergunta na tela do terminal e aguarda a resposta do cliente.
+Exibe uma única pergunta na tela do terminal e aguarda a resposta.
 
 **Corpo da requisição**
 
@@ -38,10 +41,7 @@ Exibe uma única pergunta na tela do terminal e aguarda a resposta do cliente.
     "question": "Informe seu CPF",
     "type": "CPF",
     "required": false,
-    "minLength": 0,
-    "maxLength": 255,
     "defaultValue": null,
-    "mask": null,
     "regex": null,
     "errorMessage": null,
     "options": null
@@ -49,81 +49,105 @@ Exibe uma única pergunta na tela do terminal e aguarda a resposta do cliente.
 }
 ```
 
+`parameters` e `question` são obrigatórios. Dentro deles, todos os campos são opcionais; `parameters` pode ser `{}`.
+
 **Campos de `parameters`**
 
 | Campo | Tipo | Padrão | Descrição |
 |-------|------|--------|-----------|
 | `buttonText` | string | `"Confirmar"` | Texto do botão de confirmação |
-| `showCancelButton` | bool | `false` | Exibe botão de cancelamento |
+| `showCancelButton` | bool | `false` | Exibe o botão de cancelamento |
 | `buttonCancelText` | string | `"Cancelar"` | Texto do botão de cancelamento |
-| `showSuccessMessage` | bool | `false` | Exibe tela de sucesso após confirmação |
-| `successMessage` | string | `null` | Mensagem de sucesso personalizada |
-| `successMessageInterval` | int | `3000` | Duração (ms) da tela de sucesso |
-| `confirmAnswer` | bool | `false` | Exige confirmação antes de submeter a resposta |
+| `showSuccessMessage` | bool | `false` | Exibe uma tela de sucesso após a confirmação |
+| `successMessage` | string | `null` | Texto da tela de sucesso. Sem valor, exibe `Mensagem enviada com sucesso!` |
+| `successMessageInterval` | int | `3000` | Duração (ms) da tela de sucesso. A resposta HTTP só sai depois dela |
+| `confirmAnswer` | bool | `false` | Pede confirmação ao usuário antes de enviar a resposta |
 
 **Campos de `question`**
 
 | Campo | Tipo | Padrão | Descrição |
 |-------|------|--------|-----------|
-| `id` | int | `0` | Identificador da pergunta |
-| `question` | string | `null` | Texto exibido na tela (se `null`, usa prompt padrão do tipo) |
-| `type` | string | `"TEXT"` | Tipo de entrada (ver tabela abaixo) |
-| `required` | bool | `false` | Resposta obrigatória |
-| `minLength` | int | `0` | Comprimento mínimo da resposta |
-| `maxLength` | int | `255` | Comprimento máximo da resposta |
-| `defaultValue` | string | `null` | Valor pré-preenchido no campo |
-| `mask` | string | `null` | Máscara de entrada (ex.: `"###.###.###-##"`) |
-| `regex` | string | `null` | Regex de validação personalizado |
-| `errorMessage` | string | `null` | Mensagem de erro quando a validação falha |
-| `options` | array | `null` | Opções selecionáveis (obrigatório para `LIST` e `BUTTON`) |
+| `id` | int | `0` | Identificador da pergunta (usado na resposta de `/ask/form`) |
+| `question` | string | `null` | Texto exibido. Sem valor, usa o texto padrão do tipo (ex.: `Informe o CPF`) |
+| `type` | string | `"TEXT"` | Tipo de entrada (tabela abaixo) |
+| `required` | bool | `false` | Impede enviar a resposta vazia |
+| `defaultValue` | string | `null` | Valor pré-preenchido. Em `LIST` e `BUTTON` do formulário, o `id` da opção pré-selecionada |
+| `regex` | string | `null` | Expressão regular que a resposta deve atender (sem diferenciar maiúsculas). Vale para todos os tipos de texto, não só `REGEX` |
+| `errorMessage` | string | `null` | Mensagem exibida quando a resposta não passa na validação do tipo ou do `regex` |
+| `options` | array | `null` | Opções de `LIST` e `BUTTON` |
+| `minLength` | int | `0` | Aceito, mas não aplicado pelo terminal |
+| `maxLength` | int | `255` | Aceito, mas não aplicado pelo terminal |
+| `mask` | string | `null` | Aceito, mas não aplicado. A máscara vem do `type` |
 
 **Tipos de entrada (`type`)**
 
-| Valor | Descrição |
-|-------|-----------|
-| `"TEXT"` | Texto livre |
-| `"NUMBER"` | Somente números |
-| `"PHONE"` | Número de telefone |
-| `"CPF"` | CPF (com validação) |
-| `"CNPJ"` | CNPJ (com validação) |
-| `"CPFORCNPJ"` | CPF ou CNPJ |
-| `"EMAIL"` | E-mail (com validação) |
-| `"CEP"` | CEP (com validação) |
-| `"DATE"` | Data |
-| `"TIME"` | Hora |
-| `"MONEY"` | Valor monetário |
-| `"REGEX"` | Validação por regex personalizado |
-| `"LIST"` | Lista de opções (requer `options`) |
-| `"BUTTON"` | Botões de opção (requer `options`) |
+| Valor | Formato e validação | Teclado virtual |
+|-------|---------------------|-----------------|
+| `"TEXT"` | Texto livre | Texto |
+| `"NUMBER"` | Número com sinal opcional, milhar com `.` e decimais com `,` (ex.: `1.234,56`) | Numérico |
+| `"PHONE"` | Máscara `(00) 00000-0000`, 10 ou 11 dígitos | Texto |
+| `"CPF"` | Máscara `000.000.000-00`, dígitos verificadores conferidos | Numérico |
+| `"CNPJ"` | Máscara `00.000.000/0000-00`, dígitos verificadores conferidos | CNPJ |
+| `"CPFORCNPJ"` | Máscara de CPF ou CNPJ conforme a quantidade de dígitos (11 ou 14), dígitos verificadores conferidos | CNPJ |
+| `"EMAIL"` | Endereço no formato `nome@dominio.tld` | Texto |
+| `"CEP"` | Máscara `00000-000`, 8 dígitos (o endereço não é consultado) | Numérico |
+| `"DATE"` | `DD/MM/AAAA`, data válida | Numérico |
+| `"TIME"` | `HH:MM`, horário válido | Numérico |
+| `"MONEY"` | Valor em reais com máscara `R$ 0,00` | Valor |
+| `"REGEX"` | Texto livre validado pelo campo `regex` | Texto |
+| `"LIST"` | Lista de opções (requer `options`) | - |
+| `"BUTTON"` | Botões de opção (requer `options`) | - |
 
-**Formato de `options`** (obrigatório para `LIST` e `BUTTON`)
+O teclado virtual do TEF IP só aparece em `/ask` e só quando a opção **Usar teclado do sistema para responder perguntas** está desligada (em **Configurações**, abra **Formulários**). Ela vem ligada por padrão; nesse caso, e em `/ask/form`, o terminal usa o teclado do sistema.
+
+Os vídeos de cada tipo estão em [Vídeos por tipo de entrada](#videos-por-tipo-de-entrada). O de `BUTTON` está em [POST /ask/form](#post-askform).
+
+**Formato de `options`**
 
 ```json
 [
-  { "id": 1, "name": "Sim", "value": "sim" },
-  { "id": 2, "name": "Não", "value": "nao" }
+  { "id": 1, "name": "Sim" },
+  { "id": 2, "name": "Não" }
 ]
 ```
 
-| Campo | Tipo | Descrição |
-|-------|------|-----------|
-| `id` | int | Identificador único da opção |
-| `name` | string | Texto exibido na tela |
-| `value` | string | Valor retornado quando a opção é selecionada |
+| Campo | Tipo | Obrigatório | Descrição |
+|-------|------|:-----------:|-----------|
+| `id` | int | Sim | Identificador da opção. É o que volta na resposta |
+| `name` | string | Sim | Texto exibido na tela |
+| `value` | string | Não | Aceito, mas não volta na resposta |
 
-**Resposta — 200**
+**Resposta 200**
 
 ```json
 {
   "id": 0,
-  "value": "12345678900"
+  "value": "123.456.789-09"
 }
 ```
 
-| Campo | Tipo | Descrição |
-|-------|------|-----------|
-| `id` | int | Identificador da pergunta respondida |
-| `value` | string | Resposta fornecida pelo cliente |
+| Tipo da pergunta | `id` | `value` |
+|------------------|------|---------|
+| Tipos de texto (todos exceto `LIST` e `BUTTON`) | Sempre `0` | Texto digitado, com a máscara do tipo (ex.: `"123.456.789-09"`, `"R$ 10,00"`) |
+| `LIST` e `BUTTON` | `id` da opção escolhida | `id` da opção escolhida, como string (ex.: `"2"`) |
+
+**Resposta 400** (JSON malformado)
+
+```json
+{ "code": 400, "message": "Requisição inválida: <detalhe do erro>" }
+```
+
+**Resposta 499** (cancelada no terminal ou por `POST /ask/cancel`)
+
+```json
+{ "code": 499, "message": "Pergunta cancelada" }
+```
+
+**Resposta 500** (`type` desconhecido, `parameters` ou `question` ausente)
+
+```json
+{ "code": -1, "message": "Erro inesperado ocorreu!" }
+```
 
 ### Exemplos de integração
 
@@ -142,7 +166,9 @@ Exibe uma única pergunta na tela do terminal e aguarda a resposta do cliente.
 === "Dart"
 
     ```dart
-    // pub.dev/packages/dart_tefip — configure uma vez; demais exemplos nesta página omitem esta etapa
+    // pub.dev/packages/dart_tefip: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import 'package:dart_tefip/dart_tefip.dart';
+
     TefIP.baseUrl = 'http://localhost:9050';
     TefIP.username = 'admin';
     TefIP.password = '1234';
@@ -161,7 +187,6 @@ Exibe uma única pergunta na tela do terminal e aguarda a resposta do cliente.
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/ask', {
       method: 'POST',
       headers: {
@@ -180,7 +205,6 @@ Exibe uma única pergunta na tela do terminal e aguarda a resposta do cliente.
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/ask');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
@@ -191,13 +215,11 @@ Exibe uma única pergunta na tela do terminal e aguarda a resposta do cliente.
     ]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -212,14 +234,150 @@ Exibe uma única pergunta na tela do terminal e aguarda a resposta do cliente.
     data = JSON.parse(res.body)
     ```
 
+### Vídeos por tipo de entrada
+
+As gravações usam dados fictícios. Os campos digitados usam o teclado na tela do TEF IP, que exige a opção **Usar teclado do sistema para responder perguntas** desligada.
+
+??? example "Vídeo: TEXT"
+
+    O operador digita o primeiro nome e o PDV recebe o texto.
+
+    <video controls preload="metadata" playsinline width="100%">
+      <source src="../../assets/videos/perguntas-texto.mp4" type="video/mp4">
+      Seu navegador não consegue reproduzir este vídeo.
+    </video>
+
+??? example "Vídeo: NUMBER"
+
+    Quantidade de pessoas, com teclado numérico.
+
+    <video controls preload="metadata" playsinline width="100%">
+      <source src="../../assets/videos/perguntas-numero.mp4" type="video/mp4">
+      Seu navegador não consegue reproduzir este vídeo.
+    </video>
+
+??? example "Vídeo: PHONE"
+
+    Telefone com máscara; a resposta é `(11) 98765-4321`.
+
+    <video controls preload="metadata" playsinline width="100%">
+      <source src="../../assets/videos/perguntas-telefone.mp4" type="video/mp4">
+      Seu navegador não consegue reproduzir este vídeo.
+    </video>
+
+??? example "Vídeo: CPF"
+
+    CPF com máscara e validação; a resposta volta com a pontuação.
+
+    <video controls preload="metadata" playsinline width="100%">
+      <source src="../../assets/videos/perguntas-cpf.mp4" type="video/mp4">
+      Seu navegador não consegue reproduzir este vídeo.
+    </video>
+
+??? example "Vídeo: CNPJ"
+
+    Desliga **Usar teclado do sistema para responder perguntas** em **Configurações**, tela **Formulários**, salva e informa um CNPJ no teclado na tela.
+
+    <video controls preload="metadata" playsinline width="100%">
+      <source src="../../assets/videos/perguntas-cnpj-teclado-na-tela.mp4" type="video/mp4">
+      Seu navegador não consegue reproduzir este vídeo.
+    </video>
+
+??? example "Vídeo: CPFORCNPJ"
+
+    O operador informa um CPF no campo que aceita CPF ou CNPJ.
+
+    <video controls preload="metadata" playsinline width="100%">
+      <source src="../../assets/videos/perguntas-cpf-ou-cnpj.mp4" type="video/mp4">
+      Seu navegador não consegue reproduzir este vídeo.
+    </video>
+
+??? example "Vídeo: EMAIL"
+
+    E-mail para envio da nota; a resposta é `ana@mail.com`.
+
+    <video controls preload="metadata" playsinline width="100%">
+      <source src="../../assets/videos/perguntas-email.mp4" type="video/mp4">
+      Seu navegador não consegue reproduzir este vídeo.
+    </video>
+
+??? example "Vídeo: CEP"
+
+    CEP com máscara; a resposta é `01310-100`.
+
+    <video controls preload="metadata" playsinline width="100%">
+      <source src="../../assets/videos/perguntas-cep.mp4" type="video/mp4">
+      Seu navegador não consegue reproduzir este vídeo.
+    </video>
+
+??? example "Vídeo: DATE"
+
+    Data de entrega; a resposta é `25/12/2026`.
+
+    <video controls preload="metadata" playsinline width="100%">
+      <source src="../../assets/videos/perguntas-data.mp4" type="video/mp4">
+      Seu navegador não consegue reproduzir este vídeo.
+    </video>
+
+??? example "Vídeo: TIME"
+
+    Horário de recebimento; a resposta é `14:25`.
+
+    <video controls preload="metadata" playsinline width="100%">
+      <source src="../../assets/videos/perguntas-horario.mp4" type="video/mp4">
+      Seu navegador não consegue reproduzir este vídeo.
+    </video>
+
+??? example "Vídeo: MONEY"
+
+    Valor adicional; a resposta é `R$ 25,50`.
+
+    <video controls preload="metadata" playsinline width="100%">
+      <source src="../../assets/videos/perguntas-valor-monetario.mp4" type="video/mp4">
+      Seu navegador não consegue reproduzir este vídeo.
+    </video>
+
+??? example "Vídeo: REGEX"
+
+    Código de retirada de 6 dígitos. A tela mostra o `errorMessage` enquanto a entrada não atende ao `regex`; a resposta é `019042`.
+
+    <video controls preload="metadata" playsinline width="100%">
+      <source src="../../assets/videos/perguntas-regex.mp4" type="video/mp4">
+      Seu navegador não consegue reproduzir este vídeo.
+    </video>
+
+??? example "Vídeo: LIST"
+
+    Escolha da forma de recebimento em uma lista. A gravação não mostra a resposta HTTP.
+
+    <video controls preload="metadata" playsinline width="100%">
+      <source src="../../assets/videos/perguntas-lista.mp4" type="video/mp4">
+      Seu navegador não consegue reproduzir este vídeo.
+    </video>
+
+
 ---
 
 ## POST /ask/form
 
-Exibe um formulário com múltiplas perguntas em sequência. O cliente responde cada uma antes de passar para a próxima.
+Exibe todas as perguntas em uma única tela (título `Preencha o formulário`). O usuário preenche os campos e confirma uma vez; cada campo é validado como em `/ask`.
 
 !!! tip "IDs automáticos"
-    Se todas as perguntas tiverem `id: 0`, o TEF IP atribui IDs sequenciais automaticamente (0, 1, 2…). Se quiser IDs personalizados, cada pergunta deve ter um `id` único — duplicatas retornam `400`.
+    Se todas as perguntas tiverem `id` igual a `0` (ou omitido), o TEF IP numera as perguntas na ordem de envio (0, 1, 2...). Para usar IDs próprios, cada pergunta precisa de um `id` único; IDs repetidos retornam `400`.
+
+Vídeo: formulário completo. A tela reúne lista, botões, CPF, e-mail e valor. O operador responde a lista e os botões, finaliza e vê a mensagem de sucesso. O corpo da resposta fica fora do quadro.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/perguntas-visao-geral.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+Vídeo: opções em botões. Uma pergunta `BUTTON` oferece seis formas de recebimento. O operador escolhe uma e finaliza. O corpo da resposta fica fora do quadro.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/perguntas-botoes.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Corpo da requisição**
 
@@ -248,34 +406,50 @@ Exibe um formulário com múltiplas perguntas em sequência. O cliente responde 
       "question": "Como prefere pagar?",
       "type": "LIST",
       "options": [
-        { "id": 1, "name": "Crédito", "value": "credit" },
-        { "id": 2, "name": "Débito",  "value": "debit"  },
-        { "id": 3, "name": "PIX",     "value": "pix"    }
+        { "id": 1, "name": "Crédito" },
+        { "id": 2, "name": "Débito" },
+        { "id": 3, "name": "PIX" }
       ]
     }
   ]
 }
 ```
 
-**Resposta — 200**
+`parameters` tem os mesmos campos de `/ask`. Cada item de `questions` segue o formato de `question` em `/ask`.
 
-Array com a resposta de cada pergunta, na mesma ordem.
+**Resposta 200**
+
+Array com uma resposta por pergunta, na ordem de envio. `id` é o `id` da pergunta. Em `LIST` e `BUTTON`, `value` é o `id` da opção escolhida, como string (vazio se nenhuma foi escolhida); nos demais tipos, o texto digitado com a máscara do tipo.
 
 ```json
 [
   { "id": 1, "value": "João Silva" },
-  { "id": 2, "value": "12345678900" },
-  { "id": 3, "value": "pix" }
+  { "id": 2, "value": "123.456.789-09" },
+  { "id": 3, "value": "3" }
 ]
 ```
 
-**Resposta — 400**
+**Resposta 400**
 
 ```json
 { "code": 400, "message": "Nenhuma pergunta recebida" }
 ```
 ```json
 { "code": 400, "message": "Existem perguntas com IDs duplicados no formulário" }
+```
+
+JSON malformado também retorna `400`, com `"message": "Requisição inválida: <detalhe do erro>"`.
+
+**Resposta 499** (cancelado no terminal ou por `POST /ask/cancel`)
+
+```json
+{ "code": 499, "message": "Pergunta cancelada" }
+```
+
+**Resposta 500** (`type` desconhecido, `parameters` ou `questions` ausente, opção sem `id` ou `name`)
+
+```json
+{ "code": -1, "message": "Erro inesperado ocorreu!" }
 ```
 
 ### Exemplos de integração
@@ -315,7 +489,6 @@ Array com a resposta de cada pergunta, na mesma ordem.
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/ask/form', {
       method: 'POST',
       headers: {
@@ -337,7 +510,6 @@ Array com a resposta de cada pergunta, na mesma ordem.
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/ask/form');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
@@ -351,13 +523,11 @@ Array com a resposta de cada pergunta, na mesma ordem.
     ]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -379,16 +549,22 @@ Array com a resposta de cada pergunta, na mesma ordem.
 
 ## POST /ask/cancel
 
-Cancela a pergunta ou formulário em exibição no momento.
+Cancela a pergunta ou o formulário em exibição. A requisição pendente em `/ask` ou `/ask/form` recebe `499`.
 
 Não há corpo na requisição.
 
-**Resposta — 200**
+**Resposta 200**
 
 ```json
 {
   "message": "Pergunta cancelada com sucesso"
 }
+```
+
+**Resposta 404** (nenhuma pergunta em exibição)
+
+```json
+{ "code": 404, "message": "Pergunta não encontrada" }
 ```
 
 ### Exemplos de integração
@@ -409,7 +585,6 @@ Não há corpo na requisição.
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/ask/cancel', {
       method: 'POST',
       headers: {
@@ -423,19 +598,16 @@ Não há corpo na requisição.
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/ask/cancel');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 

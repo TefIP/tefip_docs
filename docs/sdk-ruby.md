@@ -1,4 +1,4 @@
-# SDK Ruby
+# Integração Ruby por HTTP
 
 Não existe pacote oficial Ruby para o TEF IP neste momento.
 

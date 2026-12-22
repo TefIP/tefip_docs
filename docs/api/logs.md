@@ -1,20 +1,38 @@
 # Logs
 
-Endpoints para consultar, acompanhar em tempo real e exportar os logs do TEF IP. Eles ajudam a investigar falhas de integração, comportamento do servidor e eventos de roteamento HTTP.
+Endpoints para consultar, acompanhar em tempo real e exportar os logs do TEF IP, usados para investigar falhas de integração e o comportamento do servidor.
 
 !!! warning "Autenticação"
     O visualizador em `GET /logs/viewer` é público. Use as credenciais configuradas no TEF IP para consultar, baixar ou acompanhar os logs. Veja [Autenticação da API](../comportamento.md#autenticacao-da-api).
 
 A captura HTTP local registra o caminho das requisições de `/card`, incluindo a referência quando ela aparece na URL. Os corpos de requisição e resposta dessas rotas ficam fora do log. Use referências sem dados pessoais.
 
-!!! tip "Quando usar cada endpoint"
-    Use `GET /logs` para análise pontual, `GET /logs/stream` para monitoramento em tempo real e `GET /logs/zip/download` quando precisar anexar os registros a um chamado ou auditoria.
+`GET /logs`, `GET /logs/zip/download` e `GET /logs/stream` respondem `503` enquanto houver uma operação exclusiva em andamento ([servidor ocupado](../comportamento.md#servidor-ocupado)). `GET /logs/viewer` não tem esse bloqueio.
+
+Use `GET /logs` para análise pontual, `GET /logs/stream` para acompanhar em tempo real e `GET /logs/zip/download` para anexar os registros a um chamado.
 
 ---
 
 ## GET /logs
 
 Retorna uma lista de logs, com suporte a filtros por nível, origem, intervalo de datas e texto.
+
+!!! note "Vídeos de demonstração"
+    Os vídeos desta página usam registros e credenciais fictícios.
+
+Vídeo: consulta com filtros. A resposta traz o registro com `id`, `level`, `source`, `message`, `details` e `createdAt`.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/logs-consulta-api.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+Vídeo: outra gravação da mesma consulta. A resposta aparece como uma lista com um objeto sem campos (`[{}]`); para ver os campos, use o vídeo anterior.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/logs-consultar-pela-api.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Query parameters**
 
@@ -24,32 +42,33 @@ Retorna uma lista de logs, com suporte a filtros por nível, origem, intervalo d
 | `source` | string | Não | Origem do log: `app`, `router`, `http`, `relay` |
 | `dateFrom` | string | Não | Data/hora inicial em ISO 8601 |
 | `dateTo` | string | Não | Data/hora final em ISO 8601 |
-| `limit` | int | Não | Número máximo de registros retornados |
-| `search` | string | Não | Busca parcial em `message` e `details` |
+| `limit` | int | Não | Número máximo de registros lidos |
+| `search` | string | Não | Busca parcial, sem diferenciar maiúsculas, em `message` e `details`. É aplicada depois de `limit`, sobre os registros já lidos |
+| `includeDetails` | string | Não | `false` omite `details` de cada registro. Qualquer outro valor, ou a ausência do parâmetro, inclui |
 
 **Resposta**
 
 ```json
 [
   {
-    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "id": 1042,
     "level": "error",
     "source": "http",
     "message": "POST /transaction retornou 500",
     "details": "Exception: connection refused\n  at ...",
-    "createdAt": "2024-06-15T14:30:00.000Z"
+    "createdAt": 1718461800
   }
 ]
 ```
 
 | Campo | Tipo | Descrição |
 |-------|------|-----------|
-| `id` | string | Identificador único do log |
+| `id` | int | Identificador numérico do log |
 | `level` | string | Severidade do evento |
 | `source` | string | Origem do log |
 | `message` | string | Mensagem principal |
-| `details` | string \| null | Detalhes adicionais, como stack trace ou payload |
-| `createdAt` | string | Data/hora em ISO 8601 |
+| `details` | string \| null | Detalhes adicionais, como stack trace |
+| `createdAt` | int | Data e hora do registro, em segundos desde a época Unix |
 
 ### Exemplos de integração
 
@@ -63,7 +82,9 @@ Retorna uma lista de logs, com suporte a filtros por nível, origem, intervalo d
 === "Dart"
 
     ```dart
-    // pub.dev/packages/dart_tefip — configure uma vez; demais exemplos nesta página omitem esta etapa
+    // pub.dev/packages/dart_tefip: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import 'package:dart_tefip/dart_tefip.dart';
+
     TefIP.baseUrl = 'http://localhost:9050';
     TefIP.username = 'admin';
     TefIP.password = '1234';
@@ -73,13 +94,14 @@ Retorna uma lista de logs, com suporte a filtros por nível, origem, intervalo d
       limit: 50,
       search: 'timeout',
     );
-    print(logs.first.message);
+    for (final log in logs) {
+      print(log.message);
+    }
     ```
 
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/logs?level=error&source=http&limit=50&search=timeout', {
       headers: {
         'Authorization': 'Basic ' + btoa('admin:1234'),
@@ -92,18 +114,15 @@ Retorna uma lista de logs, com suporte a filtros por nível, origem, intervalo d
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/logs?level=error&source=http&limit=50&search=timeout');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -122,9 +141,9 @@ Exporta os logs filtrados como um arquivo ZIP. O arquivo retornado contém `tefi
 
 **Query parameters**
 
-Os mesmos filtros de `GET /logs` são aceitos, exceto `search`.
+Os mesmos filtros de `GET /logs` são aceitos, exceto `search` e `includeDetails`.
 
-**Resposta — 200**
+**Resposta 200**
 
 | Header | Valor |
 |--------|-------|
@@ -156,32 +175,30 @@ Os mesmos filtros de `GET /logs` são aceitos, exceto `search`.
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
+    import { writeFile } from 'node:fs/promises';
+
     const res = await fetch('http://localhost:9050/logs/zip/download?level=error&limit=200', {
       headers: {
         'Authorization': 'Basic ' + btoa('admin:1234'),
       },
     });
-    const blob = await res.blob();
+    await writeFile('tefip_logs.zip', Buffer.from(await res.arrayBuffer()));
     ```
 
 === "PHP"
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/logs/zip/download?level=error&limit=200');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $zipBytes = curl_exec($ch);
-    curl_close($ch);
     file_put_contents('tefip_logs.zip', $zipBytes);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
 
     uri = URI('http://localhost:9050/logs/zip/download?level=error&limit=200')
@@ -195,17 +212,24 @@ Os mesmos filtros de `GET /logs` são aceitos, exceto `search`.
 
 ## GET /logs/stream
 
-Abre uma conexão SSE (Server-Sent Events) e envia um novo evento para cada log gerado enquanto a conexão estiver aberta.
+Abre uma conexão SSE (Server-Sent Events) e envia um evento para cada log gerado enquanto a conexão estiver aberta. O evento traz o registro no mesmo formato de `GET /logs`.
 
 **Resposta**
 
 ```text
-data: {"id":"abc","level":"info","source":"http","message":"POST /transaction 200","details":null,"createdAt":"2024-06-15T14:30:00.000Z"}
+:<1500 espaços>
+data: {"id":1043,"level":"info","source":"http","message":"POST /transaction 200","details":null,"createdAt":1718461800}
+
+: heartbeat
+
 ```
+
+- Cada evento é precedido por uma linha de comentário SSE (`:` seguido de 1500 espaços) que força a entrega imediata pela rede. Clientes SSE ignoram essa linha.
+- A cada 30 segundos o servidor envia o comentário `: heartbeat` para manter a conexão aberta.
 
 | Header | Valor |
 |--------|-------|
-| `Content-Type` | `text/event-stream` |
+| `Content-Type` | `text/event-stream; charset=utf-8` |
 | `Cache-Control` | `no-cache` |
 | `X-Accel-Buffering` | `no` |
 
@@ -229,7 +253,7 @@ data: {"id":"abc","level":"info","source":"http","message":"POST /transaction 20
 === "JavaScript"
 
     ```js
-    // TODO: EventSource não permite definir Authorization; para browser, prefira um proxy autenticado
+    // EventSource não permite definir Authorization; no navegador, prefira um proxy autenticado
     const res = await fetch('http://localhost:9050/logs/stream', {
       headers: {
         'Authorization': 'Basic ' + btoa('admin:1234'),
@@ -250,7 +274,6 @@ data: {"id":"abc","level":"info","source":"http","message":"POST /transaction 20
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/logs/stream');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_WRITEFUNCTION, function ($curl, $chunk) {
@@ -258,13 +281,11 @@ data: {"id":"abc","level":"info","source":"http","message":"POST /transaction 20
         return strlen($chunk);
     });
     curl_exec($ch);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
 
     uri = URI('http://localhost:9050/logs/stream')
@@ -279,3 +300,16 @@ data: {"id":"abc","level":"info","source":"http","message":"POST /transaction 20
       end
     end
     ```
+
+---
+
+## GET /logs/viewer
+
+Visualizador de logs no navegador. A página abre sem autenticação e pede o usuário e a senha da API para carregar os registros.
+
+Vídeo: entrada com usuário e senha fictícios, registros chegando ao vivo, busca por `timeout` e detalhes de um registro.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/logs-visualizador.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>

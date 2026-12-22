@@ -1,6 +1,6 @@
 # Display
 
-Endpoints para controlar a tela do terminal — exibir imagens, textos formatados, carrosséis e limpar o display.
+Endpoints para controlar a tela do terminal: exibir imagens, textos formatados e carrosséis, e fechar o que estiver exibido.
 
 !!! warning "Autenticação"
     Use as credenciais configuradas no TEF IP. Veja [Autenticação da API](../comportamento.md#autenticacao-da-api).
@@ -9,24 +9,30 @@ Endpoints para controlar a tela do terminal — exibir imagens, textos formatado
 
 ## Quando usar o display
 
-O display é um canal independente do fluxo de pagamento — exibir conteúdo não bloqueia nem interfere com transações. Use-o para comunicação visual com o cliente:
+Cada tela de display abre por cima da tela atual do app. Exibir conteúdo não ocupa o terminal, mas enquanto um pagamento, estorno ou impressão está em andamento as rotas `/display` respondem `503`. Veja [Servidor ocupado](../comportamento.md#servidor-ocupado).
 
-- **Antes do pagamento:** exibir o valor total, promoção ou instruções de atendimento.
-- **Durante a espera:** o TEF IP assume o controle da tela ao processar um pagamento (QR Code do PIX, tela de inserção de cartão). Não envie comandos de display enquanto `isBusy=true`.
-- **Após o pagamento:** exibir confirmação, agradecimento ou próxima promoção.
-- **Modo idle:** exibir carrossel de imagens enquanto o terminal aguarda o próximo cliente.
+- **Antes do pagamento:** valor total, promoção ou instruções de atendimento.
+- **Após o pagamento:** confirmação, agradecimento ou próxima promoção.
+- **Terminal ocioso:** carrossel de imagens enquanto o terminal aguarda o próximo cliente.
 
-Ao finalizar ou cancelar uma venda (`POST /sale/finalize` / `POST /sale/cancel`), o TEF IP limpa o display automaticamente.
+Ao finalizar ou cancelar uma venda (`POST /sale/finalize` ou `POST /sale/cancel`), o TEF IP fecha as telas de display abertas.
 
 ---
 
 ## POST /display/image
 
-Exibe uma imagem em tela cheia na tela do terminal, com zoom interativo. A imagem pode ser enviada de duas formas.
+Exibe uma imagem em tela cheia, com zoom por toque. A imagem pode ser enviada de duas formas.
 
-**Corpo da requisição — bytes da imagem**
+Vídeo: imagem em tela cheia. O PDV envia um PNG no corpo com `showCloseButton=true` e o terminal exibe a imagem.
 
-Bytes binários da imagem, enviados diretamente no corpo da requisição.
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/display-imagem-tela-cheia.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+**Corpo da requisição: bytes da imagem**
+
+Bytes binários da imagem, enviados diretamente no corpo da requisição. Qualquer `Content-Type` diferente de `application/json` é tratado como bytes.
 
 | Header | Valor |
 |--------|-------|
@@ -36,7 +42,7 @@ Bytes binários da imagem, enviados diretamente no corpo da requisição.
 |--------------------|------|-----------|
 | `showCloseButton` | boolean | Envie `false` para ocultar o botão de fechar sobre a imagem. Qualquer outro valor, ou a ausência do parâmetro, mantém o botão visível. Vale apenas para o corpo de bytes |
 
-**Corpo da requisição — JSON com URL ou base64**
+**Corpo da requisição: JSON com URL ou base64**
 
 Com `Content-Type: application/json`, envie a URL da imagem ou a imagem em base64:
 
@@ -49,40 +55,52 @@ Com `Content-Type: application/json`, envie a URL da imagem ou a imagem em base6
 
 | Campo | Tipo | Obrigatório | Descrição |
 |-------|------|:-----------:|-----------|
-| `image` | string | Sim | URL http(s) da imagem (até 2048 caracteres, sem usuário e senha) ou a imagem em base64. Valores iniciados por `http://` ou `https://` são tratados como URL; os demais, como base64 |
+| `image` | string | Sim | URL http(s) da imagem (até 2048 caracteres, com host, sem usuário e senha) ou a imagem em base64. Valores iniciados por `http://` ou `https://` são tratados como URL; os demais, como base64 |
 | `showCloseButton` | boolean | Não | Se `false`, oculta o botão de fechar sobre a imagem (padrão: `true`) |
 
 Com URL, o terminal baixa a imagem antes de abrir a tela:
 
-- tamanho máximo de **20 MiB**;
-- no máximo **15 segundos** de download;
-- até **8192 × 8192 pixels**;
-- até **3 redirecionamentos**.
+- tamanho máximo de 20 MiB;
+- no máximo 15 segundos de download;
+- até 8192 × 8192 pixels (largura vezes altura);
+- até 3 redirecionamentos.
 
-Qualquer formato de imagem que o terminal consiga ler é aceito (PNG, JPG, GIF, WebP, BMP). Se o servidor da URL não responder `200`, passar do limite de tamanho ou de tempo, ou devolver algo que não seja imagem, a resposta é `502` e nenhuma tela é aberta.
+Qualquer formato de imagem que o terminal consiga ler é aceito (PNG, JPG, GIF, WebP, BMP). Se o servidor da URL não responder `200`, passar do limite de tamanho ou de tempo, ou devolver algo que não seja imagem, a resposta é `502` e nenhuma tela é aberta. Se outro comando de display (imagem, texto, carrossel ou `clear`) ou a finalização ou o cancelamento de uma venda acontecer durante o download, a imagem baixada é descartada e a resposta é `500`.
 
-**Resposta — 200**
+**Resposta 200**
 
 ```json
 { "message": "Imagem exibida com sucesso" }
 ```
 
-**Resposta — 400** (nenhuma imagem enviada, JSON inválido ou `image` fora do formato)
+**Resposta 400** (corpo de bytes vazio)
 
 ```json
 { "code": 400, "message": "Nenhuma imagem enviada" }
 ```
 
-**Resposta — 500** (erro ao exibir)
+**Resposta 400** (JSON inválido, sem `image` ou com `image` fora do formato)
+
+```json
+{ "code": 400, "message": "Requisição inválida: image deve ser uma URL http(s) ou base64 (recebido: texto de 12 caracteres)" }
+```
+
+**Resposta 500** (erro ao exibir, ou imagem substituída por outro comando durante o download)
 
 ```json
 { "code": 500, "message": "Erro ao exibir imagem" }
 ```
 
-**Resposta — 502** (falha ao baixar a imagem da URL)
+**Resposta 502** (falha ao baixar a imagem da URL)
 
 ```json
 { "code": 502, "message": "Não foi possível baixar a imagem da URL informada" }
+```
+
+**Resposta 503** (terminal ocupado, inclusive quando um pagamento começa durante o download)
+
+```json
+{ "code": 503, "message": "Aplicativo ocupado realizando outra operação, tente mais tarde!" }
 ```
 
 ### Exemplos de integração
@@ -99,8 +117,10 @@ Qualquer formato de imagem que o terminal consiga ler é aceito (PNG, JPG, GIF, 
 === "Dart"
 
     ```dart
-    // pub.dev/packages/dart_tefip — configure uma vez; demais exemplos nesta página omitem esta etapa
+    // pub.dev/packages/dart_tefip: configure uma vez; os demais exemplos desta página omitem esta etapa
     import 'dart:io';
+
+    import 'package:dart_tefip/dart_tefip.dart';
 
     TefIP.baseUrl = 'http://localhost:9050';
     TefIP.username = 'admin';
@@ -112,8 +132,9 @@ Qualquer formato de imagem que o terminal consiga ler é aceito (PNG, JPG, GIF, 
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
-    const imageBytes = await fetch('/imagem.png').then(r => r.arrayBuffer());
+    import { readFile } from 'node:fs/promises';
+
+    const imageBytes = await readFile('imagem.png');
     const res = await fetch('http://localhost:9050/display/image', {
       method: 'POST',
       headers: {
@@ -129,7 +150,6 @@ Qualquer formato de imagem que o terminal consiga ler é aceito (PNG, JPG, GIF, 
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $imageData = file_get_contents('imagem.png');
     $ch = curl_init('http://localhost:9050/display/image');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
@@ -138,13 +158,11 @@ Qualquer formato de imagem que o terminal consiga ler é aceito (PNG, JPG, GIF, 
     curl_setopt($ch, CURLOPT_POSTFIELDS, $imageData);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -183,7 +201,6 @@ Qualquer formato de imagem que o terminal consiga ler é aceito (PNG, JPG, GIF, 
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/display/image', {
       method: 'POST',
       headers: {
@@ -199,7 +216,6 @@ Qualquer formato de imagem que o terminal consiga ler é aceito (PNG, JPG, GIF, 
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/display/image');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
@@ -210,13 +226,11 @@ Qualquer formato de imagem que o terminal consiga ler é aceito (PNG, JPG, GIF, 
     ]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -232,16 +246,23 @@ Qualquer formato de imagem que o terminal consiga ler é aceito (PNG, JPG, GIF, 
 
 ## POST /display/text
 
-Exibe conteúdo de texto formatado na tela do terminal.
+Exibe texto formatado em tela cheia. O conteúdo usa o mesmo formato de linhas do [`POST /print/text`](print.md#formato-do-conteudo).
+
+Vídeo: texto estruturado. Três linhas com tamanhos diferentes sobre fundo colorido, com botão de fechar.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/display-texto-estruturado.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Corpo da requisição**
 
 ```json
 {
   "content": [
-    { "text": { "value": "Bem-vindo!", "size": 24, "bold": true, "align": "center" } },
+    { "line": { "content": "Bem-vindo!", "customization": { "font_size": 24, "font_style": { "bold": true }, "alignment": 1 } } },
     { "line": { "divider": true } },
-    { "text": { "value": "Aguarde o atendimento.", "size": 16, "align": "center" } }
+    { "line": { "content": "Aguarde o atendimento.", "customization": { "font_size": 16, "alignment": 1 } } }
   ],
   "backgroundColor": "#FFFFFF",
   "showCloseButton": true
@@ -250,24 +271,31 @@ Exibe conteúdo de texto formatado na tela do terminal.
 
 | Campo | Tipo | Obrigatório | Descrição |
 |-------|------|:-----------:|-----------|
-| `content` | array | Sim | Instruções de layout (ver formato abaixo) |
-| `backgroundColor` | string | Não | Cor de fundo em hex (padrão: `"#FFFFFF"`) |
-| `showCloseButton` | bool | Não | Exibe botão para fechar a tela |
+| `content` | array | Sim | Linhas a exibir (formato em [Formato do conteúdo](print.md#formato-do-conteudo)) |
+| `backgroundColor` | string | Não | Nome de cor (ex.: `"white"`, `"black"`, `"blue"`, `"orange"`) ou hex `#RRGGBB` / `#AARRGGBB`. Valor ausente ou não reconhecido vira branco |
+| `showCloseButton` | bool | Não | Exibe o botão de fechar a tela (padrão: `true`) |
 
-**Formato de `content`**
-
-Cada item do array é um objeto com uma chave identificando o tipo de elemento:
-
-| Tipo | Exemplo |
-|------|---------|
-| Texto | `{ "text": { "value": "Olá", "size": 18, "bold": false, "align": "left" } }` |
-| Divisor | `{ "line": { "divider": true } }` |
-
-**Resposta — 200**
+**Resposta 200**
 
 ```json
 { "message": "Texto exibido com sucesso" }
 ```
+
+**Resposta 400** (corpo vazio; o `code` do corpo é `403`, diferente do status HTTP)
+
+```json
+{ "code": 403, "message": "Nenhum texto enviado" }
+```
+
+JSON malformado também responde `400`, com `"message": "Requisição inválida: <detalhe do erro>"`.
+
+**Resposta 500** (erro ao exibir)
+
+```json
+{ "code": 500, "message": "Erro ao exibir texto" }
+```
+
+Sem `content`, a resposta é `500` com `{ "code": -1, "message": "Erro inesperado ocorreu!" }`.
 
 ### Exemplos de integração
 
@@ -279,7 +307,7 @@ Cada item do array é um objeto com uma chave identificando o tipo de elemento:
          -X POST http://localhost:9050/display/text \
          -d '{
            "content": [
-             { "text": { "value": "Bem-vindo!", "size": 24, "bold": true, "align": "center" } }
+             { "line": { "content": "Bem-vindo!", "customization": { "font_size": 24, "font_style": { "bold": true }, "alignment": 1 } } }
            ],
            "backgroundColor": "#FFFFFF",
            "showCloseButton": true
@@ -292,7 +320,7 @@ Cada item do array é um objeto com uma chave identificando o tipo de elemento:
     await TefIP.instance.displayText.post(
       displayTextRequest: DisplayTextRequestModel(
         content: [
-          {'text': {'value': 'Bem-vindo!', 'size': 24, 'bold': true, 'align': 'center'}},
+          {'line': {'content': 'Bem-vindo!', 'customization': {'font_size': 24, 'font_style': {'bold': true}, 'alignment': 1}}},
         ],
         backgroundColor: '#FFFFFF',
         showCloseButton: true,
@@ -303,7 +331,6 @@ Cada item do array é um objeto com uma chave identificando o tipo de elemento:
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/display/text', {
       method: 'POST',
       headers: {
@@ -312,7 +339,7 @@ Cada item do array é um objeto com uma chave identificando o tipo de elemento:
       },
       body: JSON.stringify({
         content: [
-          { text: { value: 'Bem-vindo!', size: 24, bold: true, align: 'center' } },
+          { line: { content: 'Bem-vindo!', customization: { font_size: 24, font_style: { bold: true }, alignment: 1 } } },
         ],
         backgroundColor: '#FFFFFF',
         showCloseButton: true,
@@ -325,27 +352,24 @@ Cada item do array é um objeto com uma chave identificando o tipo de elemento:
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/display/text');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
     curl_setopt($ch, CURLOPT_POST, true);
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
         'content' => [
-            ['text' => ['value' => 'Bem-vindo!', 'size' => 24, 'bold' => true, 'align' => 'center']],
+            ['line' => ['content' => 'Bem-vindo!', 'customization' => ['font_size' => 24, 'font_style' => ['bold' => true], 'alignment' => 1]]],
         ],
         'backgroundColor' => '#FFFFFF',
         'showCloseButton' => true,
     ]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -354,7 +378,7 @@ Cada item do array é um objeto com uma chave identificando o tipo de elemento:
     req.basic_auth('admin', '1234')
     req.body = {
       content: [
-        { text: { value: 'Bem-vindo!', size: 24, bold: true, align: 'center' } },
+        { line: { content: 'Bem-vindo!', customization: { font_size: 24, font_style: { bold: true }, alignment: 1 } } },
       ],
       backgroundColor: '#FFFFFF',
       showCloseButton: true,
@@ -367,14 +391,21 @@ Cada item do array é um objeto com uma chave identificando o tipo de elemento:
 
 ## POST /display/carousel
 
-Exibe um carrossel de imagens na tela do terminal, alternando automaticamente em intervalos configuráveis.
+Exibe um carrossel de imagens em tela cheia, trocando de imagem em intervalos configuráveis.
+
+Vídeo: carrossel. Três imagens PNG em base64 são exibidas em sequência, com indicador de posição.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/display-slides-carrossel.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Corpo da requisição**
 
 ```json
 {
   "images": [
-    "<base64 da imagem 1>",
+    "https://example.com/banner-1.png",
     "<base64 da imagem 2>"
   ],
   "intervalMs": 3000,
@@ -386,11 +417,11 @@ Exibe um carrossel de imagens na tela do terminal, alternando automaticamente em
 
 | Campo | Tipo | Obrigatório | Descrição |
 |-------|------|:-----------:|-----------|
-| `images` | array de string | Sim | Imagens em Base64 (pelo menos uma) |
+| `images` | array de string | Sim | Pelo menos uma imagem. Cada item é a imagem em base64 ou uma URL http(s) (até 2048 caracteres, com host, sem usuário e senha); os dois formatos podem ser misturados. Ao contrário de `/display/image`, as URLs não são baixadas antes de abrir a tela |
 | `intervalMs` | int | Não | Intervalo entre imagens em ms (padrão: `3000`) |
 | `transition` | string | Não | Animação de transição (padrão: `"fade"`) |
-| `backgroundColor` | string | Não | Cor de fundo em hex (padrão: `"#FFFFFF"`) |
-| `showCloseButton` | bool | Não | Exibe botão para fechar (padrão: `false`) |
+| `backgroundColor` | string | Não | Nome de cor ou hex, como em `/display/text` (padrão: branco) |
+| `showCloseButton` | bool | Não | Exibe o botão de fechar (padrão: `false`) |
 
 **Valores de `transition`**
 
@@ -400,11 +431,33 @@ Exibe um carrossel de imagens na tela do terminal, alternando automaticamente em
 | `"slide"` | Transição por deslizamento |
 | `"none"` | Sem animação de transição |
 
-**Resposta — 200**
+**Resposta 200**
 
 ```json
 { "message": "Carousel exibido com sucesso" }
 ```
+
+**Resposta 400** (o `code` do corpo é `403`, diferente do status HTTP)
+
+```json
+{ "code": 403, "message": "Nenhum dado enviado" }
+```
+```json
+{ "code": 403, "message": "Lista de imagens não pode ser vazia" }
+```
+```json
+{ "code": 403, "message": "Erro ao processar carousel: image deve ser uma URL http(s) ou base64 (recebido: texto de 12 caracteres)" }
+```
+
+A última mensagem também aparece, com outro detalhe, para JSON malformado.
+
+**Resposta 500** (erro ao exibir)
+
+```json
+{ "code": 500, "message": "Erro ao exibir carousel" }
+```
+
+Sem `images` ou com `transition` fora da tabela, a resposta é `500` com `{ "code": -1, "message": "Erro inesperado ocorreu!" }`.
 
 ### Exemplos de integração
 
@@ -424,13 +477,14 @@ Exibe um carrossel de imagens na tela do terminal, alternando automaticamente em
 === "Dart"
 
     ```dart
+    import 'dart:convert';
     import 'dart:io';
 
-    final img1 = await File('imagem1.png').readAsBytes();
-    final img2 = await File('imagem2.png').readAsBytes();
+    final img1 = base64Encode(await File('imagem1.png').readAsBytes());
+    final img2 = base64Encode(await File('imagem2.png').readAsBytes());
     await TefIP.instance.displayCarousel.post(
       displayCarouselRequest: DisplayCarouselRequestModel(
-        images: [img1, img2],
+        images: [img1, img2], // base64 ou URLs http(s)
         intervalMs: 3000,
         transition: TefIPCarouselTransition.fade,
         backgroundColor: '#000000',
@@ -441,17 +495,10 @@ Exibe um carrossel de imagens na tela do terminal, alternando automaticamente em
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
-    async function fileToBase64(file) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(',')[1]);
-        reader.readAsDataURL(file);
-      });
-    }
+    import { readFile } from 'node:fs/promises';
 
-    const img1 = await fileToBase64(imagemFile1);
-    const img2 = await fileToBase64(imagemFile2);
+    const img1 = (await readFile('imagem1.png')).toString('base64');
+    const img2 = (await readFile('imagem2.png')).toString('base64');
 
     const res = await fetch('http://localhost:9050/display/carousel', {
       method: 'POST',
@@ -473,7 +520,6 @@ Exibe um carrossel de imagens na tela do terminal, alternando automaticamente em
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $img1 = base64_encode(file_get_contents('imagem1.png'));
     $img2 = base64_encode(file_get_contents('imagem2.png'));
 
@@ -489,13 +535,11 @@ Exibe um carrossel de imagens na tela do terminal, alternando automaticamente em
     ]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
     require 'base64'
@@ -520,14 +564,29 @@ Exibe um carrossel de imagens na tela do terminal, alternando automaticamente em
 
 ## POST /display/clear
 
-Remove qualquer conteúdo exibido na tela do terminal e retorna ao estado padrão.
+Fecha todas as telas de display abertas. Se a tela atual for de display, a venda em exibição no terminal também é descartada; quando não sobra outra tela, o app volta à tela inicial. Sem tela de display aberta, nada muda e a resposta é `200`.
+
+Para fechar só a tela de display atual e manter a venda, use [`POST /display/pop`](#post-displaypop).
 
 Não há corpo na requisição.
 
-**Resposta — 200**
+Vídeo: limpar o display. Com um texto na tela, a chamada volta à tela inicial.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/display-limpar-voltar-inicio.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+**Resposta 200**
 
 ```json
 { "message": "Display limpo com sucesso" }
+```
+
+**Resposta 500** (erro ao fechar as telas)
+
+```json
+{ "code": 500, "message": "Erro ao limpar display" }
 ```
 
 ### Exemplos de integração
@@ -548,7 +607,6 @@ Não há corpo na requisição.
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/display/clear', {
       method: 'POST',
       headers: {
@@ -562,19 +620,16 @@ Não há corpo na requisição.
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/display/clear');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -589,14 +644,27 @@ Não há corpo na requisição.
 
 ## POST /display/pop
 
-Fecha a sobreposição atualmente exibida na tela, voltando à tela anterior sem limpar o estado completo.
+Fecha a tela de display atual e volta à tela anterior, sem descartar a venda em andamento. Sem tela de display aberta, nada muda e a resposta é `200`.
 
 Não há corpo na requisição.
 
-**Resposta — 200**
+Vídeo: voltar à tela anterior. Uma imagem é aberta sobre um texto; a chamada fecha a imagem e o texto volta.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/display-pop-voltar-tela-anterior.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+**Resposta 200**
 
 ```json
 { "message": "Display fechado com sucesso" }
+```
+
+**Resposta 500** (erro ao fechar a tela)
+
+```json
+{ "code": 500, "message": "Erro ao fechar display" }
 ```
 
 ### Exemplos de integração
@@ -617,7 +685,6 @@ Não há corpo na requisição.
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/display/pop', {
       method: 'POST',
       headers: {
@@ -631,19 +698,16 @@ Não há corpo na requisição.
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/display/pop');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 

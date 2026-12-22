@@ -1,6 +1,6 @@
 # Resolução de Problemas
 
-Use este guia para resolver as situações mais comuns encontradas durante a instalação ou operação do TEF IP no dia-a-dia.
+Situações comuns na instalação e na operação do TEF IP.
 
 ---
 
@@ -8,22 +8,27 @@ Use este guia para resolver as situações mais comuns encontradas durante a ins
 
 Se o PDV não conseguir se comunicar com o TEF IP, verifique:
 
-1.  **Rede**: O terminal de pagamento e o computador do PDV estão na mesma rede Wi-Fi/CABO?
-2.  **IP**: O IP configurado no seu sistema PDV é o mesmo que aparece na tela do app TEF IP?
-3.  **Basic Auth**: O usuário e a senha configurados no seu sistema estão corretos?
-4.  **Firewall**: Se estiver usando Windows, a porta `9050` está aberta para conexões de entrada?
+1.  **Rede:** o terminal de pagamento e o computador do PDV estão na mesma rede (Wi-Fi ou cabo)?
+2.  **IP e porta:** o endereço configurado no PDV é o mesmo que aparece na tela **Servidores** do app? Se a porta `9050` estiver ocupada, o TEF IP usa outra porta livre.
+3.  **Ativação:** o terminal está ativado? Sem ativação, o servidor fica parado.
+4.  **Basic Auth:** o usuário e a senha configurados no seu sistema são os mesmos de **Configurações**, tela **API**?
+5.  **Firewall:** no Windows, a porta usada pelo TEF IP está liberada para conexões de entrada?
 
 ---
 
-## Mensagens de Erro no Terminal
+## Mensagens de Erro
 
-### "Terminal Busy" / "Ocupado"
-*   **Causa**: Outra operação (pagamento ou impressão) está em andamento.
-*   **Solução**: Aguarde o término da operação atual. Se o terminal parecer travado, use `POST /restart` ou reinicie o app manualmente.
+### Servidor ocupado (503)
+Mensagem: `Aplicativo ocupado realizando outra operação, tente mais tarde!`
 
-### "App em Segundo Plano"
-*   **Causa**: O operador minimizou o app TEF IP.
-*   **Solução**: Abra o app TEF IP no terminal. Verifique se as notificações estão habilitadas para o app.
+*   **Causa:** outra operação (pagamento, estorno, impressão ou gravação de configurações) está em andamento. A API responde `503`.
+*   **Solução:** aguarde o término da operação atual; `GET /info` mostra `isBusy`. Veja [Servidor ocupado](../comportamento.md#servidor-ocupado).
+
+### App em segundo plano (503)
+Mensagem: `Aplicativo em segundo plano. Abra o app para concluir o pagamento.`
+
+*   **Causa:** o app TEF IP estava minimizado e não voltou ao primeiro plano em 15 segundos. No estorno, a mensagem termina com "concluir o estorno".
+*   **Solução:** abra o app TEF IP no terminal e reenvie. Veja [App em segundo plano](../comportamento.md#app-em-segundo-plano).
 
 ---
 
@@ -41,9 +46,13 @@ Veja os exemplos completos em [Logs](../api/logs.md).
 
 ## Como usar o `/restart`
 
-O endpoint `POST /restart` é uma ferramenta poderosa. Ele força a reinicialização dos serviços internos do servidor sem precisar fechar o app manualmente.
+`POST /restart` reinicia o aplicativo TEF IP inteiro. Funciona só no Android; nas outras plataformas responde `403` com a mensagem "Reinicialização disponível apenas para dispositivos móveis". A rota responde mesmo com o terminal ocupado.
 
 Use quando:
-*   O terminal não responder a novos comandos de venda mesmo estando ocioso.
-*   Houver erros persistentes de comunicação com a adquirente (Stone/Rede/Getnet).
-*   Você alterar configurações críticas de rede no app.
+
+*   O terminal não responder a novos comandos mesmo estando ocioso.
+*   Houver erros persistentes de comunicação com a adquirente.
+*   Você alterar configurações de rede no app.
+
+!!! warning "Cobrança em andamento"
+    Não reinicie durante uma cobrança ou um estorno. Se reiniciar, consulte `GET /transaction/{referenceId}` antes de cobrar de novo.

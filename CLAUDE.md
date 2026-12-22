@@ -4,21 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**TEF IP** is a Flutter app that runs an embedded [shelf](https://pub.dev/packages/shelf)-based HTTP server. POS/PDV systems send HTTP requests to it; TEF IP routes them through payment hardware (Stone, Getnet, Rede) and returns results.
+**TEF IP** is a Flutter app that runs an embedded [shelf](https://pub.dev/packages/shelf)-based HTTP server. POS/PDV systems send HTTP requests to it; TEF IP routes them through the acquirer SDKs (Stone, Getnet, Rede, Cielo, PagSeguro, Sicoob, SiTef, Vero) and returns results.
 
 `tefip_docs` is TEF IP's public API documentation site, built with MkDocs Material.
 
 ## App Flow
 
-```
-POS/PDV System
-  → dart_tefip SDK (ou curl / qualquer cliente HTTP)
-  → TEF IP HTTP/HTTPS Server (Basic Auth nas rotas protegidas quando configurado)
-  → Middleware: log → capture → auth → cors → json → wake screen → busy → error handler → body size limit
-  → Resources: ask | display | sale | print | log | notification | status | transaction | card | swagger
-  → Hardware: Stone, Getnet, Rede
-  → Resposta ao POS/PDV
-```
+1. POS/PDV system, using an SDK (Dart, JavaScript, PHP, Java, C#) or any HTTP client.
+2. TEF IP HTTP/HTTPS server (Basic Auth on protected routes when configured).
+3. Middleware, in order: log, capture, auth, cors, json, wake screen, busy, error handler, body size limit.
+4. Resources: ask, display, sale, print, log, notification, status, transaction, card, swagger.
+5. Acquirer SDK: Stone, Getnet, Rede, Cielo, PagSeguro, Sicoob, SiTef, Vero.
+6. JSON response to the POS/PDV.
 
 ## API Endpoint Groups
 
@@ -28,7 +25,7 @@ POS/PDV System
 | `display` | POST /display/image · POST /display/text · POST /display/carousel · POST /display/clear · POST /display/pop |
 | `sale` | GET /sale · POST /sale · PATCH /sale · DELETE /sale/clear · POST /sale/item · PATCH /sale/item/{id} · DELETE /sale/item/{id} · POST /sale/item/{id}/cancel · DELETE /sale/item/clear · POST /sale/payment · PATCH /sale/payment/{id} · DELETE /sale/payment/{id} · DELETE /sale/payment/clear · POST /sale/discount · PATCH /sale/discount/{id} · DELETE /sale/discount/{id} · DELETE /sale/discount/clear · POST /sale/addition · PATCH /sale/addition/{id} · DELETE /sale/addition/{id} · DELETE /sale/addition/clear · POST /sale/finalize · POST /sale/cancel |
 | `print` | POST /print/image · POST /print/text · POST /print/xml · POST /print/acbr |
-| `log` | GET /logs · GET /logs/stream · GET /logs/zip/download |
+| `log` | GET /logs · GET /logs/stream · GET /logs/zip/download · GET /logs/viewer (público) |
 | `notification` | POST /notification |
 | `status` | GET /status · GET /info · POST /restart |
 | `transaction` | POST /transaction · GET /transaction · GET /transaction/{referenceId} · POST /transaction/{referenceId}/reversal (header opcional `X-Caller-Name` nos dois POST) |
@@ -37,7 +34,7 @@ POS/PDV System
 
 ## Integration Tab Template
 
-Every endpoint page must include an **Integration Examples** section using `pymdownx.tabbed`. All five tabs must always be present with **exactly** these names (case-sensitive — controls `content.tabs.link` sync across pages):
+Every endpoint page must include an **Integration Examples** section using `pymdownx.tabbed`. All five tabs must always be present with **exactly** these names (case-sensitive; they drive `content.tabs.link` sync across pages). The Dart tab uses `dart_tefip`; the JavaScript, PHP and Ruby tabs call HTTP directly (fetch, curl, Net::HTTP), never an SDK, and carry no TODO comment:
 
 ```markdown
 === "cURL"
@@ -52,7 +49,9 @@ Every endpoint page must include an **Integration Examples** section using `pymd
 === "Dart"
 
     ```dart
-    // pub.dev/packages/dart_tefip — configure uma vez; demais exemplos nesta página omitem esta etapa
+    // pub.dev/packages/dart_tefip: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import 'package:dart_tefip/dart_tefip.dart';
+
     TefIP.baseUrl = 'http://localhost:9050';
     TefIP.username = 'admin';
     TefIP.password = '1234';
@@ -62,7 +61,6 @@ Every endpoint page must include an **Integration Examples** section using `pymd
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/endpoint', {
       method: 'POST',
       headers: {
@@ -78,7 +76,6 @@ Every endpoint page must include an **Integration Examples** section using `pymd
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/endpoint');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
@@ -92,7 +89,6 @@ Every endpoint page must include an **Integration Examples** section using `pymd
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -127,7 +123,7 @@ final result = await TefIP.instance.transaction.post(
 );
 ```
 
-> **Atenção:** `TefIPClient` **não existe** no SDK. Use sempre `TefIP.instance`.
+> **Atenção:** `TefIPClient` **não existe** no SDK Dart. Use sempre `TefIP.instance`.
 
 ### Modelos e accessors reais
 
@@ -135,7 +131,7 @@ Ao escrever exemplos Dart, prefira os modelos e accessors reais do SDK:
 
 - `TefIP.instance.transaction.post(transactionRequest: TransactionRequestModel(...), callerName: '...')`
 - `TefIP.instance.reversal.post(referenceId: '...', callerName: '...')`
-- `TefIP.instance.card.post(request: CardRequestModel.payment(...))`, `.get(referenceId:)`, `.delete(referenceId:)`, `.complete(referenceId:)` — fábricas: `payment`, `reversalByCard`, `reversalByTransaction`, `printText`, `printImage`, `printXml`, `printAcbr`, `ask`, `askForm`, `notification`, `displayText`, `displayImage`
+- `TefIP.instance.card.post(request: CardRequestModel.payment(...))`, `.get(referenceId:)`, `.delete(referenceId:)`, `.complete(referenceId:)`; fábricas: `payment`, `reversalByCard`, `reversalByTransaction`, `printText`, `printImage`, `printXml`, `printAcbr`, `ask`, `askForm`, `notification`, `displayText`, `displayImage`
 - `TefIP.instance.sale.post(request: SaleStartRequestModel(...))`
 - `TefIP.instance.saleItem.post(item: SaleItemModel(...))`
 - `TefIP.instance.salePayment.post(payment: SalePaymentModel(...))`
@@ -151,8 +147,8 @@ Ao escrever exemplos Dart, prefira os modelos e accessors reais do SDK:
 
 ## Authoring Rules
 
-1. **Estrutura de página de endpoint:** intro curta em prosa → tabela/bloco JSON de request e response → seção `### Exemplos de integração` (H3, por endpoint) com o tab template acima.
-2. **Configuração Dart:** o bloco Dart do **primeiro endpoint da página** deve incluir as 3 linhas de configuração (`TefIP.baseUrl`, `TefIP.username`, `TefIP.password`) com o comentário `// pub.dev/packages/dart_tefip — configure uma vez; demais exemplos nesta página omitem esta etapa`.
+1. **Estrutura de página de endpoint:** intro curta em prosa, depois tabela/bloco JSON de request e response (rótulos `**Resposta 200**`, `**Resposta 404** (motivo)`), depois a seção `### Exemplos de integração` (H3, por endpoint) com o tab template acima.
+2. **Configuração Dart:** o bloco Dart do **primeiro endpoint da página** deve incluir o `import 'package:dart_tefip/dart_tefip.dart';` e as 3 linhas de configuração (`TefIP.baseUrl`, `TefIP.username`, `TefIP.password`) com o comentário `// pub.dev/packages/dart_tefip: configure uma vez; os demais exemplos desta página omitem esta etapa`.
 3. **Autenticação:** adicione um admonition antes do primeiro endpoint de cada página:
    ```markdown
    !!! warning "Autenticação"
@@ -160,6 +156,9 @@ Ao escrever exemplos Dart, prefira os modelos e accessors reais do SDK:
    ```
 4. **Nomes de tab consistentes:** use exatamente `cURL`, `Dart`, `JavaScript`, `PHP`, `Ruby` em todo o site para que o `content.tabs.link` sincronize corretamente.
 5. **Idioma:** toda a documentação é escrita em **português do Brasil**.
+6. **Sem setas nem travessões:** nada de `→`, `←`, `⇒`, `—` ou `–` em prosa, títulos, tabelas, links ou comentários de código. Caminho de menu vira texto ("em **Configurações**, abra **API**"); célula vazia de tabela é `-`. Sintaxe de código e Mermaid (`-->`, `=>`, `->`) fica.
+7. **Tom:** direto e técnico, frases curtas. Sem frases de marketing ou enchimento ("e muito mais", "ideal para", "pronto para começar", "Clique aqui"), sem exclamação ou pergunta retórica em títulos e admonitions, sem emojis, negrito só para alerta real.
+8. **Exemplos:** `localhost` ou `127.0.0.1`, nunca IP privado.
 
 ## MkDocs Material Notes
 
@@ -168,7 +167,7 @@ Extensões e features ativas (não adicione nem remova sem atualizar `mkdocs.yml
 | Recurso | Sintaxe |
 |---------|---------|
 | `pymdownx.tabbed` (`alternate_style: true`) | `=== "Tab"` |
-| `pymdownx.superfences` | blocos de código dentro de tabs; Mermaid suportado nativamente pelo tema Material |
+| `pymdownx.superfences` | blocos de código dentro de tabs; Mermaid suportado pelo tema Material |
 | `pymdownx.highlight` | highlight de código com número de linhas |
 | `admonition` + `pymdownx.details` | `!!! note`, `!!! warning`, `??? tip` |
 | `tables` | tabelas GFM |
@@ -205,9 +204,12 @@ docs/
   sdk-dart.md
   sdk-js.md
   sdk-php.md
+  sdk-csharp.md
+  sdk-java.md
   sdk-ruby.md
   assets/
   api/
+    erros.md
     ask.md
     display.md
     logs.md
@@ -218,6 +220,11 @@ docs/
     transaction.md
     card.md
     swagger.md
+    djmonitor.md
+    xpos.md
+  suporte/
+    versoes.md
+    resolucao-de-problemas.md
 ```
 
 ## Media Assets

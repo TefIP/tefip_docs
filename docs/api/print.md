@@ -1,46 +1,60 @@
 # Impressão
 
-Endpoints para imprimir imagens, comprovantes formatados e cupons fiscais (XML/DANFE) na impressora do terminal.
+Endpoints para imprimir imagens, comprovantes formatados, layouts ACBr e cupons fiscais (XML/DANFE) na impressora do terminal.
+
+!!! note "Vídeos de demonstração"
+    Os exemplos usam dados sintéticos. As gravações passam pelas rotas e pelo serviço de impressão do app; a interface de hardware da impressora fica simulada, sem impressão física.
 
 !!! warning "Autenticação"
     Use as credenciais configuradas no TEF IP. Veja [Autenticação da API](../comportamento.md#autenticacao-da-api).
 
-!!! info "Bloqueio durante impressão"
-    Todos os endpoints de impressão definem `isBusy = true` enquanto a operação está em andamento. Novas requisições que verificam o estado ocupado serão rejeitadas com `503`.
+!!! info "Bloqueio durante a impressão"
+    Cada impressão ocupa o terminal enquanto a impressora trabalha. Nesse intervalo, outra impressão e as demais rotas sujeitas ao bloqueio respondem `503` com `"Aplicativo ocupado realizando outra operação, tente mais tarde!"`. Uma impressão enviada durante um pagamento ou estorno também recebe `503`. Veja [Servidor ocupado](../comportamento.md#servidor-ocupado).
 
 ---
 
-## Impressão Fiscal (DANFE/XML)
+## Impressão fiscal (DANFE/XML)
 
-O TEF IP inclui um parser avançado para documentos fiscais eletrônicos. Ao invés de o seu sistema formatar o comprovante manualmente, você pode enviar o XML original da nota e o terminal cuidará da renderização.
+O TEF IP lê o XML da nota e monta o cupom no terminal, sem que o PDV precise formatar o comprovante.
 
-### Funcionamento do Parser
+### Dados impressos no cupom
 
-O servidor processa o XML e mapeia campos como:
-*   **Dados do Emitente**: Nome, CNPJ, Inscrição Estadual, Endereço.
-*   **Dados do Destinatário**: Nome/Razão Social, CPF/CNPJ.
-*   **Itens**: Descrição, quantidade, valor unitário e total.
-*   **Totais**: BC ICMS, Valor ICMS, Valor Total da Nota.
-*   **Informações de Pagamento**: Formas de pagamento utilizadas.
-*   **Protocolo de Autorização**: Número, data e hora da autorização.
+*   **Emitente**: nome, CNPJ e endereço.
+*   **Consumidor**: CPF ou CNPJ, quando informado.
+*   **Itens**: descrição, quantidade, valor unitário e total.
+*   **Totais**: valor total, descontos, acréscimos e tributos aproximados (Lei 12.741).
+*   **Pagamento**: formas de pagamento e troco.
+*   **Consulta**: chave de acesso e QR Code, quando presentes.
 
 ### Requisitos do XML
 
-Para que a impressão ocorra sem erros, o XML deve:
-1.  Seguir o padrão nacional de NF-e/NFC-e (versão 4.00).
-2.  Estar completo e conter as tags de protocolo de autorização (`<protNFe>` ou `<protCTe>`).
-3.  Ser enviado com o header `Content-Type: text/xml`.
+1.  A raiz deve ser `nfeProc` (NF-e/NFC-e com protocolo), `NFe` ou `CFe` (CF-e SAT). Outra raiz responde `400` com `"Requisição inválida: XML não é fiscal"`.
+2.  O cupom exige estes campos; se um faltar ou não for numérico, a resposta é `400` e a mensagem nomeia o campo (ex.: `"Requisição inválida: emit.enderEmit é obrigatório"`, `"Requisição inválida: det.prod.vProd deve ser um número"`):
+    *   `infNFe` (ou `infCFe`);
+    *   `emit` com `enderEmit`;
+    *   `det` com `prod`, e em cada item `qCom`, `vUnCom` e `vProd` numéricos;
+    *   `total` com `vProd` e `vDesc` numéricos;
+    *   `pag` com `detPag`, e `vPag` numérico em cada pagamento;
+    *   `vTroco`, quando presente, numérico;
+    *   `ide.dhEmi`, quando presente, no formato `AAAA-MM-DDThh:mm:ss` (o fuso no final é aceito).
+3.  `protNFe` não é obrigatório.
+4.  O `Content-Type` não é verificado. Os exemplos usam `text/xml`; o SDK Dart envia `application/text`.
 
-!!! tip "Customização"
-    Se precisar de um layout muito específico ou marcas próprias que não constam no XML, utilize o endpoint `POST /print/text` para montar o comprovante linha por linha.
+!!! tip "Layout próprio"
+    Para um layout que não vem do XML (marca própria, campos extras), use `POST /print/text` ou `POST /print/acbr` e monte o comprovante linha a linha.
 
 ---
 
 ## POST /print/image
 
-Envie os bytes brutos da imagem. Na fila de ordens, `POST /card` com `type: print_image` usa um corpo JSON e recebe a imagem em base64 no campo `payload.image`. Veja [Imagens na fila de ordens](../comportamento.md#imagens-na-fila-de-ordens).
+Imprime uma imagem PNG ou JPG. Para boa qualidade, use uma imagem monocromática com até 384 pixels de largura.
 
-Imprime uma imagem diretamente na impressora do terminal.
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/impressao-imagem.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+Na fila de ordens, `POST /card` com `type: print_image` usa um corpo JSON e recebe a imagem em base64 no campo `payload.image`. Veja [Imagens na fila de ordens](../comportamento.md#imagens-na-fila-de-ordens).
 
 **Corpo da requisição**
 
@@ -50,22 +64,22 @@ Bytes binários da imagem, enviados diretamente no corpo da requisição.
 |--------|-------|
 | `Content-Type` | `application/octet-stream` |
 
-**Resposta — 200**
+**Resposta 200**
 
 ```json
 { "message": "Impressão realizada com sucesso" }
 ```
 
-**Resposta — 400** (nenhuma imagem enviada)
+**Resposta 400** (corpo vazio)
 
 ```json
 { "code": 400, "message": "Nenhuma imagem enviada" }
 ```
 
-**Resposta — 500** (erro na impressão)
+**Resposta 500** (falha da impressora; o `code` do corpo é `400`, diferente do status HTTP)
 
 ```json
-{ "code": 500, "message": "Erro ao imprimir" }
+{ "code": 400, "message": "Erro ao imprimir" }
 ```
 
 ### Exemplos de integração
@@ -82,8 +96,10 @@ Bytes binários da imagem, enviados diretamente no corpo da requisição.
 === "Dart"
 
     ```dart
-    // pub.dev/packages/dart_tefip — configure uma vez; demais exemplos nesta página omitem esta etapa
+    // pub.dev/packages/dart_tefip: configure uma vez; os demais exemplos desta página omitem esta etapa
     import 'dart:io';
+
+    import 'package:dart_tefip/dart_tefip.dart';
 
     TefIP.baseUrl = 'http://localhost:9050';
     TefIP.username = 'admin';
@@ -95,8 +111,9 @@ Bytes binários da imagem, enviados diretamente no corpo da requisição.
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
-    const imageBytes = await fetch('/comprovante.png').then(r => r.arrayBuffer());
+    import { readFile } from 'node:fs/promises';
+
+    const imageBytes = await readFile('comprovante.png');
     const res = await fetch('http://localhost:9050/print/image', {
       method: 'POST',
       headers: {
@@ -112,7 +129,6 @@ Bytes binários da imagem, enviados diretamente no corpo da requisição.
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $imageData = file_get_contents('comprovante.png');
     $ch = curl_init('http://localhost:9050/print/image');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
@@ -121,13 +137,11 @@ Bytes binários da imagem, enviados diretamente no corpo da requisição.
     curl_setopt($ch, CURLOPT_POSTFIELDS, $imageData);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -144,38 +158,73 @@ Bytes binários da imagem, enviados diretamente no corpo da requisição.
 
 ## POST /print/text
 
-Imprime um comprovante com formatação personalizada. O corpo é um array JSON de instruções de impressão.
+Imprime um comprovante montado linha a linha. O corpo é um array JSON; cada item é um objeto `line` com um elemento.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/impressao-texto.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Corpo da requisição**
 
 ```json
 [
-  { "text": { "value": "COMPROVANTE", "size": 20, "bold": true,  "align": "center" } },
+  { "line": { "content": "COMPROVANTE", "customization": { "font_size": 20, "font_style": { "bold": true }, "alignment": 1 } } },
   { "line": { "divider": true } },
-  { "text": { "value": "Produto: Coca-Cola",  "size": 14, "bold": false, "align": "left" } },
-  { "text": { "value": "Valor:   R$ 5,00",    "size": 14, "bold": false, "align": "left" } },
+  { "line": { "content": "Produto: Coca-Cola", "customization": { "font_size": 14, "alignment": 0 } } },
+  { "line": { "content": "Valor:   R$ 5,00", "customization": { "font_size": 14, "alignment": 0 } } },
   { "line": { "divider": true } },
-  { "text": { "value": "Obrigado pela compra!", "size": 14, "bold": false, "align": "center" } }
+  { "line": { "content": "Obrigado pela compra!", "customization": { "font_size": 14, "alignment": 1 } } }
 ]
 ```
 
-Cada item do array define um elemento de impressão pela sua chave de tipo:
+### Formato do conteúdo
 
-| Tipo | Exemplo |
-|------|---------|
-| Texto | `{ "text": { "value": "...", "size": 16, "bold": false, "align": "left" } }` |
+O mesmo formato vale para `content` em [`POST /display/text`](display.md#post-displaytext).
+
+| Elemento | Exemplo |
+|----------|---------|
+| Texto | `{ "line": { "content": "Olá", "customization": { ... } } }` |
 | Divisor | `{ "line": { "divider": true } }` |
+| Espaço em branco | `{ "line": { "jump": 1 } }` |
+| QR Code | `{ "line": { "qrcode": { "size": 150, "content": "https://example.com", "level": "M" } } }` |
+| Código de barras | `{ "line": { "barcode": { "type": "code128", "content": "123456", "size": 80, "drawText": true } } }` |
 
-**Resposta — 200**
+Campos de `customization` (todos opcionais):
+
+| Campo | Tipo | Padrão | Descrição |
+|-------|------|--------|-----------|
+| `font_size` | int | `12` | Tamanho da fonte |
+| `font_style` | objeto | - | `{ "bold": true, "italic": false }` |
+| `alignment` | int | `1` | `0` esquerda, `1` centro, `2` direita, `3` justificado |
+| `reverse` | bool | `false` | Texto branco sobre fundo preto |
+
+Para colunas e tabelas (`column`), veja o exemplo completo do `POST /print/text` na especificação OpenAPI servida em `/docs`.
+
+**Resposta 200**
 
 ```json
 { "message": "Impressão realizada com sucesso" }
 ```
 
-**Resposta — 400** (nenhum conteúdo enviado)
+**Resposta 400** (corpo vazio; o `code` do corpo é `500`, diferente do status HTTP)
 
 ```json
 { "code": 500, "message": "Nenhum texto enviado" }
+```
+
+**Resposta 400** (corpo que não é JSON)
+
+```json
+{ "code": 400, "message": "Requisição inválida: Dados de impressão incorretos" }
+```
+
+A estrutura dos elementos não é validada antes da impressão.
+
+**Resposta 500** (falha da impressora)
+
+```json
+{ "code": 500, "message": "Erro ao imprimir" }
 ```
 
 ### Exemplos de integração
@@ -187,9 +236,9 @@ Cada item do array define um elemento de impressão pela sua chave de tipo:
          -H "Content-Type: application/json" \
          -X POST http://localhost:9050/print/text \
          -d '[
-           {"text": {"value": "COMPROVANTE", "size": 20, "bold": true, "align": "center"}},
+           {"line": {"content": "COMPROVANTE", "customization": {"font_size": 20, "font_style": {"bold": true}, "alignment": 1}}},
            {"line": {"divider": true}},
-           {"text": {"value": "Obrigado!", "size": 14, "bold": false, "align": "center"}}
+           {"line": {"content": "Obrigado!", "customization": {"font_size": 14, "alignment": 1}}}
          ]'
     ```
 
@@ -198,9 +247,9 @@ Cada item do array define um elemento de impressão pela sua chave de tipo:
     ```dart
     await TefIP.instance.printText.post(
       text: [
-        {'text': {'value': 'COMPROVANTE', 'size': 20, 'bold': true,  'align': 'center'}},
+        {'line': {'content': 'COMPROVANTE', 'customization': {'font_size': 20, 'font_style': {'bold': true}, 'alignment': 1}}},
         {'line': {'divider': true}},
-        {'text': {'value': 'Obrigado!',   'size': 14, 'bold': false, 'align': 'center'}},
+        {'line': {'content': 'Obrigado!', 'customization': {'font_size': 14, 'alignment': 1}}},
       ],
     );
     ```
@@ -208,7 +257,6 @@ Cada item do array define um elemento de impressão pela sua chave de tipo:
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/print/text', {
       method: 'POST',
       headers: {
@@ -216,9 +264,9 @@ Cada item do array define um elemento de impressão pela sua chave de tipo:
         'Content-Type': 'application/json',
       },
       body: JSON.stringify([
-        { text: { value: 'COMPROVANTE', size: 20, bold: true,  align: 'center' } },
+        { line: { content: 'COMPROVANTE', customization: { font_size: 20, font_style: { bold: true }, alignment: 1 } } },
         { line: { divider: true } },
-        { text: { value: 'Obrigado!',   size: 14, bold: false, align: 'center' } },
+        { line: { content: 'Obrigado!', customization: { font_size: 14, alignment: 1 } } },
       ]),
     });
     const data = await res.json();
@@ -228,25 +276,22 @@ Cada item do array define um elemento de impressão pela sua chave de tipo:
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/print/text');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
     curl_setopt($ch, CURLOPT_POST, true);
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
-        ['text' => ['value' => 'COMPROVANTE', 'size' => 20, 'bold' => true,  'align' => 'center']],
+        ['line' => ['content' => 'COMPROVANTE', 'customization' => ['font_size' => 20, 'font_style' => ['bold' => true], 'alignment' => 1]]],
         ['line' => ['divider' => true]],
-        ['text' => ['value' => 'Obrigado!',   'size' => 14, 'bold' => false, 'align' => 'center']],
+        ['line' => ['content' => 'Obrigado!', 'customization' => ['font_size' => 14, 'alignment' => 1]]],
     ]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -254,9 +299,9 @@ Cada item do array define um elemento de impressão pela sua chave de tipo:
     req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
     req.basic_auth('admin', '1234')
     req.body = [
-      { text: { value: 'COMPROVANTE', size: 20, bold: true,  align: 'center' } },
+      { line: { content: 'COMPROVANTE', customization: { font_size: 20, font_style: { bold: true }, alignment: 1 } } },
       { line: { divider: true } },
-      { text: { value: 'Obrigado!',   size: 14, bold: false, align: 'center' } },
+      { line: { content: 'Obrigado!', customization: { font_size: 14, alignment: 1 } } },
     ].to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
@@ -266,15 +311,20 @@ Cada item do array define um elemento de impressão pela sua chave de tipo:
 
 ## POST /print/xml
 
-Imprime um cupom fiscal a partir de um XML de NF-e/DANFE. O TEF IP faz o parse do XML e renderiza automaticamente o layout do cupom fiscal.
+Imprime o cupom fiscal a partir do XML da nota (NF-e, NFC-e ou CF-e SAT). Veja os [requisitos do XML](#requisitos-do-xml).
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/impressao-danfe-xml.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Corpo da requisição**
 
-String com o conteúdo do XML da NF-e.
+O conteúdo do XML como texto.
 
 | Header | Valor |
 |--------|-------|
-| `Content-Type` | `text/xml` |
+| `Content-Type` | `text/xml` (não verificado) |
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -283,23 +333,34 @@ String com o conteúdo do XML da NF-e.
 </nfeProc>
 ```
 
-**Resposta — 200**
+**Resposta 200**
 
 ```json
 { "message": "Impressão realizada com sucesso" }
 ```
 
-**Resposta — 400** (nenhum XML enviado)
+**Resposta 400** (corpo vazio; o `code` do corpo é `403`, diferente do status HTTP)
 
 ```json
 { "code": 403, "message": "Nenhum XML enviado" }
 ```
 
-**Resposta — 500** (erro na impressão)
+**Resposta 400** (XML que não é fiscal ou sem um campo exigido)
+
+```json
+{ "code": 400, "message": "Requisição inválida: XML não é fiscal" }
+```
+```json
+{ "code": 400, "message": "Requisição inválida: emit.enderEmit é obrigatório" }
+```
+
+**Resposta 500** (falha da impressora)
 
 ```json
 { "code": 500, "message": "Erro ao imprimir" }
 ```
+
+XML malformado também responde `500`, com `{ "code": -1, "message": "Erro inesperado ocorreu!" }`.
 
 ### Exemplos de integração
 
@@ -324,8 +385,9 @@ String com o conteúdo do XML da NF-e.
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
-    const xml = await fetch('/nota-fiscal.xml').then(r => r.text());
+    import { readFile } from 'node:fs/promises';
+
+    const xml = await readFile('nota-fiscal.xml', 'utf8');
     const res = await fetch('http://localhost:9050/print/xml', {
       method: 'POST',
       headers: {
@@ -341,7 +403,6 @@ String com o conteúdo do XML da NF-e.
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $xml = file_get_contents('nota-fiscal.xml');
     $ch = curl_init('http://localhost:9050/print/xml');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
@@ -350,13 +411,11 @@ String com o conteúdo do XML da NF-e.
     curl_setopt($ch, CURLOPT_POSTFIELDS, $xml);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -373,11 +432,16 @@ String com o conteúdo do XML da NF-e.
 
 ## POST /print/acbr
 
-Imprime um layout descrito no formato de **tags ACBr** — texto puro enviado diretamente no corpo da requisição (sem JSON). Útil para reaproveitar layouts de PDV já escritos nesse padrão.
+Imprime um layout escrito com tags ACBr, enviado como texto puro no corpo da requisição (sem JSON). Serve para reaproveitar layouts de PDV já escritos nesse padrão.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/impressao-acbr.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Corpo da requisição**
 
-Texto puro com as tags ACBr.
+Texto puro com as tags ACBr. As tags não diferenciam maiúsculas de minúsculas.
 
 | Header | Valor |
 |--------|-------|
@@ -387,26 +451,28 @@ Texto puro com as tags ACBr.
 
 | Categoria | Tags |
 |-----------|------|
-| Estilo | `<n>` negrito · `<i>` itálico · `<s>` sublinhado · `<in>` invertido · `<e>` expandido · `<c>` condensado · `<a>` altura dupla |
-| Alinhamento | `</ce>` centro · `</ae>` esquerda · `</ad>` direita |
-| Estrutura | `</zera>` reset · `</fn>` fonte normal · `</linha_simples>` e `</linha_dupla>` divisórias · `<qrcode>...</qrcode>` QR Code |
+| Estilo | `<n>` negrito, `<i>` itálico, `<s>` sublinhado (impresso em negrito), `<in>` invertido, `<e>` expandido, `<c>` condensado, `<a>` altura dupla |
+| Alinhamento | `</ce>` centro, `</ae>` esquerda, `</ad>` direita |
+| Estrutura | `</zera>` reset, `</fn>` fonte normal, `</linha_simples>` e `</linha_dupla>` divisórias, `<qrcode>...</qrcode>` QR Code |
+| Código de barras | `<ean8>`, `<ean13>`, `<upca>`, `<code39>`, `<inter>`, `<code128>` (e `code128a`, `code128b`, `code128c`), `<std>`, `<code11>`, `<code93>`, `<upce>`, `<codabar>`, `<msi>`, cada um com o conteúdo entre a tag de abertura e a de fechamento |
+| Ajuste de código de barras | `<barra_mostrar>0</barra_mostrar>` oculta o texto sob o código, `<barra_altura>80</barra_altura>` define a altura |
 
 !!! note "Tags ignoradas"
-    `</corte_total>`, `</corte>` e `</logo>` são aceitas, mas não produzem efeito no terminal.
+    `</logo>`, `</corte_total>`, `</corte_parcial>`, `</fa>`, `</fb>` e `<barra_largura>` são aceitas sem efeito no terminal. Tags desconhecidas são descartadas e não aparecem na impressão.
 
-**Resposta — 200**
+**Resposta 200**
 
 ```json
 { "message": "Impressão realizada com sucesso" }
 ```
 
-**Resposta — 400** (nenhum conteúdo enviado)
+**Resposta 400** (corpo vazio)
 
 ```json
 { "code": 400, "message": "Nenhum conteúdo enviado" }
 ```
 
-**Resposta — 500** (erro na impressão)
+**Resposta 500** (falha da impressora)
 
 ```json
 { "code": 500, "message": "Erro ao imprimir" }
@@ -434,7 +500,6 @@ Texto puro com as tags ACBr.
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const layout = '</ce><n>TEF IP</n>\n</ae>Obrigado pela compra!\n</linha_simples>';
     const res = await fetch('http://localhost:9050/print/acbr', {
       method: 'POST',
@@ -451,7 +516,6 @@ Texto puro com as tags ACBr.
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $layout = "</ce><n>TEF IP</n>\n</ae>Obrigado pela compra!\n</linha_simples>";
     $ch = curl_init('http://localhost:9050/print/acbr');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
@@ -460,13 +524,11 @@ Texto puro com as tags ACBr.
     curl_setopt($ch, CURLOPT_POSTFIELDS, $layout);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 

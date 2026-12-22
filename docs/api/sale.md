@@ -1,53 +1,75 @@
 # Venda
 
-Endpoints para gerenciar vendas: abrir um carrinho, adicionar itens e pagamentos, e finalizar ou cancelar a venda. A venda organiza o que foi vendido — o pagamento financeiro é feito separadamente via `POST /transaction`.
+Endpoints para montar a venda na tela do terminal: abrir a venda, adicionar itens, pagamentos, descontos e acréscimos, e finalizar ou cancelar. A venda só mostra ao cliente o que está sendo vendido. A cobrança é feita à parte, em `POST /transaction`.
 
 !!! warning "Autenticação"
     Use as credenciais configuradas no TEF IP. Veja [Autenticação da API](../comportamento.md#autenticacao-da-api).
 
 !!! info "Fluxo de venda"
-    Uma venda segue a sequência: **iniciar** → **adicionar itens** → **adicionar pagamentos** → **finalizar** (ou **cancelar**). Apenas uma venda pode estar ativa por vez.
+    Inicie a venda, adicione itens e pagamentos e, no fim, finalize ou cancele. Apenas uma venda pode estar ativa por vez.
 
 ---
 
-## Ciclo de Vida da Venda
+## Ciclo de vida da venda
 
-Diferente de uma transação avulsa, uma **Venda** no TEF IP é uma sessão que acumula itens e pagamentos antes de ser consolidada. O servidor gerencia o estado dessa venda internamente.
+A venda é uma sessão aberta no terminal que acumula itens, pagamentos, descontos e acréscimos. Ela fica só na memória do app: nada é gravado no terminal, e reiniciar o TEF IP descarta a venda ativa. O PDV continua sendo o registro da venda.
 
-### Fluxo de Estados
+!!! note "Vídeos de demonstração"
+    Os vídeos desta página usam dados fictícios. Os pagamentos exibidos são só informados na venda; nenhuma cobrança é feita. O PDV de demonstração resume ou corta algumas respostas; o formato completo está em [Forma das respostas](#forma-das-respostas).
+
+Vídeo: visão geral. Abre a venda, adiciona item, desconto e pagamento PIX e finaliza. As respostas desta gravação omitem campos como `canceled` e `additionalInfo`.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/vendas-visao-geral.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+### Fluxo de estados
 
 ```mermaid
 stateDiagram-v2
     [*] --> Aberta: POST /sale
-    Aberta --> Aberta: itens (POST/PATCH/DELETE /sale/item · cancel · clear)
-    Aberta --> Aberta: pagamentos (POST/PATCH/DELETE /sale/payment · clear)
-    Aberta --> Aberta: descontos (POST/PATCH/DELETE /sale/discount · clear)
-    Aberta --> Aberta: acréscimos (POST/PATCH/DELETE /sale/addition · clear)
     Aberta --> Finalizada: POST /sale/finalize
     Aberta --> Cancelada: POST /sale/cancel
     Finalizada --> [*]
     Cancelada --> [*]
 ```
 
-### Regras Importantes
+Com a venda aberta, as rotas abaixo alteram o conteúdo sem mudar o estado.
 
-1.  **Exclusividade**: Apenas uma venda pode estar ativa por vez no dispositivo. Tentar iniciar uma nova sem encerrar a anterior resulta em erro `409 Conflict`.
-2.  **Sincronização**: Operações de venda são síncronas. O servidor retorna a confirmação assim que o estado interno é atualizado.
-3.  **Documento Fiscal**: Os itens e pagamentos adicionados servem de base para a montagem de cupons fiscais e DANFE.
-4.  **Pagamento financeiro**: A venda registra **o quê** foi vendido e **como** foi pago — mas **não processa o débito financeiro**. O pagamento no cartão ou PIX é feito separadamente via [`POST /transaction`](transaction.md). Finalize a venda após confirmar a aprovação da transação.
-5.  **Limpeza**: Ao finalizar ou cancelar, o TEF IP limpa automaticamente qualquer conteúdo que esteja sendo exibido no visor do terminal (pop de displays).
+| O que muda | Rotas |
+|---|---|
+| Dados da venda | `PATCH /sale`, `DELETE /sale/clear` |
+| Itens | `POST /sale/item`, `PATCH` e `DELETE /sale/item/{itemId}`, `POST /sale/item/{itemId}/cancel`, `DELETE /sale/item/clear` |
+| Pagamentos | `POST /sale/payment`, `PATCH` e `DELETE /sale/payment/{paymentId}`, `DELETE /sale/payment/clear` |
+| Descontos | `POST /sale/discount`, `PATCH` e `DELETE /sale/discount/{discountId}`, `DELETE /sale/discount/clear` |
+| Acréscimos | `POST /sale/addition`, `PATCH` e `DELETE /sale/addition/{additionId}`, `DELETE /sale/addition/clear` |
+
+### Regras
+
+1. **Exclusividade**: apenas uma venda pode estar ativa por vez. `POST /sale` com uma venda aberta retorna `409` e não altera a venda existente.
+2. **Venda ativa obrigatória**: todas as rotas, exceto `POST /sale`, exigem uma venda aberta; sem ela, retornam `404` (`Nenhuma venda ativa`).
+3. **Sem documento fiscal**: a venda alimenta apenas a tela de venda do terminal. O TEF IP não imprime cupom nem DANFE a partir dela; para imprimir, use [Impressão](print.md).
+4. **Pagamento financeiro**: a venda registra o que foi vendido e como foi pago, mas não cobra nada. A cobrança no cartão ou PIX é feita em [`POST /transaction`](transaction.md). Finalize a venda depois de confirmar a aprovação da transação.
+5. **Servidor ocupado**: enquanto um pagamento, estorno ou impressão está em andamento, as rotas de venda retornam `503`. Veja [Servidor ocupado](../comportamento.md#servidor-ocupado).
+6. **Encerramento**: ao finalizar ou cancelar, o TEF IP descarta a venda, fecha as telas de exibição abertas (`/display`) e mostra a tela de resultado.
+
+### Identificadores
+
+Itens, pagamentos, descontos e acréscimos são endereçados pelo `id` que o PDV envia. Use ids sem espaços, acentos, `/`, `?`, `#` ou `%`, e diferentes de `clear`: o TEF IP não decodifica o caminho, e `DELETE /sale/item/clear` (e equivalentes) remove todos os registros. No SDK Dart, essa validação antes do envio foi adicionada na [versão 1.7.0](../sdk-dart.md#valores-e-validacoes).
+
+!!! warning "O servidor não recusa um `id` repetido"
+    O `400` de duplicidade só ocorre quando o registro enviado é idêntico (todos os campos iguais) a um que já está na venda. Um `id` repetido com outros campos é aceito e o registro entra duas vezes; `PATCH` e `DELETE` por `id` passam a afetar só o primeiro. Garanta ids únicos no PDV.
 
 ---
 
 ## Forma das respostas
 
-As rotas de venda seguem uma convenção consistente:
+- `POST`/`PATCH` de um registro (item, pagamento, desconto, acréscimo) retornam o próprio registro criado ou atualizado.
+- `DELETE`, `clear`, `POST /sale/item/{itemId}/cancel` e as rotas de cabeçalho (`GET`/`POST`/`PATCH /sale`) retornam o cupom completo (`SaleCoupon`), com o estado atual da venda.
+- `POST /sale/finalize` e `POST /sale/cancel` retornam apenas `{ "message": "..." }`.
 
-- **`POST`/`PATCH` de uma entidade** (item, pagamento, desconto, acréscimo) retornam **a própria entidade** criada/atualizada.
-- **`DELETE`/`clear`/`cancel` e as rotas de cabeçalho** (`GET`/`POST`/`PATCH /sale`) retornam o **cupom completo** (`SaleCoupon`) — o estado atual da venda.
-- **`POST /sale/finalize`** e **`POST /sale/cancel`** retornam apenas `{ "message": "..." }`.
-
-O **cupom completo** (`SaleCoupon`) tem o seguinte formato:
+O cupom completo (`SaleCoupon`) tem o seguinte formato:
 
 ```json
 {
@@ -74,17 +96,57 @@ O **cupom completo** (`SaleCoupon`) tem o seguinte formato:
 ```
 
 !!! note "Valores monetários em reais"
-    Todos os valores (`unitPrice`, `total`, `value`, `discount`, `addition`, etc.) trafegam em **reais decimais** (ex.: `10.50`), **não** em centavos. Descontos e acréscimos são armazenados em **módulo** (valor absoluto): enviar `-5.00` é equivalente a `5.00`.
+    Todos os valores (`unitPrice`, `total`, `value`, `discount`, `addition` etc.) são números em reais (ex.: `10.50`), não em centavos. O `discount` do item e o `value` dos descontos e acréscimos da venda são gravados em módulo: enviar `-5.00` equivale a `5.00`. O `addition` do item é gravado como enviado.
+
+### Cálculo do resumo (`summary`)
+
+O TEF IP recalcula o `summary` a cada alteração de itens, descontos e acréscimos. Pagamentos não entram no cálculo.
+
+| Campo | Cálculo |
+|-------|---------|
+| `subtotal` | Soma do `total` dos itens não cancelados. O servidor não recalcula `quantity` × `unitPrice`. |
+| `discount` | Soma do `value` dos descontos da venda (`discounts`) |
+| `surcharge` | Soma do `value` dos acréscimos da venda (`additions`) |
+| `itemDiscount` | Soma do `discount` dos itens não cancelados (informativo) |
+| `itemAddition` | Soma do `addition` dos itens não cancelados (informativo) |
+| `total` | `subtotal - discount + surcharge`, ou o `sale.total` enviado pelo PDV, quando houver |
+
+`itemDiscount` e `itemAddition` não entram no `total`: o `total` de cada item já deve trazer o desconto e o acréscimo do item. Os valores calculados são arredondados para 2 casas pela ABNT NBR 5891 (empate vai para o dígito par). O `sale.total` enviado em `POST /sale` ou `PATCH /sale` é mantido como enviado.
+
+### Erros comuns
+
+| Status | Corpo | Quando |
+|--------|-------|--------|
+| `400` | `{"code": 400, "message": "Requisição inválida: ..."}` | Corpo que não é JSON válido, incluindo corpo vazio nas rotas que recebem corpo, exceto finalize e cancel (envie ao menos `{}` em `POST /sale` e `PATCH /sale`) |
+| `400` | `{"code": 400, "message": "Item já existente na venda!"}` (e equivalentes) | Registro idêntico já está na venda |
+| `404` | `{"code": 404, "message": "Nenhuma venda ativa"}` | Qualquer rota, exceto `POST /sale`, sem venda aberta |
+| `404` | `{"code": 404, "message": "Item não encontrado"}` | `PATCH`, `DELETE` ou `cancel` com `itemId` inexistente. Para os outros registros: `Pagamento não encontrado`, `Desconto não encontrado`, `Acréscimo não encontrado` |
+| `409` | `{"code": 409, "message": "Já existe uma venda ativa!"}` | `POST /sale` com uma venda aberta |
+| `500` | `{"code": -1, "message": "Erro inesperado ocorreu!"}` | Campo obrigatório ausente ou com tipo errado (ex.: `quantity` como texto, `tPag` como número) |
+| `503` | `{"code": 503, "message": "Aplicativo ocupado realizando outra operação, tente mais tarde!"}` | Pagamento, estorno ou impressão em andamento |
 
 ---
 
 ## GET /sale
 
-Retorna o estado da venda ativa (o cupom completo). Útil para sincronizar o carrinho a qualquer momento.
+Retorna o estado da venda ativa (o cupom completo).
 
-**Resposta — 200**
+Vídeo: consultar a venda ativa, com item, desconto, acréscimo e pagamento.
 
-Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)).
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-consultar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+**Resposta 200**
+
+Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)).
+
+**Resposta 404** (nenhuma venda aberta)
+
+```json
+{ "code": 404, "message": "Nenhuma venda ativa" }
+```
 
 ### Exemplos de integração
 
@@ -98,7 +160,9 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 === "Dart"
 
     ```dart
-    // pub.dev/packages/dart_tefip — configure uma vez; demais exemplos nesta página omitem esta etapa
+    // pub.dev/packages/dart_tefip: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import 'package:dart_tefip/dart_tefip.dart';
+
     TefIP.baseUrl = 'http://localhost:9050';
     TefIP.username = 'admin';
     TefIP.password = '1234';
@@ -109,7 +173,6 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale', {
       headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
     });
@@ -120,18 +183,15 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -146,9 +206,18 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 
 ## POST /sale
 
-Inicia uma nova venda. Retorna `409` se já existir uma venda ativa.
+Inicia uma nova venda e abre a tela de venda no terminal. Retorna `409` se já existir uma venda ativa.
+
+Vídeo: iniciar a venda com cliente, vendedor e informação adicional.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-iniciar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Corpo da requisição**
+
+Todos os campos são opcionais, mas o corpo precisa ser um JSON válido: envie ao menos `{}`.
 
 ```json
 {
@@ -161,17 +230,17 @@ Inicia uma nova venda. Retorna `409` se já existir uma venda ativa.
 
 | Campo | Tipo | Obrigatório | Descrição |
 |-------|------|:-----------:|-----------|
-| `customerDocument` | string | Não | CPF ou CNPJ do cliente |
+| `customerDocument` | string | Não | CPF ou CNPJ do cliente (texto livre, sem validação) |
 | `customerName` | string | Não | Nome do cliente exibido no terminal |
 | `sellerName` | string | Não | Nome do vendedor exibido no terminal |
-| `additionalInfo` | string | Não | Informação adicional exibida no terminal |
-| `total` | number | Não | Valor total a exibir na tela de venda |
+| `additionalInfo` | string | Não | Informação adicional exibida no terminal (mesa, comanda etc.) |
+| `total` | number | Não | Total final da venda em reais. Quando enviado, substitui o `summary.total` calculado (ver [Cálculo do resumo](#calculo-do-resumo-summary)) |
 
-**Resposta — 200**
+**Resposta 200**
 
-Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)).
+Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)).
 
-**Resposta — 409** (já existe uma venda ativa)
+**Resposta 409** (já existe uma venda ativa)
 
 ```json
 { "code": 409, "message": "Já existe uma venda ativa!" }
@@ -203,7 +272,6 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale', {
       method: 'POST',
       headers: {
@@ -219,7 +287,6 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
@@ -230,13 +297,11 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
     ]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -252,11 +317,18 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 
 ## PATCH /sale
 
-Atualiza os dados da venda ativa (cliente, vendedor, informações adicionais). Usa o mesmo corpo que `POST /sale`.
+Atualiza os dados da venda ativa (cliente, vendedor, informações adicionais, total). Usa o mesmo corpo que `POST /sale`. Só os campos enviados com valor mudam: campos ausentes ou `null` mantêm o valor atual, por isso não é possível apagar um campo já preenchido (nem desfazer um `total` enviado).
 
-**Resposta — 200**
+Vídeo: atualizar cliente, vendedor e informação adicional da venda.
 
-Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)).
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-atualizar-dados.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+**Resposta 200**
+
+Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)).
 
 ### Exemplos de integração
 
@@ -280,7 +352,6 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale', {
       method: 'PATCH',
       headers: {
@@ -296,7 +367,6 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
@@ -304,13 +374,11 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['customerName' => 'Maria Souza']));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -326,11 +394,18 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 
 ## DELETE /sale/clear
 
-Esvazia a venda ativa por completo — remove todos os itens, pagamentos, descontos e acréscimos, preservando o cabeçalho (cliente/vendedor).
+Remove todos os itens, pagamentos, descontos e acréscimos da venda ativa e mantém os dados do cabeçalho (cliente, vendedor, informações adicionais e `total`). A venda continua aberta.
 
-**Resposta — 200**
+Vídeo: limpar itens, pagamentos, descontos e acréscimos, mantendo os dados da venda.
 
-Retorna o **cupom completo** (`SaleCoupon`) já esvaziado (ver [Forma das respostas](#forma-das-respostas)).
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-limpar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+**Resposta 200**
+
+Retorna o cupom completo (`SaleCoupon`) já esvaziado (ver [Forma das respostas](#forma-das-respostas)).
 
 ### Exemplos de integração
 
@@ -350,7 +425,6 @@ Retorna o **cupom completo** (`SaleCoupon`) já esvaziado (ver [Forma das respos
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale/clear', {
       method: 'DELETE',
       headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
@@ -362,19 +436,16 @@ Retorna o **cupom completo** (`SaleCoupon`) já esvaziado (ver [Forma das respos
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/clear');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -389,7 +460,14 @@ Retorna o **cupom completo** (`SaleCoupon`) já esvaziado (ver [Forma das respos
 
 ## POST /sale/item
 
-Adiciona um item ao carrinho da venda ativa.
+Adiciona um item à venda ativa.
+
+Vídeo: adicionar um item e ver o total atualizado no terminal.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-item-adicionar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Corpo da requisição**
 
@@ -410,20 +488,22 @@ Adiciona um item ao carrinho da venda ativa.
 
 | Campo | Tipo | Obrigatório | Descrição |
 |-------|------|:-----------:|-----------|
-| `id` | string | **Sim** | Identificador único do item |
-| `code` | string | Sim | Código do produto (ex.: EAN/código de barras) |
+| `id` | string | Sim | Identificador único do item (ver [Identificadores](#identificadores)) |
+| `code` | string | Sim | Código do produto (EAN, SKU etc.) |
 | `description` | string | Sim | Descrição exibida no terminal |
 | `canceled` | bool | Não | Item marcado como cancelado (padrão: `false`) |
 | `quantity` | number | Sim | Quantidade |
-| `unitPrice` | number | Sim | Preço unitário (reais) |
-| `discount` | number | Não | Desconto aplicado ao item (módulo) |
-| `addition` | number | Não | Acréscimo aplicado ao item |
-| `total` | number | Sim | Valor total do item (reais) |
+| `unitPrice` | number | Sim | Preço unitário em reais |
+| `discount` | number | Não | Desconto do item em reais, gravado em módulo. Valor não numérico é ignorado (`null`) |
+| `addition` | number | Não | Acréscimo do item em reais, gravado como enviado |
+| `total` | number | Sim | Valor total do item em reais, já com o desconto e o acréscimo do item. O servidor não recalcula |
 | `additionalInfo` | string | Não | Informação adicional |
 
-**Resposta — 200**
+Campo obrigatório ausente ou com tipo errado retorna `500` (ver [Erros comuns](#erros-comuns)).
 
-Retorna o **item** criado (mesmo formato do corpo da requisição).
+**Resposta 200**
+
+Retorna o item criado (mesmo formato do corpo da requisição).
 
 ```json
 {
@@ -440,7 +520,7 @@ Retorna o **item** criado (mesmo formato do corpo da requisição).
 }
 ```
 
-**Resposta — 400** (item duplicado)
+**Resposta 400** (item idêntico já está na venda; ver [Identificadores](#identificadores))
 
 ```json
 { "code": 400, "message": "Item já existente na venda!" }
@@ -454,7 +534,7 @@ Retorna o **item** criado (mesmo formato do corpo da requisição).
     curl -u admin:1234 \
          -H "Content-Type: application/json" \
          -X POST http://localhost:9050/sale/item \
-         -d '{"id":"item-001","code":"7891234567890","description":"Coca-Cola 350ml","quantity":2,"unitPrice":5.00,"total":9.50}'
+         -d '{"id":"item-001","code":"7891234567890","description":"Coca-Cola 350ml","quantity":2,"unitPrice":5.00,"discount":0.50,"total":9.50}'
     ```
 
 === "Dart"
@@ -467,6 +547,7 @@ Retorna o **item** criado (mesmo formato do corpo da requisição).
         description: 'Coca-Cola 350ml',
         quantity: 2,
         unitPrice: 5.00,
+        discount: 0.50,
         total: 9.50,
       ),
     );
@@ -476,7 +557,6 @@ Retorna o **item** criado (mesmo formato do corpo da requisição).
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale/item', {
       method: 'POST',
       headers: {
@@ -489,6 +569,7 @@ Retorna o **item** criado (mesmo formato do corpo da requisição).
         description: 'Coca-Cola 350ml',
         quantity: 2,
         unitPrice: 5.00,
+        discount: 0.50,
         total: 9.50,
       }),
     });
@@ -499,7 +580,6 @@ Retorna o **item** criado (mesmo formato do corpo da requisição).
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/item');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
@@ -510,17 +590,16 @@ Retorna o **item** criado (mesmo formato do corpo da requisição).
         'description' => 'Coca-Cola 350ml',
         'quantity'    => 2,
         'unitPrice'   => 5.00,
+        'discount'    => 0.50,
         'total'       => 9.50,
     ]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -529,7 +608,7 @@ Retorna o **item** criado (mesmo formato do corpo da requisição).
     req.basic_auth('admin', '1234')
     req.body = {
       id: 'item-001', code: '7891234567890', description: 'Coca-Cola 350ml',
-      quantity: 2, unitPrice: 5.00, total: 9.50,
+      quantity: 2, unitPrice: 5.00, discount: 0.50, total: 9.50,
     }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
@@ -539,7 +618,14 @@ Retorna o **item** criado (mesmo formato do corpo da requisição).
 
 ## PATCH /sale/item/{itemId}
 
-Atualiza os dados de um item já adicionado à venda. O `id` no corpo é ignorado — o identificador vem do parâmetro de rota.
+Substitui um item já adicionado à venda.
+
+Vídeo: atualizar descrição, quantidade e total de um item.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-item-atualizar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Parâmetros de rota**
 
@@ -547,11 +633,20 @@ Atualiza os dados de um item já adicionado à venda. O `id` no corpo é ignorad
 |-----------|------|-----------|
 | `itemId` | string | Identificador do item a atualizar |
 
-Corpo igual ao de `POST /sale/item`. O `id` no corpo é ignorado — o identificador vem do parâmetro de rota.
+Corpo igual ao de `POST /sale/item`. O `id` no corpo é ignorado: o identificador vem do parâmetro de rota.
 
-**Resposta — 200**
+!!! warning "O corpo substitui o item inteiro"
+    Envie todos os campos obrigatórios. Campos opcionais omitidos voltam ao padrão: `discount`, `addition` e `additionalInfo` ficam `null`, e `canceled` volta a `false` (um item cancelado deixa de estar cancelado).
 
-Retorna o **item** atualizado (mesmo formato do corpo da requisição).
+**Resposta 200**
+
+Retorna o item atualizado (mesmo formato do corpo da requisição).
+
+**Resposta 404** (`itemId` inexistente)
+
+```json
+{ "code": 404, "message": "Item não encontrado" }
+```
 
 ### Exemplos de integração
 
@@ -561,7 +656,7 @@ Retorna o **item** atualizado (mesmo formato do corpo da requisição).
     curl -u admin:1234 \
          -H "Content-Type: application/json" \
          -X PATCH http://localhost:9050/sale/item/item-001 \
-         -d '{"code":"7891234567890","description":"Coca-Cola 350ml","quantity":3,"unitPrice":5.00,"total":14.50}'
+         -d '{"code":"7891234567890","description":"Coca-Cola 350ml","quantity":3,"unitPrice":5.00,"discount":0.50,"total":14.50}'
     ```
 
 === "Dart"
@@ -574,6 +669,7 @@ Retorna o **item** atualizado (mesmo formato do corpo da requisição).
         description: 'Coca-Cola 350ml',
         quantity: 3,
         unitPrice: 5.00,
+        discount: 0.50,
         total: 14.50,
       ),
     );
@@ -582,14 +678,13 @@ Retorna o **item** atualizado (mesmo formato do corpo da requisição).
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale/item/item-001', {
       method: 'PATCH',
       headers: {
         'Authorization': 'Basic ' + btoa('admin:1234'),
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ code: '7891234567890', description: 'Coca-Cola 350ml', quantity: 3, unitPrice: 5.00, total: 14.50 }),
+      body: JSON.stringify({ code: '7891234567890', description: 'Coca-Cola 350ml', quantity: 3, unitPrice: 5.00, discount: 0.50, total: 14.50 }),
     });
     const data = await res.json();
     ```
@@ -598,31 +693,28 @@ Retorna o **item** atualizado (mesmo formato do corpo da requisição).
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/item/item-001');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PATCH');
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
         'code' => '7891234567890', 'description' => 'Coca-Cola 350ml',
-        'quantity' => 3, 'unitPrice' => 5.00, 'total' => 14.50,
+        'quantity' => 3, 'unitPrice' => 5.00, 'discount' => 0.50, 'total' => 14.50,
     ]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
     uri = URI('http://localhost:9050/sale/item/item-001')
     req = Net::HTTP::Patch.new(uri, 'Content-Type' => 'application/json')
     req.basic_auth('admin', '1234')
-    req.body = { code: '7891234567890', description: 'Coca-Cola 350ml', quantity: 3, unitPrice: 5.00, total: 14.50 }.to_json
+    req.body = { code: '7891234567890', description: 'Coca-Cola 350ml', quantity: 3, unitPrice: 5.00, discount: 0.50, total: 14.50 }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
     ```
@@ -631,11 +723,18 @@ Retorna o **item** atualizado (mesmo formato do corpo da requisição).
 
 ## DELETE /sale/item/clear
 
-Remove **todos** os itens da venda ativa, preservando pagamentos, descontos e acréscimos.
+Remove todos os itens da venda ativa e mantém pagamentos, descontos e acréscimos.
 
-**Resposta — 200**
+Vídeo: remover todos os itens da venda.
 
-Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)).
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-itens-limpar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+**Resposta 200**
+
+Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)).
 
 ### Exemplos de integração
 
@@ -655,7 +754,6 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale/item/clear', {
       method: 'DELETE',
       headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
@@ -667,19 +765,16 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/item/clear');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -694,11 +789,18 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 
 ## DELETE /sale/item/{itemId}
 
-Remove um item **permanentemente** do carrinho da venda ativa.
+Remove um item da venda ativa.
 
-!!! tip "Cancel vs Delete"
-    - **DELETE** `/sale/item/{itemId}` — remove o item do carrinho; não aparece mais na venda
-    - **POST** `/sale/item/{itemId}/cancel` — mantém o item no carrinho mas o marca como cancelado (`canceled: true`); útil para manter o histórico de itens cancelados na nota fiscal ou comprovante
+!!! tip "Cancelar ou excluir"
+    - `DELETE /sale/item/{itemId}`: remove o item; ele não aparece mais na venda.
+    - `POST /sale/item/{itemId}/cancel`: mantém o item na tela, marcado como cancelado (`canceled: true`), fora dos totais.
+
+Vídeo: remover um item, que sai da tela.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-item-remover.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Parâmetros de rota**
 
@@ -706,9 +808,15 @@ Remove um item **permanentemente** do carrinho da venda ativa.
 |-----------|------|-----------|
 | `itemId` | string | Identificador do item a remover |
 
-**Resposta — 200**
+**Resposta 200**
 
-Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)).
+Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)).
+
+**Resposta 404** (`itemId` inexistente)
+
+```json
+{ "code": 404, "message": "Item não encontrado" }
+```
 
 ### Exemplos de integração
 
@@ -728,7 +836,6 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale/item/item-001', {
       method: 'DELETE',
       headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
@@ -740,19 +847,16 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/item/item-001');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -767,7 +871,14 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 
 ## POST /sale/item/{itemId}/cancel
 
-Marca um item como cancelado sem removê-lo do carrinho. Útil para manter o histórico da venda.
+Marca um item como cancelado (`canceled: true`) sem removê-lo da venda. O item continua na tela, destacado como cancelado, e deixa de contar no `summary`.
+
+Vídeo: cancelar um item, que continua na tela, riscado, e deixa de contar no total.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-item-cancelar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Parâmetros de rota**
 
@@ -775,9 +886,15 @@ Marca um item como cancelado sem removê-lo do carrinho. Útil para manter o his
 |-----------|------|-----------|
 | `itemId` | string | Identificador do item a cancelar |
 
-**Resposta — 200**
+**Resposta 200**
 
-Retorna o **cupom completo** (`SaleCoupon`) com o item marcado como `canceled: true` (ver [Forma das respostas](#forma-das-respostas)).
+Retorna o cupom completo (`SaleCoupon`) com o item marcado como `canceled: true` (ver [Forma das respostas](#forma-das-respostas)).
+
+**Resposta 404** (`itemId` inexistente)
+
+```json
+{ "code": 404, "message": "Item não encontrado" }
+```
 
 ### Exemplos de integração
 
@@ -797,7 +914,6 @@ Retorna o **cupom completo** (`SaleCoupon`) com o item marcado como `canceled: t
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale/item/item-001/cancel', {
       method: 'POST',
       headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
@@ -809,19 +925,16 @@ Retorna o **cupom completo** (`SaleCoupon`) com o item marcado como `canceled: t
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/item/item-001/cancel');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -838,6 +951,13 @@ Retorna o **cupom completo** (`SaleCoupon`) com o item marcado como `canceled: t
 
 Adiciona uma forma de pagamento à venda ativa.
 
+Vídeo: informar um pagamento PIX na venda.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-pagamento-adicionar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
 **Corpo da requisição**
 
 ```json
@@ -852,32 +972,34 @@ Adiciona uma forma de pagamento à venda ativa.
 
 | Campo | Tipo | Obrigatório | Descrição |
 |-------|------|:-----------:|-----------|
-| `id` | string | **Sim** | Identificador único do pagamento |
-| `tPag` | string | Não | Código do tipo de pagamento (ver tabela abaixo; padrão `"99"`) |
+| `id` | string | Sim | Identificador único do pagamento (ver [Identificadores](#identificadores)) |
+| `tPag` | string | Não | Código da forma de pagamento (ver tabela abaixo; padrão `"99"`) |
 | `description` | string | Não | Descrição exibida no terminal |
-| `value` | number | Sim | Valor do pagamento (reais) |
+| `value` | number | Sim | Valor do pagamento em reais |
 | `additionalInfo` | string | Não | Informação adicional |
 
-**Valores de `tPag`** (código numérico — o mesmo código da adquirente)
+Pagamentos não alteram o `summary` (ver [Cálculo do resumo](#calculo-do-resumo-summary)).
 
-| Código (`tPag`) | Enum SDK | Descrição |
+**Valores de `tPag`** (código fiscal da forma de pagamento, como na NFC-e)
+
+| Código (`tPag`) | Enum do SDK Dart (`TefIPSalePaymentType`) | Descrição |
 |-----------------|----------|-----------|
 | `"01"` | `money` | Dinheiro |
 | `"03"` | `credit` | Crédito |
 | `"04"` | `debit` | Débito |
 | `"05"` | `gift` | Cartão-presente |
+| `"10"` | `voucherFood` | Vale alimentação |
+| `"11"` | `voucherMeal` | Vale refeição |
+| `"13"` | `voucherFuel` | Vale combustível |
 | `"17"` | `pix` · `veroWallet` | PIX / Carteira digital Vero |
-| `"10"` | — | Vale alimentação |
-| `"11"` | — | Vale refeição |
-| `"13"` | — | Vale combustível |
-| `"99"` | `unknown` · `adm` · `cancel` · `cancelDigitalWallet` | Demais tipos |
+| `"99"` | `unknown` · `voucher` · `adm` · `cancel` · `cancelDigitalWallet` | Demais tipos |
 
-!!! warning "Envie o código numérico, não o nome"
-    No JSON cru, `tPag` deve ser o **código numérico** (`"17"`), não o nome (`"pix"`). Um nome não reconhecido é interpretado como `"99"` (desconhecido). No SDK Dart, use o enum `TefIPSalePaymentType.pix` — ele converte para o código automaticamente.
+!!! warning "Envie o código como texto, não o nome"
+    No JSON, `tPag` deve ser o código em texto (`"17"`), não o nome (`"pix"`). Um texto fora da tabela é gravado como `"99"` (desconhecido), sem erro. Um número (`17`, sem aspas) retorna `500`. No SDK Dart, use o enum (`TefIPSalePaymentType.pix`), que envia o código.
 
-**Resposta — 200**
+**Resposta 200**
 
-Retorna o **pagamento** criado (mesmo formato do corpo, com `tPag` numérico).
+Retorna o pagamento criado (mesmo formato do corpo, com `tPag` numérico).
 
 ```json
 {
@@ -889,7 +1011,7 @@ Retorna o **pagamento** criado (mesmo formato do corpo, com `tPag` numérico).
 }
 ```
 
-**Resposta — 400** (pagamento duplicado)
+**Resposta 400** (pagamento idêntico já está na venda; ver [Identificadores](#identificadores))
 
 ```json
 { "code": 400, "message": "Pagamento já existente na venda!" }
@@ -922,7 +1044,6 @@ Retorna o **pagamento** criado (mesmo formato do corpo, com `tPag` numérico).
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale/payment', {
       method: 'POST',
       headers: {
@@ -938,7 +1059,6 @@ Retorna o **pagamento** criado (mesmo formato do corpo, com `tPag` numérico).
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/payment');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
@@ -946,13 +1066,11 @@ Retorna o **pagamento** criado (mesmo formato do corpo, com `tPag` numérico).
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['id' => 'pgto-001', 'tPag' => '17', 'value' => 50.00]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -968,7 +1086,14 @@ Retorna o **pagamento** criado (mesmo formato do corpo, com `tPag` numérico).
 
 ## PATCH /sale/payment/{paymentId}
 
-Atualiza os dados de um pagamento já adicionado à venda.
+Substitui um pagamento já adicionado à venda.
+
+Vídeo: trocar o pagamento informado de PIX para cartão de crédito.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-pagamento-atualizar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Parâmetros de rota**
 
@@ -976,11 +1101,17 @@ Atualiza os dados de um pagamento já adicionado à venda.
 |-----------|------|-----------|
 | `paymentId` | string | Identificador do pagamento a atualizar |
 
-Corpo igual ao de `POST /sale/payment`. O `id` no corpo é ignorado — vem do parâmetro de rota.
+Corpo igual ao de `POST /sale/payment`. O `id` no corpo é ignorado: o identificador vem do parâmetro de rota. O corpo substitui o pagamento inteiro: `tPag` omitido volta a `"99"`, e `description` e `additionalInfo` omitidos ficam `null`.
 
-**Resposta — 200**
+**Resposta 200**
 
-Retorna o **pagamento** atualizado (com `tPag` numérico).
+Retorna o pagamento atualizado (com `tPag` numérico).
+
+**Resposta 404** (`paymentId` inexistente)
+
+```json
+{ "code": 404, "message": "Pagamento não encontrado" }
+```
 
 ### Exemplos de integração
 
@@ -1008,7 +1139,6 @@ Retorna o **pagamento** atualizado (com `tPag` numérico).
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale/payment/pgto-001', {
       method: 'PATCH',
       headers: {
@@ -1024,7 +1154,6 @@ Retorna o **pagamento** atualizado (com `tPag` numérico).
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/payment/pgto-001');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
@@ -1032,13 +1161,11 @@ Retorna o **pagamento** atualizado (com `tPag` numérico).
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['tPag' => '03', 'value' => 50.00]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -1054,11 +1181,18 @@ Retorna o **pagamento** atualizado (com `tPag` numérico).
 
 ## DELETE /sale/payment/clear
 
-Remove **todos** os pagamentos da venda ativa, preservando itens, descontos e acréscimos.
+Remove todos os pagamentos da venda ativa e mantém itens, descontos e acréscimos.
 
-**Resposta — 200**
+Vídeo: remover todos os pagamentos informados.
 
-Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)).
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-pagamentos-limpar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+**Resposta 200**
+
+Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)).
 
 ### Exemplos de integração
 
@@ -1078,7 +1212,6 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale/payment/clear', {
       method: 'DELETE',
       headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
@@ -1090,19 +1223,16 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/payment/clear');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -1117,7 +1247,14 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 
 ## DELETE /sale/payment/{paymentId}
 
-Remove uma forma de pagamento do carrinho da venda ativa.
+Remove uma forma de pagamento da venda ativa.
+
+Vídeo: remover um pagamento informado.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-pagamento-remover.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Parâmetros de rota**
 
@@ -1125,9 +1262,15 @@ Remove uma forma de pagamento do carrinho da venda ativa.
 |-----------|------|-----------|
 | `paymentId` | string | Identificador do pagamento a remover |
 
-**Resposta — 200**
+**Resposta 200**
 
-Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)).
+Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)).
+
+**Resposta 404** (`paymentId` inexistente)
+
+```json
+{ "code": 404, "message": "Pagamento não encontrado" }
+```
 
 ### Exemplos de integração
 
@@ -1147,7 +1290,6 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale/payment/pgto-001', {
       method: 'DELETE',
       headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
@@ -1159,19 +1301,16 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/payment/pgto-001');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -1186,11 +1325,18 @@ Retorna o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das
 
 ## Descontos da venda
 
-Descontos são valores subtraídos do total da venda, independentes dos descontos por item. Cada desconto tem um `id` próprio.
+Descontos são valores subtraídos do total da venda, independentes do `discount` de cada item. Cada desconto tem um `id` próprio.
 
 ### POST /sale/discount
 
 Adiciona um desconto à venda ativa.
+
+Vídeo: adicionar um desconto e ver o total diminuir.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-desconto-adicionar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Corpo da requisição**
 
@@ -1205,16 +1351,16 @@ Adiciona um desconto à venda ativa.
 
 | Campo | Tipo | Obrigatório | Descrição |
 |-------|------|:-----------:|-----------|
-| `id` | string | **Sim** | Identificador único do desconto |
+| `id` | string | Sim | Identificador único do desconto (ver [Identificadores](#identificadores)) |
 | `description` | string | Não | Descrição exibida no terminal |
-| `value` | number | Sim | Valor do desconto em reais (armazenado em módulo) |
+| `value` | number | Não | Valor do desconto em reais, gravado em módulo. Ausente ou não numérico é gravado como `0`, sem erro |
 | `additionalInfo` | string | Não | Informação adicional |
 
-**Resposta — 200**
+**Resposta 200**
 
-Retorna o **desconto** criado (mesmo formato do corpo).
+Retorna o desconto criado (mesmo formato do corpo).
 
-**Resposta — 400** (desconto duplicado)
+**Resposta 400** (desconto idêntico já está na venda; ver [Identificadores](#identificadores))
 
 ```json
 { "code": 400, "message": "Desconto já existente na venda!" }
@@ -1243,7 +1389,6 @@ Retorna o **desconto** criado (mesmo formato do corpo).
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale/discount', {
       method: 'POST',
       headers: {
@@ -1259,7 +1404,6 @@ Retorna o **desconto** criado (mesmo formato do corpo).
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/discount');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
@@ -1269,13 +1413,11 @@ Retorna o **desconto** criado (mesmo formato do corpo).
     ]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -1289,7 +1431,14 @@ Retorna o **desconto** criado (mesmo formato do corpo).
 
 ### PATCH /sale/discount/{discountId}
 
-Atualiza um desconto existente. O `id` no corpo é ignorado — vem do parâmetro de rota. Retorna o **desconto** atualizado.
+Substitui um desconto existente. O `id` no corpo é ignorado: o identificador vem do parâmetro de rota. O corpo substitui o desconto inteiro: `description` e `additionalInfo` omitidos ficam `null`. Retorna o desconto atualizado, ou `404` (`Desconto não encontrado`) para um `discountId` inexistente.
+
+Vídeo: atualizar a descrição e o valor de um desconto.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-desconto-atualizar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 === "cURL"
 
@@ -1297,7 +1446,7 @@ Atualiza um desconto existente. O `id` no corpo é ignorado — vem do parâmetr
     curl -u admin:1234 \
          -H "Content-Type: application/json" \
          -X PATCH http://localhost:9050/sale/discount/desc-001 \
-         -d '{"value":7.50}'
+         -d '{"description":"Cupom 15%","value":7.50}'
     ```
 
 === "Dart"
@@ -1305,21 +1454,20 @@ Atualiza um desconto existente. O `id` no corpo é ignorado — vem do parâmetr
     ```dart
     await TefIP.instance.saleDiscount.patch(
       discountId: 'desc-001',
-      discount: SaleDiscountModel(id: 'desc-001', value: 7.50),
+      discount: SaleDiscountModel(id: 'desc-001', description: 'Cupom 15%', value: 7.50),
     );
     ```
 
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale/discount/desc-001', {
       method: 'PATCH',
       headers: {
         'Authorization': 'Basic ' + btoa('admin:1234'),
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ value: 7.50 }),
+      body: JSON.stringify({ description: 'Cupom 15%', value: 7.50 }),
     });
     const data = await res.json();
     ```
@@ -1328,35 +1476,46 @@ Atualiza um desconto existente. O `id` no corpo é ignorado — vem do parâmetr
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/discount/desc-001');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PATCH');
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['value' => 7.50]));
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['description' => 'Cupom 15%', 'value' => 7.50]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
     uri = URI('http://localhost:9050/sale/discount/desc-001')
     req = Net::HTTP::Patch.new(uri, 'Content-Type' => 'application/json')
     req.basic_auth('admin', '1234')
-    req.body = { value: 7.50 }.to_json
+    req.body = { description: 'Cupom 15%', value: 7.50 }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
     ```
 
 ### DELETE /sale/discount/{discountId} · DELETE /sale/discount/clear
 
-`DELETE /sale/discount/{discountId}` remove um desconto; `DELETE /sale/discount/clear` remove todos. Ambos retornam o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)).
+`DELETE /sale/discount/{discountId}` remove um desconto; `DELETE /sale/discount/clear` remove todos. Ambos retornam o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)). Um `discountId` inexistente retorna `404` (`Desconto não encontrado`).
+
+Vídeo: remover um desconto.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-desconto-remover.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+Vídeo: remover todos os descontos.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-descontos-limpar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 === "cURL"
 
@@ -1375,49 +1534,59 @@ Atualiza um desconto existente. O `id` no corpo é ignorado — vem do parâmetr
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
-    await fetch('http://localhost:9050/sale/discount/desc-001', {
-      method: 'DELETE',
-      headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
-    });
+    const headers = { 'Authorization': 'Basic ' + btoa('admin:1234') };
+    await fetch('http://localhost:9050/sale/discount/desc-001', { method: 'DELETE', headers });
+    await fetch('http://localhost:9050/sale/discount/clear', { method: 'DELETE', headers });
     ```
 
 === "PHP"
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/discount/desc-001');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
+
+    curl_setopt($ch, CURLOPT_URL, 'http://localhost:9050/sale/discount/clear');
+    $response = json_decode(curl_exec($ch), true);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
-    uri = URI('http://localhost:9050/sale/discount/desc-001')
-    req = Net::HTTP::Delete.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
+    def delete(path)
+      uri = URI("http://localhost:9050#{path}")
+      req = Net::HTTP::Delete.new(uri)
+      req.basic_auth('admin', '1234')
+      res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
+      JSON.parse(res.body)
+    end
+
+    delete('/sale/discount/desc-001')
+    data = delete('/sale/discount/clear')
     ```
 
 ---
 
 ## Acréscimos da venda
 
-Acréscimos são valores somados ao total da venda (ex.: taxa de serviço). Simétricos aos descontos, cada um com `id` próprio.
+Acréscimos são valores somados ao total da venda (ex.: taxa de serviço), independentes do `addition` de cada item. Funcionam como os descontos, cada um com `id` próprio.
 
 ### POST /sale/addition
 
 Adiciona um acréscimo à venda ativa.
+
+Vídeo: adicionar um acréscimo e ver o total aumentar.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-acrescimo-adicionar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Corpo da requisição**
 
@@ -1432,16 +1601,16 @@ Adiciona um acréscimo à venda ativa.
 
 | Campo | Tipo | Obrigatório | Descrição |
 |-------|------|:-----------:|-----------|
-| `id` | string | **Sim** | Identificador único do acréscimo |
+| `id` | string | Sim | Identificador único do acréscimo (ver [Identificadores](#identificadores)) |
 | `description` | string | Não | Descrição exibida no terminal |
-| `value` | number | Sim | Valor do acréscimo em reais (armazenado em módulo) |
+| `value` | number | Não | Valor do acréscimo em reais, gravado em módulo. Ausente ou não numérico é gravado como `0`, sem erro |
 | `additionalInfo` | string | Não | Informação adicional |
 
-**Resposta — 200**
+**Resposta 200**
 
-Retorna o **acréscimo** criado (mesmo formato do corpo).
+Retorna o acréscimo criado (mesmo formato do corpo).
 
-**Resposta — 400** (acréscimo duplicado)
+**Resposta 400** (acréscimo idêntico já está na venda; ver [Identificadores](#identificadores))
 
 ```json
 { "code": 400, "message": "Acréscimo já existente na venda!" }
@@ -1470,7 +1639,6 @@ Retorna o **acréscimo** criado (mesmo formato do corpo).
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale/addition', {
       method: 'POST',
       headers: {
@@ -1486,7 +1654,6 @@ Retorna o **acréscimo** criado (mesmo formato do corpo).
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/addition');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
@@ -1496,13 +1663,11 @@ Retorna o **acréscimo** criado (mesmo formato do corpo).
     ]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -1516,7 +1681,14 @@ Retorna o **acréscimo** criado (mesmo formato do corpo).
 
 ### PATCH /sale/addition/{additionId}
 
-Atualiza um acréscimo existente. O `id` no corpo é ignorado — vem do parâmetro de rota. Retorna o **acréscimo** atualizado.
+Substitui um acréscimo existente. O `id` no corpo é ignorado: o identificador vem do parâmetro de rota. O corpo substitui o acréscimo inteiro: `description` e `additionalInfo` omitidos ficam `null`. Retorna o acréscimo atualizado, ou `404` (`Acréscimo não encontrado`) para um `additionId` inexistente.
+
+Vídeo: atualizar a descrição e o valor de um acréscimo.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-acrescimo-atualizar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 === "cURL"
 
@@ -1524,7 +1696,7 @@ Atualiza um acréscimo existente. O `id` no corpo é ignorado — vem do parâme
     curl -u admin:1234 \
          -H "Content-Type: application/json" \
          -X PATCH http://localhost:9050/sale/addition/acrs-001 \
-         -d '{"value":6.00}'
+         -d '{"description":"Taxa de serviço 10%","value":6.00}'
     ```
 
 === "Dart"
@@ -1532,21 +1704,20 @@ Atualiza um acréscimo existente. O `id` no corpo é ignorado — vem do parâme
     ```dart
     await TefIP.instance.saleAddition.patch(
       additionId: 'acrs-001',
-      addition: SaleAdditionModel(id: 'acrs-001', value: 6.00),
+      addition: SaleAdditionModel(id: 'acrs-001', description: 'Taxa de serviço 10%', value: 6.00),
     );
     ```
 
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale/addition/acrs-001', {
       method: 'PATCH',
       headers: {
         'Authorization': 'Basic ' + btoa('admin:1234'),
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ value: 6.00 }),
+      body: JSON.stringify({ description: 'Taxa de serviço 10%', value: 6.00 }),
     });
     const data = await res.json();
     ```
@@ -1555,35 +1726,46 @@ Atualiza um acréscimo existente. O `id` no corpo é ignorado — vem do parâme
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/addition/acrs-001');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PATCH');
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['value' => 6.00]));
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['description' => 'Taxa de serviço 10%', 'value' => 6.00]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
     uri = URI('http://localhost:9050/sale/addition/acrs-001')
     req = Net::HTTP::Patch.new(uri, 'Content-Type' => 'application/json')
     req.basic_auth('admin', '1234')
-    req.body = { value: 6.00 }.to_json
+    req.body = { description: 'Taxa de serviço 10%', value: 6.00 }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
     ```
 
 ### DELETE /sale/addition/{additionId} · DELETE /sale/addition/clear
 
-`DELETE /sale/addition/{additionId}` remove um acréscimo; `DELETE /sale/addition/clear` remove todos. Ambos retornam o **cupom completo** (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)).
+`DELETE /sale/addition/{additionId}` remove um acréscimo; `DELETE /sale/addition/clear` remove todos. Ambos retornam o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-respostas)). Um `additionId` inexistente retorna `404` (`Acréscimo não encontrado`).
+
+Vídeo: remover um acréscimo.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-acrescimo-remover.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+Vídeo: remover todos os acréscimos.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-acrescimos-limpar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 === "cURL"
 
@@ -1602,47 +1784,59 @@ Atualiza um acréscimo existente. O `id` no corpo é ignorado — vem do parâme
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
-    await fetch('http://localhost:9050/sale/addition/acrs-001', {
-      method: 'DELETE',
-      headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
-    });
+    const headers = { 'Authorization': 'Basic ' + btoa('admin:1234') };
+    await fetch('http://localhost:9050/sale/addition/acrs-001', { method: 'DELETE', headers });
+    await fetch('http://localhost:9050/sale/addition/clear', { method: 'DELETE', headers });
     ```
 
 === "PHP"
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/addition/acrs-001');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
+
+    curl_setopt($ch, CURLOPT_URL, 'http://localhost:9050/sale/addition/clear');
+    $response = json_decode(curl_exec($ch), true);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
-    uri = URI('http://localhost:9050/sale/addition/acrs-001')
-    req = Net::HTTP::Delete.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
+    def delete(path)
+      uri = URI("http://localhost:9050#{path}")
+      req = Net::HTTP::Delete.new(uri)
+      req.basic_auth('admin', '1234')
+      res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
+      JSON.parse(res.body)
+    end
+
+    delete('/sale/addition/acrs-001')
+    data = delete('/sale/addition/clear')
     ```
 
 ---
 
 ## POST /sale/finalize
 
-Finaliza a venda ativa. Todos os itens e pagamentos adicionados são consolidados.
+Encerra a venda ativa como concluída. O TEF IP descarta a venda, fecha as telas de exibição abertas e mostra a tela de venda concluída. Nada é gravado no terminal. Com o app em segundo plano, a venda é encerrada sem abrir a tela de resultado.
+
+Vídeo: finalizar a venda e exibir a tela de sucesso.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-finalizar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Corpo da requisição** *(opcional)*
+
+O corpo pode ser omitido. Os padrões da tabela valem quando um corpo é enviado; sem corpo, a tela usa os textos padrão e não fecha sozinha.
 
 ```json
 {
@@ -1657,17 +1851,23 @@ Finaliza a venda ativa. Todos os itens e pagamentos adicionados são consolidado
 
 | Campo | Tipo | Padrão | Descrição |
 |-------|------|--------|-----------|
-| `message` | string | `null` | Mensagem exibida ao finalizar |
-| `showMessage` | bool | `true` | Exibe a mensagem de finalização |
-| `showCloseButton` | bool | `true` | Exibe botão para fechar a tela |
-| `showResultScreen` | bool | `true` | Exibe a tela de resultado da venda |
-| `buttonCloseText` | string | `null` | Texto do botão fechar |
-| `messageInterval` | int | `3000` | Duração (ms) da mensagem exibida |
+| `message` | string | `null` | Mensagem da tela de resultado. Sem ela: `Venda finalizada com sucesso!` (finalize) ou `Venda cancelada` (cancel) |
+| `showMessage` | bool | `true` | Exibe a mensagem |
+| `showCloseButton` | bool | `true` | Exibe o botão para fechar a tela |
+| `showResultScreen` | bool | `true` | Com `false`, volta direto à tela inicial, sem tela de resultado |
+| `buttonCloseText` | string | `null` | Texto do botão de fechar. Sem ele: `Fechar` |
+| `messageInterval` | int | `3000` | Tempo (ms) até a tela de resultado fechar sozinha. `0` mantém a tela até o operador fechar |
 
-**Resposta — 200**
+**Resposta 200**
 
 ```json
 { "message": "Venda finalizada com sucesso" }
+```
+
+**Resposta 404** (nenhuma venda aberta)
+
+```json
+{ "code": 404, "message": "Nenhuma venda ativa" }
 ```
 
 ### Exemplos de integração
@@ -1692,7 +1892,6 @@ Finaliza a venda ativa. Todos os itens e pagamentos adicionados são consolidado
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale/finalize', {
       method: 'POST',
       headers: {
@@ -1708,7 +1907,6 @@ Finaliza a venda ativa. Todos os itens e pagamentos adicionados são consolidado
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/finalize');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
@@ -1716,13 +1914,11 @@ Finaliza a venda ativa. Todos os itens e pagamentos adicionados são consolidado
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['message' => 'Obrigado pela compra!', 'showMessage' => true]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -1738,16 +1934,29 @@ Finaliza a venda ativa. Todos os itens e pagamentos adicionados são consolidado
 
 ## POST /sale/cancel
 
-Cancela a venda ativa e limpa o carrinho.
+Encerra a venda ativa como cancelada. O TEF IP descarta a venda, fecha as telas de exibição abertas e mostra a tela de venda cancelada. Não estorna nenhuma transação: para isso use [`POST /transaction/{referenceId}/reversal`](transaction.md).
+
+Vídeo: cancelar a venda e exibir a tela de cancelamento.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/venda-cancelar.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Corpo da requisição** *(opcional)*
 
-Mesmo formato de `POST /sale/finalize`.
+Mesmo formato e mesmos padrões de `POST /sale/finalize`.
 
-**Resposta — 200**
+**Resposta 200**
 
 ```json
 { "message": "Venda cancelada com sucesso" }
+```
+
+**Resposta 404** (nenhuma venda aberta)
+
+```json
+{ "code": 404, "message": "Nenhuma venda ativa" }
 ```
 
 ### Exemplos de integração
@@ -1768,7 +1977,6 @@ Mesmo formato de `POST /sale/finalize`.
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/sale/cancel', {
       method: 'POST',
       headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
@@ -1780,19 +1988,16 @@ Mesmo formato de `POST /sale/finalize`.
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/sale/cancel');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 

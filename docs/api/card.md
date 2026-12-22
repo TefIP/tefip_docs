@@ -1,6 +1,6 @@
 # Fila de Ordens
 
-Endpoints para enfileirar comandos que o operador executa no terminal: cobrança, estorno, impressão, pergunta, notificação e exibição. Cada comando vira uma **ordem** na tela inicial do TEF IP. A ordem não é executada automaticamente: o operador toca nela quando estiver pronto. Uma falha devolve a ordem para a fila com a mensagem do motivo.
+Endpoints para enfileirar comandos que o operador executa no terminal: cobrança, estorno, impressão, pergunta, notificação e exibição. Cada comando vira uma ordem na tela inicial do TEF IP. A ordem não é executada automaticamente: o operador toca nela quando estiver pronto. Uma falha devolve a ordem para a fila com a mensagem do motivo.
 
 !!! warning "Autenticação"
     Use as credenciais configuradas no TEF IP. Veja [Autenticação da API](../comportamento.md#autenticacao-da-api).
@@ -22,13 +22,23 @@ O PDV cria a ordem com um `referenceId` próprio e usa essa mesma referência pa
 O `id` da resposta é gerado pelo terminal e é apenas informativo: nenhuma requisição o usa.
 
 - **Referência na URL:** codifique o `referenceId` para URL (percent-encoding). Espaço vira `%20`, `/` vira `%2F`, `#` vira `%23`, `?` vira `%3F` e `%` vira `%25`. Por exemplo, a referência `Mesa 12/A` fica `/card/Mesa%2012%2FA`. As referências `.` e `..` não podem ser usadas na URL.
-- **Limite do corpo:** qualquer requisição em `/card` aceita corpo de até **1 MiB**. Acima disso, a resposta é `400`, inclusive em `GET`, `DELETE` e `/complete`.
-- **Servidor ocupado:** as rotas `/card` respondem mesmo com um pagamento em andamento — não recebem o `503` de [servidor ocupado](../comportamento.md#servidor-ocupado). A cobrança de uma ordem, quando o operador a executa, continua sujeita ao bloqueio de pagamento.
+- **Limite do corpo:** qualquer requisição em `/card` aceita corpo de até 1 MiB. Acima disso, a resposta é `400`, inclusive em `GET`, `DELETE` e `/complete`.
+- **Servidor ocupado:** as rotas `/card` respondem mesmo com um pagamento em andamento, sem o `503` de [servidor ocupado](../comportamento.md#servidor-ocupado). A cobrança de uma ordem, quando o operador a executa, continua sujeita ao bloqueio de pagamento.
 - **Tela do terminal:** no Android, `POST /card` e `POST /card/{referenceId}/complete` acordam a tela. `GET` e `DELETE` não acordam, então a consulta periódica não liga o visor.
-- **Retenção:** a ordem e o seu `referenceId` ficam guardados até a limpeza automática — **7 dias** após o estado final para ordens não financeiras e **90 dias** para `payment` e `reversal`. Depois disso, a consulta responde `404`.
+- **Retenção:** a ordem e o seu `referenceId` ficam guardados até a limpeza automática: 7 dias após o estado final para ordens não financeiras e 90 dias para `payment` e `reversal`. Depois disso, a consulta responde `404`.
 
 !!! info "Origem das transações da fila"
-    Cobranças e estornos executados pela fila são registrados no histórico com `chargeOrigin` / `reversalOrigin` igual a `terminal`, porque quem os executa é o operador. A fila não usa o cabeçalho `X-Caller-Name`. Veja [Transações](transaction.md#identificacao-da-origem).
+    Cobranças e estornos executados pela fila são registrados no histórico com `chargeOrigin` ou `reversalOrigin` igual a `terminal`, porque quem os executa é o operador. A fila não usa o cabeçalho `X-Caller-Name`. Veja [Transações](transaction.md#identificacao-da-origem).
+
+!!! note "Vídeos de demonstração"
+    Os vídeos usam o simulador e dados fictícios. Nenhuma cobrança real é feita. O PDV de demonstração mostra só parte dos campos de cada resposta; o formato completo está em [Modelo da ordem](#modelo-da-ordem).
+
+Vídeo: ciclo de uma ordem de pagamento. O PDV cria a ordem com a forma definida (PIX), o operador cobra no simulador e o PDV consulta o resultado.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/fila-de-ordens-visao-geral.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 ---
 
@@ -76,7 +86,7 @@ Cria uma ordem na fila do terminal.
 | `display_image` | Imagem em tela cheia | `image` (URL ou base64) e `showCloseButton` |
 
 !!! tip "Reenvio idempotente"
-    Use um novo `referenceId` para cada nova ordem. Reenviar o **mesmo corpo** com a mesma referência devolve a ordem existente com `200`, sem criar outra. Reutilizar a referência com um **corpo diferente** retorna `409`. Assim, o PDV pode repetir com segurança um `POST /card` cuja resposta se perdeu.
+    Use um novo `referenceId` para cada nova ordem. Reenviar o mesmo corpo com a mesma referência devolve a ordem existente com `200`, sem criar outra. Reutilizar a referência com um corpo diferente retorna `409`. Assim, o PDV pode repetir com segurança um `POST /card` cuja resposta se perdeu.
 
 ### Pagamento (`payment`)
 
@@ -98,7 +108,7 @@ Cria uma ordem na fila do terminal.
 |-------|------|:-----------:|-----------|
 | `amount` | number | Sim | Valor em reais, mínimo `0.01`, com no máximo duas casas decimais (como em `/transaction`) |
 | `tPag` | string | Não | `03` crédito, `04` débito, `10` vale alimentação, `11` vale refeição, `13` vale combustível, `17` PIX |
-| `installments` | int | Não | Número de parcelas (padrão: `1`). Com `installmentType` `single`, a cobrança é feita em uma parcela |
+| `installments` | int | Não | Número de parcelas, no mínimo `1` (padrão: `1`). Com `installmentType` `single`, a cobrança é feita em uma parcela |
 | `installmentType` | string | Não | `single` à vista (padrão), `seller` parcelado sem juros, `buyer` parcelado com juros |
 | `details` | object | Não | Parâmetros da adquirente, como em `/transaction` |
 
@@ -107,9 +117,23 @@ Cria uma ordem na fila do terminal.
 - Qualquer outro `tPag` (como `01`, `02`, `05`, `99` ou texto vazio) responde `400` e a ordem não é criada.
 - O operador pode cobrar várias ordens de pagamento juntas em uma única transação. Nesse caso, todas as ordens do grupo compartilham o mesmo `result.charge`.
 
+Vídeo: forma de pagamento escolhida no terminal. A ordem é criada sem `tPag`, o operador escolhe débito e a consulta mostra `tPag` igual a `04`.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/fila-de-ordens-escolha-forma-de-pagamento.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+Vídeo: cobrança agrupada. O operador seleciona duas ordens e cobra R$ 49,90 em uma transação. As consultas mostram o mesmo `nsu` e os `groupReferenceIds`.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/fila-de-ordens-cobranca-agrupada.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
 ### Estorno (`reversal`)
 
-Informe **exatamente um** alvo. O alvo é resolvido na criação da ordem.
+Informe exatamente um alvo. O alvo é resolvido na criação da ordem.
 
 Pela ordem de pagamento:
 
@@ -137,6 +161,13 @@ Pela transação:
 |-------|-----------|
 | `cardReferenceId` | `referenceId` de uma ordem de pagamento deste terminal já concluída por uma cobrança |
 | `transactionReferenceId` | Referência de uma única transação deste terminal (`409` se houver mais de uma) |
+
+Vídeo: pagamento e estorno. Uma ordem de pagamento é cobrada e, depois, uma ordem `reversal` com `cardReferenceId` estorna a cobrança no simulador.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/fila-de-ordens-pagamento-e-estorno.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 ### Impressão (`print_text`, `print_image`, `print_xml`, `print_acbr`)
 
@@ -210,6 +241,20 @@ O `payload` é o mesmo corpo de [`POST /ask`](ask.md) e [`POST /ask/form`](ask.m
 }
 ```
 
+Vídeo: pergunta com opções. O operador executa a ordem `ask`, escolhe uma entre três formas de entrega e o PDV consulta a resposta.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/fila-de-ordens-pergunta-com-opcoes.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+Vídeo: formulário de perguntas. A ordem `ask_form` pede o número da mesa e a forma de recebimento. A tela aponta o campo obrigatório sem resposta, e a consulta traz as duas respostas.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/fila-de-ordens-formulario-de-perguntas.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
 ### Notificação (`notification`)
 
 Disponível nas versões do terminal com suporte a notificações locais; nas demais, a resposta é `501`.
@@ -257,10 +302,10 @@ Disponível nas versões do terminal com suporte a notificações locais; nas de
 
 | Campo de `display_image` | Descrição |
 |--------------------------|-----------|
-| `image` | URL http(s) (até 2048 caracteres, sem usuário e senha) ou imagem em base64. A ordem guarda o valor como foi enviado e só valida o formato. Com URL, o terminal baixa a imagem quando a ordem é executada — até **20 MiB**, **15 segundos** e **8192 × 8192 pixels** — e, se o download falhar, a ordem termina com falha. Qualquer formato de imagem que o terminal leia é aceito |
+| `image` | URL http(s) (até 2048 caracteres, sem usuário e senha) ou imagem em base64. A ordem guarda o valor como foi enviado e só valida o formato. Com URL, o terminal baixa a imagem quando a ordem é executada, com limite de 20 MiB, 15 segundos e 8192 × 8192 pixels; se o download falhar, a ordem termina com falha. Qualquer formato de imagem que o terminal leia é aceito |
 | `showCloseButton` | Exibe o botão de fechar sobre a imagem (padrão: `true`) |
 
-**Resposta — 201** (ordem criada) **/ 200** (reenvio do mesmo corpo)
+**Resposta 201** (ordem criada) **ou 200** (reenvio do mesmo corpo)
 
 ```json
 {
@@ -278,7 +323,7 @@ Disponível nas versões do terminal com suporte a notificações locais; nas de
 
 Veja todos os campos em [Modelo da ordem](#modelo-da-ordem).
 
-**Resposta — 409** (referência reutilizada com outro corpo)
+**Resposta 409** (referência reutilizada com outro corpo)
 
 ```json
 { "code": 409, "message": "referenceId já utilizado com dados diferentes" }
@@ -289,7 +334,7 @@ Veja todos os campos em [Modelo da ordem](#modelo-da-ordem).
 | Código | Quando |
 |--------|--------|
 | `400` | JSON inválido, dados da ordem recusados (`"Requisição inválida: ..."`, incluindo `payload.tPag` fora dos valores aceitos ou parcelamento sem `tPag`), `payload` inválido de `ask`, `ask_form` e `display_text`, XML de `print_xml` ou layout de `print_acbr` inválidos, ou corpo maior que 1 MiB |
-| `404` | `"Transação de origem não encontrada"` — alvo do estorno inexistente |
+| `404` | `"Transação de origem não encontrada"`: alvo do estorno inexistente |
 | `409` | `"referenceId já utilizado com dados diferentes"`, `"Terminal não ativado"` ou `"Referência de transação ambígua"` |
 | `500` | Corpo que não é um objeto JSON ou campo com tipo ou valor inválido (`"Erro inesperado ocorreu!"`) |
 | `501` | Ordem `notification` em uma versão do terminal sem notificações |
@@ -300,6 +345,13 @@ Veja todos os campos em [Modelo da ordem](#modelo-da-ordem).
   "message": "Requisição inválida: payload.tPag é obrigatório quando payload.installmentType é seller ou buyer"
 }
 ```
+
+Vídeo: exibir texto. O operador executa a ordem `display_text`, fecha a tela e a consulta mostra `completed`.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/fila-de-ordens-exibir-texto.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 ### Exemplos de integração
 
@@ -315,7 +367,9 @@ Veja todos os campos em [Modelo da ordem](#modelo-da-ordem).
 === "Dart"
 
     ```dart
-    // pub.dev/packages/dart_tefip — configure uma vez; demais exemplos nesta página omitem esta etapa
+    // pub.dev/packages/dart_tefip: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import 'package:dart_tefip/dart_tefip.dart';
+
     TefIP.baseUrl = 'http://localhost:9050';
     TefIP.username = 'admin';
     TefIP.password = '1234';
@@ -335,7 +389,6 @@ Veja todos os campos em [Modelo da ordem](#modelo-da-ordem).
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const res = await fetch('http://localhost:9050/card', {
       method: 'POST',
       headers: {
@@ -356,7 +409,6 @@ Veja todos os campos em [Modelo da ordem](#modelo-da-ordem).
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $ch = curl_init('http://localhost:9050/card');
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
@@ -369,13 +421,11 @@ Veja todos os campos em [Modelo da ordem](#modelo-da-ordem).
     ]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
 
@@ -410,7 +460,7 @@ Cada tipo tem uma fábrica de `CardRequestModel`, que fixa o `type` e monta o `p
 | `display_text` | `CardRequestModel.displayText(referenceId:, payload: DisplayTextRequestModel(...))` |
 | `display_image` | `CardRequestModel.displayImage(referenceId:, payload: DisplayImageRequestModel(...))` |
 
-Todas aceitam `description:` opcional. `CardRequestModel.payment` lança `ArgumentError` antes de enviar a requisição quando `installmentType` é `seller` ou `buyer` sem `type`.
+Todas aceitam `description:` opcional. `CardRequestModel.payment` lança `ArgumentError` antes de enviar a requisição quando `installmentType` é `seller` ou `buyer` sem `type`, ou quando `amount` não é positivo ou tem mais de duas casas decimais. `get`, `delete` e `complete` lançam `ArgumentError` para referência vazia, `.` ou `..`.
 
 ---
 
@@ -424,7 +474,7 @@ Consulta o estado e o resultado da ordem criada com este `referenceId`. Feita pa
 |-----------|------|-----------|
 | `referenceId` | string | O mesmo `referenceId` enviado no `POST /card` (não o `id` da resposta), codificado para URL |
 
-**Resposta — 200**
+**Resposta 200**
 
 ```json
 {
@@ -462,7 +512,7 @@ Consulta o estado e o resultado da ordem criada com este `referenceId`. Feita pa
 
 No exemplo, o operador cobrou duas ordens juntas (`PDV-0091` e `PDV-0092`) em uma única transação de R$ 100,00.
 
-**Resposta — 404**
+**Resposta 404**
 
 ```json
 { "code": 404, "message": "Ordem não encontrada" }
@@ -492,7 +542,6 @@ Ocorre quando não há ordem com esse `referenceId` neste terminal, quando a ord
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const referenceId = encodeURIComponent('PDV-0091');
     const res = await fetch(`http://localhost:9050/card/${referenceId}`, {
       headers: {
@@ -506,19 +555,16 @@ Ocorre quando não há ordem com esse `referenceId` neste terminal, quando a ord
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $referenceId = rawurlencode('PDV-0091');
     $ch = curl_init("http://localhost:9050/card/{$referenceId}");
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
     require 'erb'
@@ -537,15 +583,22 @@ Ocorre quando não há ordem com esse `referenceId` neste terminal, quando a ord
 
 Cancela uma ordem pendente. A ordem não é apagada: fica com `status` `cancelled` e o `referenceId` continua reservado. Responde mesmo com um pagamento em andamento.
 
+Vídeo: cancelar uma ordem pendente. O PDV cria uma ordem no débito, cancela e confirma o estado `cancelled` na consulta.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/fila-de-ordens-cancelar-pendente.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
 **Parâmetros de rota**
 
 | Parâmetro | Tipo | Descrição |
 |-----------|------|-----------|
 | `referenceId` | string | O mesmo `referenceId` enviado no `POST /card`, codificado para URL |
 
-**Resposta — 200**
+**Resposta 200**
 
-A ordem com `status` `cancelled` — também quando ela já estava cancelada. Mesmo formato do [Modelo da ordem](#modelo-da-ordem).
+A ordem com `status` `cancelled`, também quando ela já estava cancelada. Mesmo formato do [Modelo da ordem](#modelo-da-ordem).
 
 **Erros**
 
@@ -574,7 +627,6 @@ A ordem com `status` `cancelled` — também quando ela já estava cancelada. Me
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const referenceId = encodeURIComponent('PDV-0091');
     const res = await fetch(`http://localhost:9050/card/${referenceId}`, {
       method: 'DELETE',
@@ -589,20 +641,17 @@ A ordem com `status` `cancelled` — também quando ela já estava cancelada. Me
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $referenceId = rawurlencode('PDV-0091');
     $ch = curl_init("http://localhost:9050/card/{$referenceId}");
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
     require 'erb'
@@ -619,9 +668,16 @@ A ordem com `status` `cancelled` — também quando ela já estava cancelada. Me
 
 ## POST /card/{referenceId}/complete
 
-Marca uma ordem pendente como concluída por fora do terminal — por exemplo, quando o cliente pagou em outro caixa. A ordem `pending` passa a `completed` com `result.resolvedExternally` igual a `true`; esse campo marca somente essa transição.
+Marca uma ordem pendente como concluída por fora do terminal, por exemplo quando o cliente pagou em outro caixa. A ordem `pending` passa a `completed` com `result.resolvedExternally` igual a `true`; esse campo marca somente essa transição.
 
 Uma ordem que já estava concluída responde `200` com o status atual e o resultado original (por exemplo, `result.charge` ou `result.answers`), sem `resolvedExternally`. A requisição não tem corpo.
+
+Vídeo: concluir por fora do terminal. O PDV cria uma ordem pendente, conclui por esta rota e a consulta mostra `resolvedExternally` igual a `true`.
+
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../../assets/videos/fila-de-ordens-conclusao-externa.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
 
 **Parâmetros de rota**
 
@@ -629,7 +685,7 @@ Uma ordem que já estava concluída responde `200` com o status atual e o result
 |-----------|------|-----------|
 | `referenceId` | string | O mesmo `referenceId` enviado no `POST /card`, codificado para URL |
 
-**Resposta — 200**
+**Resposta 200**
 
 ```json
 {
@@ -673,7 +729,6 @@ Uma ordem que já estava concluída responde `200` com o status atual e o result
 === "JavaScript"
 
     ```js
-    // TODO: pacote JavaScript ainda não criado — usando fetch diretamente
     const referenceId = encodeURIComponent('PDV-0093');
     const res = await fetch(`http://localhost:9050/card/${referenceId}/complete`, {
       method: 'POST',
@@ -688,20 +743,17 @@ Uma ordem que já estava concluída responde `200` com o status atual e o result
 
     ```php
     <?php
-    // TODO: pacote PHP ainda não criado — usando curl diretamente
     $referenceId = rawurlencode('PDV-0093');
     $ch = curl_init("http://localhost:9050/card/{$referenceId}/complete");
     curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $response = json_decode(curl_exec($ch), true);
-    curl_close($ch);
     ```
 
 === "Ruby"
 
     ```ruby
-    # TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente
     require 'net/http'
     require 'json'
     require 'erb'
@@ -740,7 +792,7 @@ Todas as rotas `/card` respondem com a ordem. Datas em segundos desde a época U
 | `pending` | Aguardando o operador (também depois de uma falha) |
 | `executing` | O operador está executando a ordem |
 | `completed` | Ordem concluída |
-| `reversed` | Ordem de pagamento concluída cuja transação foi estornada por qualquer caminho — pela fila, por [`POST /transaction/{referenceId}/reversal`](transaction.md#post-transactionreferenceidreversal) ou pelo histórico no terminal. É derivado, não gravado |
+| `reversed` | Ordem de pagamento concluída cuja transação foi estornada por qualquer caminho: pela fila, por [`POST /transaction/{referenceId}/reversal`](transaction.md#post-transactionreferenceidreversal) ou pelo histórico no terminal. É derivado, não gravado |
 | `cancelled` | Cancelada por `DELETE /card/{referenceId}` |
 
 **`lastAttempt`**

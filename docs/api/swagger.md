@@ -1,21 +1,19 @@
 # Swagger / OpenAPI
 
-O TEF IP expõe uma interface Swagger UI interativa e o spec OpenAPI diretamente no terminal — sem necessidade de nenhuma ferramenta externa.
+O TEF IP serve uma interface Swagger UI e a especificação OpenAPI diretamente no terminal.
 
 !!! info "Rotas públicas"
-    Os endpoints `/docs` e `/openapi.bundle.yaml` **não exigem autenticação** e podem ser acessados diretamente no navegador.
+    `GET /docs` e `GET /openapi.bundle.yaml` não exigem autenticação e podem ser abertas no navegador. A página inicial (`GET /`) também é pública.
 
 ---
 
 ## GET /docs
 
-Abre a interface Swagger UI no navegador. Permite explorar e testar todos os endpoints da API de forma interativa.
+Abre a interface Swagger UI no navegador, para explorar e testar os endpoints da API.
 
-O spec é carregado automaticamente e os servidores disponíveis são detectados e listados em tempo real com base nas instâncias ativas do TEF IP na rede.
+**Como acessar**
 
-**Como acessar:**
-
-Abra o navegador e acesse `http://<ip-do-terminal>:9050/docs`.
+Abra o navegador e acesse `http://<ip-do-terminal>:9050/docs`, sem barra final. Com `/docs/`, a interface busca a especificação em `/docs/openapi.bundle.yaml`, caminho que exige autenticação.
 
 ![TODO: adicionar screenshot da Swagger UI do TEF IP](../assets/images/screenshot-swagger-ui.png)
 
@@ -23,33 +21,44 @@ Abra o navegador e acesse `http://<ip-do-terminal>:9050/docs`.
 
 ## GET /openapi.bundle.yaml
 
-Retorna o spec OpenAPI completo em formato YAML. O spec inclui a lista de servidores detectados dinamicamente, incluindo o status de cada instância (Online/Offline).
+Retorna a especificação OpenAPI completa em YAML (`Content-Type: application/yaml`). Ao final do arquivo, o TEF IP acrescenta em `servers` os endereços locais configurados neste terminal, cada um com o status `Online` (servidor no ar) ou `Offline`.
 
-**Resposta — 200**
+**Resposta 200**
 
 ```yaml
 openapi: 3.0.0
 info:
-  title: TEF IP API
-  version: 1.0.0
+  version: "1.0.0"
+  title: "TEF IP"
 # ...
 servers:
-  - url: http://192.168.1.100:9050
+  - url: http://127.0.0.1:9050
     description: Online
-  - url: http://192.168.1.101:9050
+  - url: https://127.0.0.1:9051
     description: Offline
 ```
 
-O arquivo pode ser importado em qualquer ferramenta compatível com OpenAPI (Postman, Insomnia, etc.).
+Com a [comunicação remota](../comportamento.md#comunicacao-remota) ativa, `servers` traz também o endereço do relay, com o status `Online` ou `Offline`. O código do terminal não aparece no arquivo: o endereço usa a variável `{codigoTerminal}`, com o valor padrão `CODIGO_DO_TERMINAL`. Na Swagger UI, troque esse valor pelo código mostrado em **Configurações**, tela **Comunicação remota**.
+
+```yaml
+  - url: https://<relay>/t/{codigoTerminal}
+    description: Relay (comunicação remota) - Online
+    variables:
+      codigoTerminal:
+        default: CODIGO_DO_TERMINAL
+        description: Código do terminal, em Configurações, Comunicação remota
+```
+
+O arquivo pode ser importado em ferramentas compatíveis com OpenAPI, como Postman e Insomnia.
 
 ### Como importar no Postman
 
 1. Abra o Postman e clique em **Import**.
-2. Selecione **Link** e cole: `http://<ip-do-terminal>:9050/openapi.bundle.yaml`
+2. Selecione **Link** e cole `http://<ip-do-terminal>:9050/openapi.bundle.yaml`.
 3. Clique em **Continue** e confirme a importação.
 
 ### Como importar no Insomnia
 
-1. Abra o Insomnia e clique em **Create** → **Import from URL**.
-2. Cole: `http://<ip-do-terminal>:9050/openapi.bundle.yaml`
+1. Abra o Insomnia, clique em **Create** e depois em **Import from URL**.
+2. Cole `http://<ip-do-terminal>:9050/openapi.bundle.yaml`.
 3. Confirme a importação.

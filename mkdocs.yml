@@ -72,10 +72,12 @@ nav:
     - Integração com Xpos: api/xpos.md
   - SDKs:
     - Visão geral: sdks.md
-    - Dart (Oficial): sdk-dart.md
+    - Dart: sdk-dart.md
     - JavaScript: sdk-js.md
     - PHP: sdk-php.md
-    - Ruby: sdk-ruby.md
+    - C#: sdk-csharp.md
+    - Java: sdk-java.md
+    - Ruby (HTTP): sdk-ruby.md
   - Suporte e Operações:
     - Versões: suporte/versoes.md
     - Resolução de Problemas: suporte/resolucao-de-problemas.md

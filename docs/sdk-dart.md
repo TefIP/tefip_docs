@@ -1,6 +1,6 @@
 # SDK Dart
 
-O [`dart_tefip`](https://pub.dev/packages/dart_tefip) é o SDK oficial para Dart e Flutter. Ele encapsula as chamadas HTTP do TEF IP com modelos tipados, serialização de payloads e exceções específicas para a API.
+O [`dart_tefip`](https://pub.dev/packages/dart_tefip) é o SDK oficial para Dart e Flutter. Ele traz modelos tipados para as rotas do TEF IP e lança exceções próprias para erros da API. Código-fonte: [TefIP/dart_tefip](https://github.com/TefIP/dart_tefip).
 
 ---
 
@@ -13,8 +13,6 @@ dependencies:
   dart_tefip: ^1.6.0
 ```
 
-A versão 1.6.0 acompanha a API atual do TEF IP: fila de ordens (`card`), `callerName` em cobranças e estornos, exibição de imagem por URL ou base64 (`displayImage.postSource`), vales em `TefIPSalePaymentType`, origem das transações no histórico e a fonte de log `relay`.
-
 Depois execute:
 
 ```bash
@@ -23,28 +21,29 @@ dart pub get
 flutter pub get
 ```
 
+A versão 1.6.0, publicada no pub.dev, acompanha a API atual do TEF IP: fila de ordens (`card`), `callerName` em cobranças e estornos, exibição de imagem por URL ou base64 (`displayImage.postSource`), vales em `TefIPSalePaymentType`, origem das transações no histórico e a fonte de log `relay`.
+
+!!! note "Versão 1.7.0 ainda não publicada"
+    A versão 1.7.0 está no repositório, mas ainda não foi publicada no pub.dev. Ela acrescenta `outcomeUnknown` às exceções, confere valores e identificadores antes do envio (`ArgumentError`) e traz `TefIPMoney.toChargeAmount`. Os trechos desta página marcados com 1.7.0 só valem para essa versão.
+
 ---
 
 ## Configuração
 
-O SDK usa o padrão **singleton** com setters estáticos:
+O SDK usa o padrão singleton com setters estáticos:
 
 ```dart
 import 'package:dart_tefip/dart_tefip.dart';
 
-TefIP.baseUrl = 'http://192.168.1.10:9050';
+TefIP.baseUrl = 'http://127.0.0.1:9050';
 TefIP.username = 'admin';
 TefIP.password = 'minha-senha';
 ```
 
-Para desenvolvimento local com o emulador:
-
-```dart
-TefIP.baseUrl = 'http://localhost:9050';
-```
+Sem `TefIP.baseUrl`, o SDK usa `http://localhost:9050`.
 
 !!! warning "TefIPClient não existe"
-    Não existe nenhuma classe `TefIPClient` no SDK. Use sempre `TefIP.instance`.
+    Não existe nenhuma classe `TefIPClient` no SDK Dart. Use sempre `TefIP.instance`.
 
 ---
 
@@ -123,7 +122,7 @@ print(entry.chargeIdentification); // Caixa Loja 1
 print(entry.cancelledAt);
 ```
 
-`callerName` aceita de 1 a 64 caracteres entre letras, números, espaço, `.`, `-` e `_`; fora disso, o TEF IP responde `400` e o SDK lança `TefIPRequestException`. Veja [Identificação da origem](api/transaction.md#identificacao-da-origem).
+`callerName` aceita de 1 a 64 caracteres entre letras sem acento, números, espaço, `.`, `-` e `_`. Na 1.6.0, um valor fora disso é enviado e o TEF IP responde `400` (`TefIPRequestException`); na 1.7.0, o SDK lança `ArgumentError` e nada é enviado. Veja [Identificação da origem](api/transaction.md#identificacao-da-origem).
 
 ### Fila de ordens
 
@@ -149,7 +148,7 @@ await TefIP.instance.card.delete(referenceId: 'PDV-PAG-003');   // cancela uma o
 await TefIP.instance.card.complete(referenceId: 'PDV-PAG-004'); // conclui por fora do terminal
 ```
 
-Outras fábricas de `CardRequestModel`: `reversalByCard`, `reversalByTransaction`, `printText`, `printImage`, `printXml`, `printAcbr`, `ask`, `askForm`, `notification`, `displayText` e `displayImage`. O SDK codifica o `referenceId` na URL. Veja [Fila de Ordens](api/card.md).
+Outras fábricas de `CardRequestModel`: `reversalByCard`, `reversalByTransaction`, `printText`, `printImage`, `printXml`, `printAcbr`, `ask`, `askForm`, `notification`, `displayText` e `displayImage`. O SDK codifica o `referenceId` na URL. Com `installmentType` diferente de `single` e sem `type`, `CardRequestModel.payment` lança `ArgumentError`. Veja [Fila de Ordens](api/card.md).
 
 ### Venda
 
@@ -163,10 +162,12 @@ await TefIP.instance.sale.post(
 
 await TefIP.instance.saleItem.post(
   item: SaleItemModel(
+    id: 'item-001',
     code: '123',
     description: 'Coca-Cola 2L',
     quantity: 1,
     unitPrice: 10.00,
+    total: 10.00,
   ),
 );
 ```
@@ -190,7 +191,7 @@ print(answer.value);
 await TefIP.instance.displayText.post(
   displayTextRequest: DisplayTextRequestModel(
     content: [
-      {'text': 'Aguardando operador'},
+      {'line': {'content': 'Aguardando operador'}},
     ],
     backgroundColor: 'white',
     showCloseButton: false,
@@ -203,6 +204,19 @@ await TefIP.instance.displayImage.postSource(
     image: 'https://example.com/promocao.png',
     showCloseButton: false,
   ),
+);
+```
+
+### Impressão
+
+Envie duas linhas de texto ao terminal. Veja [Impressão](api/print.md) para imagem, DANFE e ACBr.
+
+```dart
+await TefIP.instance.printText.post(
+  text: [
+    {'line': {'content': 'Pedido 1001'}},
+    {'line': {'content': 'Café: 2 unidades'}},
+  ],
 );
 ```
 
@@ -234,21 +248,21 @@ await TefIP.instance.notification.post(
 
 ## Timeout
 
-Por padrão, o SDK não define timeout global. Isso é útil para fluxos de pagamento em que o terminal pode aguardar interação do operador ou do cliente por tempo indeterminado.
+O SDK não tem timeout global: sem timeout na chamada, ela espera o tempo que o terminal levar.
 
-Para definir um timeout global:
+Os métodos de `card`, `log`, `notification`, `printAcbr`, `sale`, `saleItem`, `salePayment`, `saleDiscount`, `saleAddition`, `saleFinalize` e `saleCancel` aceitam `timeout:` por chamada:
 
 ```dart
-TefIP.requestsTimeOut = const Duration(minutes: 2);
+final coupon = await TefIP.instance.sale.get(timeout: const Duration(seconds: 10));
 ```
 
-Também é possível passar `timeout:` em chamadas que suportam override por requisição.
+`transaction.post` e `reversal.post` não aceitam timeout: esperam o cliente no terminal. Os demais grupos (`transaction`, `ask`, `askForm`, `askCancel`, `status`, `info`, `restart`, `display*`, `printImage`, `printText`, `printXml`) também não aceitam.
 
 ---
 
 ## Tratamento de exceções
 
-Todo método do SDK pode lançar dois tipos de exceção:
+Os métodos do SDK lançam dois tipos de exceção:
 
 ```dart
 try {
@@ -256,6 +270,7 @@ try {
     transactionRequest: TransactionRequestModel(
       type: TefIPTransactionType.pix,
       amount: 50.00,
+      referenceId: 'pedido-003',
     ),
   );
   print(result.nsu);
@@ -269,9 +284,73 @@ try {
 ```
 
 | Exceção | Quando ocorre | Campos |
-|---------|--------------|--------|
-| `TefIPRequestException` | API retornou 4xx/5xx ou falha de conexão tratada | `statusCode`, `message`, `rawBody?` |
-| `TefIPUnexpectedException` | Erro inesperado fora do fluxo HTTP padrão | `exception` |
+|---------|---------------|--------|
+| `TefIPRequestException` | Status de erro do TEF IP, ou terminal inacessível (`statusCode` `-1`) | `statusCode`, `message`, `rawBody`, `outcomeUnknown` (1.7.0) |
+| `TefIPUnexpectedException` | Falha fora do fluxo HTTP, como resposta de sucesso ilegível ou tempo esgotado | `exception`, `outcomeUnknown` (1.7.0) |
+
+Na 1.7.0, uma resposta de erro que não é JSON (como o `401` em texto puro) chega como `TefIPRequestException` com o status; na 1.6.0 chegava como `TefIPUnexpectedException`.
+
+### Resultado desconhecido na versão publicada (1.6.0)
+
+Guarde o `referenceId`, o valor e a modalidade antes de chamar `transaction.post`. Se houver falha de conexão, resposta ilegível, HTTP `408` ou erro `5xx`, mantenha o pedido pendente de conferência. A versão 1.6.0 ainda não expõe `outcomeUnknown`.
+
+Execute esta consulta quando a cobrança ficar sem confirmação. Use a referência da cobrança original.
+
+```dart
+final transaction = await TefIP.instance.transaction.get(
+  referenceId: 'PEDIDO-1001',
+);
+print(transaction.transactionStatus);
+```
+
+Confira o valor, a modalidade e o estado retornados. Uma consulta que falha ou responde `404` deixa a cobrança pendente de conferência no terminal ou na adquirente. Veja [Resultado desconhecido](sdks.md#resultado-desconhecido).
+
+### Resultado desconhecido (1.7.0)
+
+Em `transaction.post` e `reversal.post`, `outcomeUnknown` é `true` quando a cobrança ou o estorno podem ter acontecido: falha de conexão, HTTP `408` ou `5xx`, resposta ilegível. O único `503` tratado como resultado conhecido é o do próprio terminal ocupado, `{"code":503,"message":...}`.
+
+```dart
+const referenceId = 'PEDIDO-1001';
+
+try {
+  await TefIP.instance.transaction.post(
+    transactionRequest: TransactionRequestModel(
+      type: TefIPTransactionType.pix,
+      amount: 10.50,
+      referenceId: referenceId,
+    ),
+    callerName: 'Caixa 1',
+  );
+} on TefIPRequestException catch (e) {
+  if (!e.outcomeUnknown) rethrow;
+  final transaction = await TefIP.instance.transaction.get(referenceId: referenceId);
+  print(transaction.transactionStatus);
+} on TefIPUnexpectedException catch (e) {
+  if (!e.outcomeUnknown) rethrow;
+  final transaction = await TefIP.instance.transaction.get(referenceId: referenceId);
+  print(transaction.transactionStatus);
+}
+```
+
+Nunca repita uma cobrança ou um estorno automaticamente. Com resultado desconhecido, leia a transação com `transaction.get(referenceId:)` e confira valor e tipo; veja [SDKs](sdks.md).
+
+---
+
+## Valores e validações
+
+Na 1.7.0, o SDK lança `ArgumentError` e não envia nada quando:
+
+- o `amount` de `transaction.post` ou do `CardPaymentPayloadModel` de `CardRequestModel.payment` não é positivo ou tem mais de 2 casas decimais. O SDK nunca arredonda: envie o valor que o PDV já fechou;
+- o `referenceId` de `transaction.get`, `transaction.post` ou `reversal.post` está vazio ou tem espaço, acento, `/`, `?`, `#` ou `%` (o terminal não decodifica esse caminho);
+- o `itemId`, `paymentId`, `discountId` ou `additionId` das rotas de venda segue a mesma regra ou é `clear`;
+- o `referenceId` de `card.get`, `card.delete` ou `card.complete` está vazio ou é `.` ou `..`;
+- o `callerName` não tem de 1 a 64 caracteres entre letras sem acento, números, espaço, `.`, `_` e `-`.
+
+`ArgumentError` é um `Error`, não uma `Exception`: `on TefIPRequestException` não o captura. Para conferir um valor antes de montar o pedido, use `TefIPMoney.toChargeAmount` (1.7.0), que aplica a mesma regra:
+
+```dart
+final amount = TefIPMoney.toChargeAmount(10.50, 'amount'); // 10.5
+```
 
 ---
 
