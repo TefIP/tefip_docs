@@ -116,8 +116,6 @@ A porta preferida é `9050`. Se ela estiver ocupada, o TEF IP usa outra porta li
 
 O servidor usa HTTP por padrão. Se ativar **Usar HTTPS** em **Configurações**, tela **Rede**, use `https://` nos exemplos. Uma falha ao carregar o certificado ou a chave impede a inicialização HTTPS.
 
-![GIF do TEF IP entrando nos servidores ativos](assets/gif/emulador-terminal-entrar-servidores.gif){ style="display: block; margin: 0 auto;" }
-
 ## Verificando a conexão
 
 !!! warning "Autenticação"
