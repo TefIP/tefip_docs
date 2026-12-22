@@ -1,6 +1,6 @@
 # Swagger / OpenAPI
 
-O TEF IP serve uma interface Swagger UI e a especificação OpenAPI diretamente no terminal.
+Use o Swagger UI para consultar e testar as rotas da API no navegador. O próprio terminal disponibiliza a interface e o arquivo da especificação OpenAPI.
 
 !!! info "Rotas públicas"
     `GET /docs` e `GET /openapi.bundle.yaml` não exigem autenticação e podem ser abertas no navegador. A página inicial (`GET /`) também é pública.

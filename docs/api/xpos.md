@@ -10,10 +10,10 @@
 
    O endereço aparece na tela **Servidores** do TEF IP, como no vídeo em [Iniciando o servidor](../getting-started.md#iniciando-o-servidor).
 
-3. **Tipo aprovação TEF**: Acesse a aba “Parâmetros de Vendas” e na seção “Parâmetros de pagamentos” habilite o parâmetro “Integração com TEF” e em seguida altere o tipo de aprovação para TEF IP.
+3. **Tipo aprovação TEF**: na aba “Parâmetros de Vendas”, abra a seção “Parâmetros de pagamentos”. Ative “Integração com TEF” e selecione TEF IP como tipo de aprovação.
    ![Configuração do tipo de aprovação TEF no Xpos](../assets/images/screenshot-xpos-parametro-venda.png){ style="width: 420px; display: block; margin: 0 auto;"}
 
 
 ### Configuração Adicional (impressão)
-- **Impressão**: escolhe se a impressão é feita na maquininha (TEF IP) ou no próprio dispositivo (POS), por exemplo um totem de autoatendimento com impressora própria.
+- **Impressão**: escolhe se a impressão é feita no terminal (TEF IP) ou no próprio equipamento do PDV, por exemplo um totem de autoatendimento com impressora própria.
    ![Configuração do tipo de impressão no Xpos](../assets/images/screenshot-xpos-impressao.png){ style="width: 420px; display: block; margin: 0 auto;"}

@@ -54,9 +54,10 @@ nav:
   - Início: index.md
   - Guia de Integração:
     - Primeiros Passos: getting-started.md
+    - Primeira venda com cobrança: primeira-venda.md
     - Testando com Emulador: emulator.md
     - Comportamento: comportamento.md
-  - API Reference:
+  - Referência da API:
     - Visão Geral de Erros: api/erros.md
     - Vendas: api/sale.md
     - Coleta de Dados: api/ask.md

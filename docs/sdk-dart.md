@@ -30,7 +30,7 @@ A versão 1.6.0, publicada no pub.dev, acompanha a API atual do TEF IP: fila de 
 
 ## Configuração
 
-O SDK usa o padrão singleton com setters estáticos:
+Configure o endereço, o usuário e a senha na classe `TefIP`. As chamadas são feitas pela instância compartilhada `TefIP.instance`.
 
 ```dart
 import 'package:dart_tefip/dart_tefip.dart';
@@ -246,7 +246,7 @@ await TefIP.instance.notification.post(
 
 ---
 
-## Timeout
+## Tempo limite
 
 O SDK não tem timeout global: sem timeout na chamada, ela espera o tempo que o terminal levar.
 

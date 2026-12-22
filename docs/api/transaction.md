@@ -50,10 +50,12 @@ Vídeo: cobrar. O PDV envia `POST /transaction` com `X-Caller-Name`, a cobrança
 |-------|------|:-----------:|-----------|
 | `tPag` | string | Sim | Tipo de pagamento (ver tabela abaixo) |
 | `amount` | number | Sim | Valor em reais, maior que zero e com no máximo duas casas decimais. Por exemplo, `25.90` representa R$ 25,90. Fora disso, a resposta é `400` e nada é enviado à adquirente |
-| `referenceId` | string | Não | Identificador externo para conciliação, consulta e estorno. Use o número do pedido ou o UUID da venda, sem espaços, acentos, `/`, `?`, `#` ou `%`: o TEF IP não decodifica a referência na URL de consulta e de estorno. Uma referência já registrada no terminal responde `403` |
+| `referenceId` | string | Não | Referência do seu sistema para conciliar, consultar ou estornar a transação. Veja as regras abaixo da tabela |
 | `installments` | int | Não | Número de parcelas (padrão: `1`). Com `installmentType` `single`, a cobrança é feita em uma parcela |
 | `installmentType` | string | Não | Modalidade de parcelamento (padrão: `"single"`) |
 | `details` | object | Não | Metadados adicionais da transação |
+
+Como `referenceId`, use o número do pedido ou o UUID da venda, sem espaços, acentos, `/`, `?`, `#` ou `%`: o TEF IP não decodifica a referência nas URLs de consulta e de estorno. Se a referência já estiver registrada no terminal, a resposta é `403`.
 
 !!! warning "referenceId é necessário para estornos"
     Se o PDV omitir `referenceId`, o TEF IP registra o NSU da adquirente como referência ou gera um UUID quando o NSU está vazio ou ausente. Consulte `GET /transaction` para obter a referência registrada.
@@ -538,6 +540,8 @@ O vídeo de consulta, em [GET /transaction](#get-transaction), também mostra es
 | `reversalOrigin` | string | Quem iniciou o estorno: `api` ou `terminal`; `null` enquanto não houver estorno |
 | `reversalIdentification` | string | Valor do cabeçalho `X-Caller-Name` enviado no estorno |
 
+Depois de um estorno, `cnpj`, `cAut`, `tBand`, `tPag` e `txid` passam a mostrar os valores da resposta do estorno, que podem ser `null`. Guarde no seu sistema os valores retornados pela cobrança original.
+
 **Resposta 404** (nenhuma transação com esse `referenceId`)
 
 ```json
@@ -547,7 +551,7 @@ O vídeo de consulta, em [GET /transaction](#get-transaction), também mostra es
 }
 ```
 
-!!! warning "Não encontrada não prova que não houve cobrança"
+!!! warning "Confirme o resultado antes de cobrar novamente"
     O terminal grava a transação depois que a adquirente responde. Se a gravação falhar, a cobrança pode ter sido aprovada sem deixar registro. Quando a cobrança terminou sem resposta, confirme no terminal ou na adquirente antes de cobrar de novo.
 
 Versões anteriores do TEF IP respondem `500` em vez de `404` para um `referenceId` inexistente.

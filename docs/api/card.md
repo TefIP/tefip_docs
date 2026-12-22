@@ -1,6 +1,6 @@
 # Fila de Ordens
 
-Endpoints para enfileirar comandos que o operador executa no terminal: cobrança, estorno, impressão, pergunta, notificação e exibição. Cada comando vira uma ordem na tela inicial do TEF IP. A ordem não é executada automaticamente: o operador toca nela quando estiver pronto. Uma falha devolve a ordem para a fila com a mensagem do motivo.
+Use a fila para deixar ordens de cobrança, estorno, impressão, pergunta, notificação ou exibição para o operador. As ordens aparecem na tela inicial do TEF IP e só são executadas quando o operador toca nelas. Se a execução falhar, a ordem volta para a fila com uma mensagem que explica o motivo.
 
 !!! warning "Autenticação"
     Use as credenciais configuradas no TEF IP. Veja [Autenticação da API](../comportamento.md#autenticacao-da-api).
@@ -39,6 +39,33 @@ Vídeo: ciclo de uma ordem de pagamento. O PDV cria a ordem com a forma definida
   <source src="../../assets/videos/fila-de-ordens-visao-geral.mp4" type="video/mp4">
   Seu navegador não consegue reproduzir este vídeo.
 </video>
+
+---
+
+## Como interpretar o resultado
+
+O `status` sozinho não diz se houve cobrança ou estorno. Uma ordem volta a `pending` depois de uma falha, inclusive em casos em que o dinheiro já pode ter sido movimentado. Em ordens `payment` e `reversal`, leia `lastAttempt.outcome` e `lastAttempt.message` antes de pedir ao operador que execute de novo.
+
+Conforme a mensagem, a ordem **pode ser executada de novo**:
+
+- `Pagamento não aprovado pela adquirente.` ou `Estorno não aprovado pela adquirente.`: houve recusa, cancelamento ou erro informado pelo SDK da adquirente.
+- `Aplicativo em segundo plano. Abra o app para concluir o pagamento.` (no estorno, `concluir o estorno.`): a adquirente não foi chamada. Abra o app e execute de novo.
+
+Com as mensagens abaixo, **confira antes de executar de novo**:
+
+- `Cobrança aprovada, mas não foi gravada. Verifique antes de executar novamente.`: a cobrança foi aprovada e o terminal não a gravou. Executar de novo gera outra cobrança.
+- `Estorno aprovado, mas não foi gravado. Verifique antes de executar novamente.`: o estorno foi aprovado e o terminal não o gravou.
+- `Execução interrompida pelo reinício. Verifique antes de executar novamente.` ou `Execução interrompida. Verifique antes de executar novamente.`: a execução parou no meio, sem registro local do fim. O resultado é desconhecido.
+- Qualquer outra mensagem de falha: o texto não informa se a adquirente concluiu a operação. Trate o resultado como desconhecido.
+
+Nos casos de resultado incerto, consulte a transação em [`GET /transaction/{referenceId}`](transaction.md#get-transactionreferenceid) com a referência certa, que não é a `referenceId` da ordem:
+
+- Em `payment`, use `lastAttempt.attemptId`: a fila cobra com essa referência.
+- Em `reversal`, use a referência da transação original.
+
+Um `404` não prova que não houve cobrança, porque a transação pode não ter sido gravada. Nesse caso, confira na adquirente pelo valor e pelo horário. Em uma execução interrompida pelo reinício, `lastAttempt.finishedAt` é a hora em que o app voltou e a cobrança é anterior a ela: procure a partir de `createdAt` da ordem.
+
+Se a cobrança ou o estorno se confirmar, encerre a ordem com [`POST /card/{referenceId}/complete`](#post-cardreferenceidcomplete), para que o operador não a execute de novo.
 
 ---
 
@@ -85,8 +112,8 @@ Cria uma ordem na fila do terminal.
 | `display_text` | Texto em tela cheia | Mesmo corpo de [`POST /display/text`](display.md) |
 | `display_image` | Imagem em tela cheia | `image` (URL ou base64) e `showCloseButton` |
 
-!!! tip "Reenvio idempotente"
-    Use um novo `referenceId` para cada nova ordem. Reenviar o mesmo corpo com a mesma referência devolve a ordem existente com `200`, sem criar outra. Reutilizar a referência com um corpo diferente retorna `409`. Assim, o PDV pode repetir com segurança um `POST /card` cuja resposta se perdeu.
+!!! tip "Reenvio da mesma ordem"
+    Use um `referenceId` novo para cada ordem. Se a resposta se perder, reenvie `POST /card` com o mesmo corpo e o mesmo `referenceId`: no mesmo terminal e enquanto a ordem existir, a resposta é `200` com a ordem já criada, sem criar outra. Com um corpo diferente, a resposta é `409`.
 
 ### Pagamento (`payment`)
 
@@ -133,7 +160,7 @@ Vídeo: cobrança agrupada. O operador seleciona duas ordens e cobra R$ 49,90 em
 
 ### Estorno (`reversal`)
 
-Informe exatamente um alvo. O alvo é resolvido na criação da ordem.
+Informe uma única referência para o estorno: a da ordem de pagamento ou a da transação. O TEF IP localiza a cobrança ao criar a ordem de estorno.
 
 Pela ordem de pagamento:
 
@@ -302,8 +329,10 @@ Disponível nas versões do terminal com suporte a notificações locais; nas de
 
 | Campo de `display_image` | Descrição |
 |--------------------------|-----------|
-| `image` | URL http(s) (até 2048 caracteres, sem usuário e senha) ou imagem em base64. A ordem guarda o valor como foi enviado e só valida o formato. Com URL, o terminal baixa a imagem quando a ordem é executada, com limite de 20 MiB, 15 segundos e 8192 × 8192 pixels; se o download falhar, a ordem termina com falha. Qualquer formato de imagem que o terminal leia é aceito |
+| `image` | Imagem em base64 ou URL HTTP ou HTTPS. Veja as regras abaixo da tabela |
 | `showCloseButton` | Exibe o botão de fechar sobre a imagem (padrão: `true`) |
+
+Na imagem por URL, use até 2048 caracteres, sem usuário nem senha. Ao criar a ordem, o TEF IP valida só o formato do valor e o guarda como foi enviado. O download acontece quando o operador executa a ordem, com limite de 20 MiB, 15 segundos e 67.108.864 pixels no total (largura multiplicada pela altura). Se o download falhar, a ordem termina com falha. Vale qualquer formato de imagem que o terminal consiga ler.
 
 **Resposta 201** (ordem criada) **ou 200** (reenvio do mesmo corpo)
 
@@ -753,9 +782,9 @@ A ordem com `status` `cancelled`, também quando ela já estava cancelada. Mesmo
 
 ## POST /card/{referenceId}/complete
 
-Marca uma ordem pendente como concluída por fora do terminal, por exemplo quando o cliente pagou em outro caixa. A ordem `pending` passa a `completed` com `result.resolvedExternally` igual a `true`; esse campo marca somente essa transição.
+Marca uma ordem pendente como concluída por fora do terminal, por exemplo quando o cliente pagou em outro caixa. A ordem `pending` passa a `completed` com `result.resolvedExternally` igual a `true`; esse campo identifica a ordem encerrada por esta rota, sem resultado gravado pela execução no terminal.
 
-Uma ordem que já estava concluída responde `200` com o status atual e o resultado original (por exemplo, `result.charge` ou `result.answers`), sem `resolvedExternally`. A requisição não tem corpo.
+Uma ordem que já estava concluída responde `200` com o status atual e o resultado gravado. Se ela foi concluída no terminal, o resultado traz, por exemplo, `result.charge` ou `result.answers`. Se foi concluída por esta rota, repetir a chamada mantém `result.resolvedExternally` igual a `true`. A requisição não tem corpo.
 
 Vídeo: concluir por fora do terminal. O PDV cria uma ordem pendente, conclui por esta rota e a consulta mostra `resolvedExternally` igual a `true`.
 
@@ -876,7 +905,7 @@ Todas as rotas `/card` respondem com a ordem. Datas em segundos desde a época U
 
 | Valor | Descrição |
 |-------|-----------|
-| `pending` | Aguardando o operador (também depois de uma falha) |
+| `pending` | Aguardando o operador. A ordem também volta a este valor depois de uma falha ou interrupção; veja [Como interpretar o resultado](#como-interpretar-o-resultado) |
 | `executing` | O operador está executando a ordem |
 | `completed` | Ordem concluída |
 | `reversed` | Ordem de pagamento concluída cuja transação foi estornada por qualquer caminho: pela fila, por [`POST /transaction/{referenceId}/reversal`](transaction.md#post-transactionreferenceidreversal) ou pelo histórico no terminal. É derivado, não gravado |
@@ -886,7 +915,7 @@ Todas as rotas `/card` respondem com a ordem. Datas em segundos desde a época U
 
 | Campo | Tipo | Descrição |
 |-------|------|-----------|
-| `attemptId` | string | Identificador da execução |
+| `attemptId` | string | Identificador da execução. Em `payment`, é também a referência da transação no histórico |
 | `outcome` | string | `inFlight`, `succeeded`, `failed` ou `interrupted` |
 | `message` | string | Motivo da falha ou interrupção. É sempre um texto fixo do TEF IP, nunca o texto da adquirente; uma recusa é `"Pagamento não aprovado pela adquirente."` ou `"Estorno não aprovado pela adquirente."` |
 | `finishedAt` | int | Fim da execução |

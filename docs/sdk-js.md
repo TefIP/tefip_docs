@@ -35,7 +35,7 @@ const status = await tefip.status.get();
 | `timeoutMs` | sem limite | Tempo limite geral (não vale para cobrança, estorno e perguntas) |
 | `transport` | padrão da plataforma | Como as requisições são enviadas |
 
-No Node.js, para HTTPS com o certificado do terminal, use `nodeTransport({ ca })`. No navegador, uma página HTTPS não chama um terminal HTTP (conteúdo misto) e o Basic Auth entre origens é bloqueado; use o DJ Local Agent (`dj_local_agent`) ou o seu servidor.
+No Node.js, para HTTPS com o certificado do terminal, use `nodeTransport({ ca })`. No navegador, uma página HTTPS não chama um terminal HTTP (conteúdo misto). Com Basic Auth configurado no terminal, a chamada de outra origem também falha: o `OPTIONS` que o navegador envia antes não leva credenciais e recebe `401`. Use o DJ Local Agent (`dj_local_agent`) ou o seu servidor.
 
 ---
 
@@ -64,7 +64,7 @@ try {
 }
 ```
 
-Se a consulta retornar uma transação, confira o valor, a modalidade e o estado antes de atualizar o pedido. Se a consulta falhar ou retornar `404`, mantenha o pedido pendente de conferência no terminal ou na adquirente. Nunca reenvie a cobrança automaticamente. Veja [Resultado desconhecido](sdks.md#resultado-desconhecido).
+Se a cobrança ficar sem confirmação, siga os passos de conferência em [Resultado desconhecido](sdks.md#resultado-desconhecido) antes de atualizar o pedido. Nunca reenvie a cobrança automaticamente.
 
 Execute o estorno separadamente, quando solicitado para uma cobrança aprovada. Se o resultado do estorno ficar desconhecido, consulte a mesma referência e verifique se o estado confirma o cancelamento.
 

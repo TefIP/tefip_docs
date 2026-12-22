@@ -1,6 +1,6 @@
 # Primeiros Passos
 
-Este guia vai da instalação até a primeira resposta do terminal de pagamento: servidor rodando e respondendo às suas requisições.
+Instale e ative o TEF IP. Depois, faça a primeira requisição para confirmar que o servidor da API está respondendo.
 
 ## Pré-requisitos
 
@@ -34,23 +34,9 @@ A instalação em terminais físicos é feita pela loja ou canal de distribuiç�
 
 Caso encontre alguma dificuldade, entre em contato com o nosso [suporte](https://wa.me/551533243333?text=Ol%C3%A1%2C+tenho+interesse+em+come%C3%A7ar+a+usar+o+TEF+IP+e+preciso+de+mais+informa%C3%A7%C3%B5es.).
 
-### Windows (emulador, para desenvolvimento e testes)
+### Instalação do emulador para testes
 
-1. Obtenha o instalador `TefIPSetup.exe` (veja a [página do Emulador](emulator.md#download)).
-2. Execute o instalador e siga o assistente.
-3. Ao final, marque a opção de abrir o TEF IP ou abra-o pelo menu Iniciar.
-
-O TEF IP no Windows é um aplicativo comum: não é instalado como serviço e não inicia com o Windows. Deixe-o aberto enquanto usar a API.
-
-!!! info "Build com emulador"
-    O instalador Windows inclui o emulador de hardware, para desenvolvimento e testes sem terminal físico. Para uso em produção, utilize o app distribuído pelo seu adquirente no terminal Android correspondente.
-
-### Emulador (APK Android, para desenvolvimento e testes)
-
-O APK Android disponível na [página do Emulador](emulator.md#download) é o build com emulador de hardware, destinado a desenvolvimento e testes sem terminal físico.
-
-!!! warning "Não usar em produção"
-    Este APK não deve ser instalado em terminais físicos de produção. Para terminais físicos, obtenha o app pelo canal do seu adquirente, como descrito acima.
+Para desenvolver e testar a integração sem um terminal de pagamento, instale a versão com emulador, para Windows ou Android, pelas instruções da página [Emulador](emulator.md#download). Em produção, instale no terminal Android compatível o aplicativo distribuído pelo seu adquirente.
 
 ## Ativando o terminal
 
@@ -66,11 +52,11 @@ Vídeo: primeira abertura. As quatro telas de apresentação, até o botão **At
   Seu navegador não consegue reproduzir este vídeo.
 </video>
 
-1. Na tela **Ative seu terminal**, digite o código do terminal (25 caracteres).
-2. Ou, no Android, toque em **Ler QR Code** e aponte a câmera para o QR Code exibido no painel TEF IP.
+1. No painel TEF IP, abra **Terminais** e selecione o terminal. Para cadastrar um, use **Novo terminal**.
+2. No aplicativo, na tela **Ative seu terminal**, digite o código de 25 caracteres. No Android, você também pode tocar em **Ler QR Code** e apontar a câmera para o código exibido no painel.
 3. Toque em **Ativar terminal**.
 
-O código fica no painel TEF IP: em **Terminais**, abra o terminal ou cadastre um em **Novo terminal**. O link **Onde encontrar o código**, na tela de ativação, mostra esse caminho e um QR Code para abrir o painel.
+O link **Onde encontrar o código**, na tela de ativação, mostra como localizar o código e exibe um QR Code para abrir o painel.
 
 Vídeo: no painel TEF IP, cadastro em **Novo terminal**, código de ativação com QR Code e detalhe do terminal.
 
@@ -105,7 +91,7 @@ Para verificar os servidores ativos:
 
 Nessa tela aparecem os endereços e portas em uso, com os botões **Iniciar todos**, **Parar todos** e **Reiniciar todos**.
 
-Vídeo: parar e iniciar os servidores. **Parar todos** e **Iniciar todos** alternam os endereços entre parado e ativo; depois, a tela **Servidores** é reaberta pelo menu, em **Configuração**.
+Vídeo: parar e iniciar todos os servidores e reabrir a tela **Servidores** pelo menu, em **Configuração**.
 
 <video controls preload="metadata" playsinline width="100%">
   <source src="../assets/videos/servidores-parar-iniciar-e-reabrir.mp4" type="video/mp4">
@@ -114,7 +100,7 @@ Vídeo: parar e iniciar os servidores. **Parar todos** e **Iniciar todos** alter
 
 A porta preferida é `9050`. Se ela estiver ocupada, o TEF IP usa outra porta livre: confira a porta real na tela **Servidores**. A porta preferida e o endereço de rede ficam em **Configurações**, tela **Rede**.
 
-O servidor usa HTTP por padrão. Se ativar **Usar HTTPS** em **Configurações**, tela **Rede**, use `https://` nos exemplos. Uma falha ao carregar o certificado ou a chave impede a inicialização HTTPS.
+O servidor usa HTTP por padrão. Se ativar **Usar HTTPS** em **Configurações**, tela **Rede**, o endereço passa a começar com `https://`. Os exemplos usam `http://localhost:9050`: troque pelo endereço completo mostrado na tela **Servidores**, com protocolo e porta. O endereço `localhost` só serve quando o seu sistema roda na mesma máquina que o TEF IP. Uma falha ao carregar o certificado ou a chave impede a inicialização HTTPS.
 
 ## Verificando a conexão
 
@@ -232,8 +218,9 @@ Use o endpoint `GET /status` para confirmar que o servidor está respondendo:
 
 Com o servidor respondendo, siga para:
 
-1. [Comportamento](comportamento.md): como o servidor lida com operações simultâneas, app em segundo plano e autenticação.
-2. [Transações](api/transaction.md): pagamentos e estornos.
-3. [Vendas](api/sale.md): carrinho com itens e várias formas de pagamento.
-4. [Fila de Ordens](api/card.md): cobranças, impressões e perguntas para o operador executar no terminal.
-5. [Swagger UI](api/swagger.md): explore e teste os endpoints no próprio terminal.
+1. [Primeira venda com cobrança](primeira-venda.md): venda no visor, cobrança e encerramento, do início ao fim.
+2. [Comportamento](comportamento.md): como o servidor lida com operações simultâneas, app em segundo plano e autenticação.
+3. [Transações](api/transaction.md): pagamentos e estornos.
+4. [Vendas](api/sale.md): carrinho com itens e várias formas de pagamento.
+5. [Fila de Ordens](api/card.md): cobranças, impressões e perguntas para o operador executar no terminal.
+6. [Swagger UI](api/swagger.md): explore e teste os endpoints no próprio terminal.

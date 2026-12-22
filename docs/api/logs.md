@@ -34,7 +34,7 @@ Vídeo: outra gravação da mesma consulta. A resposta aparece como uma lista co
   Seu navegador não consegue reproduzir este vídeo.
 </video>
 
-**Query parameters**
+**Parâmetros de consulta**
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
 |-----------|------|-------------|-----------|
@@ -44,7 +44,7 @@ Vídeo: outra gravação da mesma consulta. A resposta aparece como uma lista co
 | `dateTo` | string | Não | Data/hora final em ISO 8601 |
 | `limit` | int | Não | Número máximo de registros lidos |
 | `search` | string | Não | Busca parcial, sem diferenciar maiúsculas, em `message` e `details`. É aplicada depois de `limit`, sobre os registros já lidos |
-| `includeDetails` | string | Não | `false` omite `details` de cada registro. Qualquer outro valor, ou a ausência do parâmetro, inclui |
+| `includeDetails` | string | Não | `false` devolve `details` como `null` em cada registro e faz `search` procurar só em `message`. Qualquer outro valor, ou a ausência do parâmetro, inclui `details` |
 
 **Resposta**
 
@@ -218,7 +218,7 @@ Vídeo: outra gravação da mesma consulta. A resposta aparece como uma lista co
 
 Exporta os logs filtrados como um arquivo ZIP. O arquivo retornado contém `tefip_logs.log` em texto plano.
 
-**Query parameters**
+**Parâmetros de consulta**
 
 Os mesmos filtros de `GET /logs` são aceitos, exceto `search` e `includeDetails`.
 
@@ -309,7 +309,7 @@ Os mesmos filtros de `GET /logs` são aceitos, exceto `search` e `includeDetails
 
 ## GET /logs/stream
 
-Abre uma conexão SSE (Server-Sent Events) e envia um evento para cada log gerado enquanto a conexão estiver aberta. O evento traz o registro no mesmo formato de `GET /logs`.
+Acompanha os logs à medida que são gerados. O servidor mantém a conexão aberta e envia um evento para cada novo registro pelo protocolo SSE (Server-Sent Events). O evento traz o registro no mesmo formato de `GET /logs`.
 
 **Resposta**
 

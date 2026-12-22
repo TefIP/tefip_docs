@@ -22,7 +22,7 @@ Endpoints para monitorar o servidor TEF IP, consultar informações do dispositi
 
 Verifica se o servidor está no ar e retorna o tempo de atividade do aplicativo.
 
-`GET /status` não é uma rota pública. Exige o mesmo Basic Auth das demais rotas e, sem ele, responde `401`. As rotas públicas estão em [Autenticação da API](../comportamento.md#autenticacao-da-api).
+`GET /status` não é uma rota pública: segue a autenticação configurada no terminal. Com usuário e senha definidos, a chamada sem as credenciais corretas responde `401`. Com os dois vazios, o terminal aceita a chamada sem autenticação, por isso um `200` não comprova que a senha do seu sistema está correta. As rotas públicas estão em [Autenticação da API](../comportamento.md#autenticacao-da-api).
 
 **Resposta**
 

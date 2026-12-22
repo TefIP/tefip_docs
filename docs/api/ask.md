@@ -420,7 +420,7 @@ Exibe todas as perguntas em uma única tela (título `Preencha o formulário`). 
 !!! tip "IDs automáticos"
     Se todas as perguntas tiverem `id` igual a `0` (ou omitido), o TEF IP numera as perguntas na ordem de envio (0, 1, 2...). Para usar IDs próprios, cada pergunta precisa de um `id` único; IDs repetidos retornam `400`.
 
-Vídeo: formulário completo. A tela reúne lista, botões, CPF, e-mail e valor. O operador responde a lista e os botões, finaliza e vê a mensagem de sucesso. O corpo da resposta fica fora do quadro.
+Vídeo: o operador responde a um formulário com lista, botões, CPF, e-mail e valor, confirma e vê a mensagem de sucesso. O corpo da resposta HTTP fica fora da gravação.
 
 <video controls preload="metadata" playsinline width="100%">
   <source src="../../assets/videos/perguntas-visao-geral.mp4" type="video/mp4">

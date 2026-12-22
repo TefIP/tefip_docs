@@ -3,7 +3,7 @@
 ## Configurações necessárias no DJMonitor
 
 1. **Liberação de módulo**: Solicite ao setor financeiro a liberação do módulo TEF IP para o cliente em questão;
-2. **Forma de aprovação**: Altere a forma de aprovação para TEF IP nas formas de pagamentos que serão utilizadas juntamente com o TEF IP conforme print abaixo:
+2. **Forma de aprovação**: no DJMonitor, selecione TEF IP como forma de aprovação em cada forma de pagamento que usará a integração, conforme o print abaixo:
 
 !!! warning "Atenção"
     Para a forma de pagamento PIX, configure “tipo pagto: 17 - dinâmico” e preencha o campo “CNPJ da instituição do pagamento”.

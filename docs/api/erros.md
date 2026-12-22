@@ -26,16 +26,23 @@ Variações:
 | `200` | OK | A operação foi processada com sucesso. |
 | `201` | Created | Ordem criada na fila (`POST /card`). |
 | `204` | No Content | Resposta ao preflight de CORS (`OPTIONS`). |
-| `400` | Bad Request | O corpo da requisição (JSON, XML ou binário) é inválido, faltam campos obrigatórios, um valor está fora das regras (como `amount` em `POST /transaction`), o corpo em `/card` passa de 1 MiB ou o cabeçalho `X-Caller-Name` é inválido. |
+| `400` | Bad Request | O corpo da requisição (JSON, XML ou binário) é inválido, um valor está fora das regras (como `amount` em `POST /transaction`), o corpo em `/card` passa de 1 MiB ou o cabeçalho `X-Caller-Name` é inválido. Um campo ausente ou com tipo errado pode responder `500` em vez de `400`, conforme a rota. |
 | `401` | Unauthorized | As credenciais de Basic Auth estão ausentes ou incorretas. |
 | `403` | Forbidden | A adquirente recusou o pagamento ou o estorno, o `referenceId` de `POST /transaction` já está registrado no terminal (`ReferenceId já existe`) ou `/restart` foi chamado fora de Android e iOS. |
 | `404` | Not Found | Recurso inexistente: venda, item, pagamento, desconto ou acréscimo não encontrado, nenhuma pergunta ativa em `/ask/cancel`, ordem da fila não encontrada, transação não encontrada em `GET /transaction/{referenceId}` ou `POST /transaction/{referenceId}/reversal`, ou transação alvo de um estorno na fila não encontrada. |
-| `409` | Conflict | A operação conflita com o estado atual. Por exemplo: iniciar venda com outra aberta, reutilizar o `referenceId` de uma ordem da fila com outro corpo, criar uma ordem com o terminal não ativado, estorno na fila com referência de transação ambígua, cancelar uma ordem em execução ou já concluída, concluir uma ordem cancelada. |
+| `409` | Conflict | A operação conflita com o estado atual. Veja os exemplos abaixo da tabela |
 | `499` | Cancelled | Pergunta ou formulário (`/ask`, `/ask/form`) cancelado pelo usuário ou por `/ask/cancel`. |
 | `500` | Internal Error | Erro inesperado no servidor. Em cobrança e estorno, o resultado é desconhecido: não repita sem conferir no terminal ou na adquirente. Verifique os logs do dispositivo. |
 | `501` | Not Implemented | Notificação (`POST /notification` ou ordem `notification` da fila) em uma versão do terminal sem suporte a notificações. |
 | `502` | Bad Gateway | O terminal não conseguiu baixar uma imagem válida da URL informada em `POST /display/image`. |
 | `503` | Service Unavailable | O servidor está ocupado (`isBusy`) ou o aplicativo está em segundo plano (`isActive = false`). |
+
+A API responde `409` nas seguintes situações, entre outras:
+
+- Já há uma venda aberta e o PDV tenta iniciar outra.
+- O PDV tenta criar uma ordem em um terminal não ativado ou reutiliza o `referenceId` de uma ordem com outro corpo.
+- A referência informada em uma ordem de estorno é ambígua.
+- O PDV tenta cancelar uma ordem em execução ou já concluída, ou concluir uma ordem cancelada.
 
 ---
 

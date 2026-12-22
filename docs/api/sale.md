@@ -1,12 +1,12 @@
 # Venda
 
-Endpoints para montar a venda na tela do terminal: abrir a venda, adicionar itens, pagamentos, descontos e acréscimos, e finalizar ou cancelar. A venda só mostra ao cliente o que está sendo vendido. A cobrança é feita à parte, em `POST /transaction`.
+Use `/sale` para mostrar ao cliente os itens, os pagamentos informados, os descontos e os acréscimos da venda. Abra a venda, atualize os dados e finalize ou cancele. Para cobrar, use `POST /transaction`.
 
 !!! warning "Autenticação"
     Use as credenciais configuradas no TEF IP. Veja [Autenticação da API](../comportamento.md#autenticacao-da-api).
 
 !!! info "Fluxo de venda"
-    Inicie a venda, adicione itens e pagamentos e, no fim, finalize ou cancele. Apenas uma venda pode estar ativa por vez.
+    Inicie a venda, adicione itens e pagamentos e, no fim, finalize ou cancele. Apenas uma venda pode estar ativa por vez. Para o roteiro completo com a cobrança, veja [Primeira venda com cobrança](../primeira-venda.md).
 
 ---
 

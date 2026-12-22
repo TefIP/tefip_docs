@@ -230,6 +230,7 @@ mkdocs.yml
 docs/
   index.md
   getting-started.md
+  primeira-venda.md
   comportamento.md
   emulator.md
   sdks.md

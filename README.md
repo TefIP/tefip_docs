@@ -15,6 +15,7 @@ Site de documentação pública da API do [TEF IP](https://github.com/TefIP), um
 |--------|-----------|
 | [Início](https://tefip.github.io/tefip_docs/) | Visão geral do TEF IP e como ele funciona |
 | [Primeiros passos](https://tefip.github.io/tefip_docs/getting-started/) | Instalação, ativação e primeira requisição |
+| [Primeira venda com cobrança](https://tefip.github.io/tefip_docs/primeira-venda/) | Venda no visor, cobrança e encerramento, do início ao fim |
 | [Emulador](https://tefip.github.io/tefip_docs/emulator/) | Build com emulador para testes sem terminal físico |
 | [Comportamento](https://tefip.github.io/tefip_docs/comportamento/) | Servidor ocupado, app em segundo plano, autenticação e comunicação remota |
 | [API: Erros](https://tefip.github.io/tefip_docs/api/erros/) | Códigos HTTP e formato das respostas de erro |
@@ -78,6 +79,7 @@ mkdocs.yml                  configuração do MkDocs Material
 docs/
   index.md                  página inicial
   getting-started.md        instalação, ativação e primeira requisição
+  primeira-venda.md         roteiro da primeira venda com cobrança
   emulator.md               emulador para testes sem hardware
   comportamento.md          regras do servidor (ocupado, segundo plano, autenticação, relay)
   sdks.md                   visão geral dos SDKs

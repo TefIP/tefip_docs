@@ -4,16 +4,16 @@ O TEF IP é distribuído em um build para cada adquirente e modelo de terminal. 
 
 ---
 
-## Versões Disponíveis
+## Aplicativos exigidos por versão { #versoes-disponiveis }
 
-Dependências conhecidas de app do adquirente no terminal. Para os demais builds, confirme com o suporte:
+A tabela lista os aplicativos do adquirente exigidos no terminal. Para as demais versões, confirme com o suporte.
 
-| Adquirente | Hardware Alvo | Dependências Externas |
+| Adquirente ou versão | Terminal ou plataforma | Aplicativo exigido |
 |------------|---------------|-----------------------|
 | Stone | SmartPOS | App "Stone SDK" |
 | Rede | SmartPOS | App "Pagamento Rede" |
 | Getnet | SmartPOS | App "Global Payments" |
-| Emulador | Windows / Android | Nenhuma |
+| Emulador | Windows ou Android | Nenhum |
 
 
 ## SDK Dart

@@ -174,7 +174,7 @@ Qualquer cliente HTTP funciona. Exemplo de um PIX de R$ 50,00:
 
 ## Adquirentes suportados
 
-Cada build do TEF IP é compilado para um adquirente e um modelo de terminal. A API é a mesma em todos: seu PDV não muda ao trocar de adquirente ou de maquininha.
+Cada build do TEF IP é compilado para um adquirente e um modelo de terminal. A API é a mesma em todos: seu PDV não muda ao trocar de adquirente ou de terminal.
 
 | Adquirente | Terminais |
 |------------|-----------|

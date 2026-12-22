@@ -1,6 +1,6 @@
 # Emulador
 
-O build com emulador simula o hardware do adquirente, sem terminal físico. Use-o para desenvolver e testar a integração com o TEF IP.
+Use a versão do TEF IP com emulador para desenvolver e testar a integração sem um terminal de pagamento. O emulador simula o equipamento que processa os pagamentos.
 
 !!! warning "Não usar em produção"
     O build com emulador é destinado a desenvolvimento e testes. Para uso em produção, utilize o app distribuído pelo seu adquirente no terminal Android correspondente (veja os [adquirentes suportados](index.md#adquirentes-suportados)).
@@ -49,15 +49,13 @@ O TEF IP no Windows é um aplicativo comum: não é instalado como serviço e n�
 
 ## Ativação
 
-Antes de usar a API, ative o terminal no app, como descrito em [Ativando o terminal](getting-started.md#ativando-o-terminal). No Windows, a ativação é só pelo código; a leitura de QR Code existe apenas no Android. Enquanto o terminal não estiver ativado, o servidor fica parado.
-
-A seção [Ativando o terminal](getting-started.md#ativando-o-terminal) tem vídeos da primeira abertura, do cadastro no painel e da digitação do código.
+Ative o terminal no TEF IP antes de usar a API. No Windows, digite o código de ativação. No Android, você também pode ler o QR Code. O servidor fica parado até a ativação. Veja as instruções e os vídeos em [Ativando o terminal](getting-started.md#ativando-o-terminal).
 
 ---
 
 ## Resultado das transações
 
-No emulador, cobranças e estornos não passam por adquirente: o resultado vem da configuração em **Configurações**, tela **Pagamento**.
+No emulador, cobranças e estornos não passam por adquirente: o resultado vem da configuração em **Configurações**, tela **Emulador**.
 
 | Opção | Valores | Padrão |
 |-------|---------|--------|
@@ -76,6 +74,16 @@ A cada cobrança ou estorno, o app abre a tela **Simulador** com a operação (P
 - **Aprovar em N s**: aprova depois do atraso configurado.
 
 Voltar da tela cancela a operação. Se a tela não puder ser aberta, a operação também é cancelada.
+
+### Testar uma resposta perdida
+
+Use o simulador para conferir como o seu sistema reage quando a resposta da cobrança não chega:
+
+1. Envie `POST /transaction` com um `referenceId` anotado no seu sistema e um tempo limite menor que o **Atraso da aprovação**.
+2. No simulador, escolha **Aprovar em N s**.
+3. Quando o seu cliente desistir, mantenha o pedido pendente. Desistir não cancela a operação no terminal.
+4. Depois do atraso, consulte `GET /transaction/{referenceId}` e confira o valor, o tipo e `transactionStatus` igual a `paid`.
+5. Confirme que o seu sistema conclui o pedido sem enviar outra cobrança.
 
 ### Aprovar, Recusar ou Erro do SDK sempre
 
@@ -100,4 +108,4 @@ Em `POST /transaction` e `POST /transaction/{referenceId}/reversal`, toda recusa
 - [Referência da API: Status](api/status.md): monitore e reinicie o servidor remotamente.
 
 !!! tip "Validação rápida"
-    Depois da instalação, valide o emulador com `GET /status` em `http://localhost:9050/status` usando Basic Auth. Para investigar o comportamento interno, consulte também [Logs](api/logs.md).
+    Depois da instalação, valide o emulador com `GET /status` usando Basic Auth, no endereço mostrado na tela **Servidores**. No Windows, o endereço é `http://localhost:9050/status` quando a porta `9050` está livre. Para investigar o comportamento interno, consulte também [Logs](api/logs.md).

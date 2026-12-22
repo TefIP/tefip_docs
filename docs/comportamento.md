@@ -32,7 +32,7 @@ Para consultar ou estornar uma transação depois, você precisa de um identific
 
 Use uma referência única do seu sistema, como o número do pedido ou o UUID da venda. O TEF IP registra essa referência no histórico. Se o PDV omitir o campo, o TEF IP usa o NSU da adquirente ou gera um UUID quando o NSU está vazio ou ausente. O histórico em `GET /transaction` expõe a referência registrada.
 
-Um `referenceId` já registrado é recusado antes de chamar a adquirente: a resposta é `403` com `{"message": "ReferenceId já existe"}`.
+Um `referenceId` já registrado é recusado antes de chamar a adquirente: a resposta é `403` com `{"message": "ReferenceId já existe"}`. A recusa só vale para referências gravadas no histórico. Se a cobrança foi aprovada e a gravação falhou, a mesma referência é aceita de novo; veja [Resultado desconhecido](sdks.md#resultado-desconhecido).
 
 ---
 
@@ -103,7 +103,7 @@ Use `GET /info` e confira o campo `isBusy`. Se for `true`, aguarde antes de envi
 
 ## App em segundo plano
 
-Nas cobranças e nos estornos enviados pelo PDV à API direta, o TEF IP aguarda até **15 segundos** pelo retorno ao primeiro plano. Essa espera só ocorre no Android; no Windows o app é sempre tratado como em primeiro plano. Quando o operador inicia um pagamento manual ou um estorno pela tela da maquininha, a operação usa o mesmo bloqueio de pagamento e segue sem essa espera.
+Nas cobranças e nos estornos enviados pelo PDV à API direta, o TEF IP aguarda até **15 segundos** pelo retorno ao primeiro plano. Essa espera só ocorre no Android; no Windows o app é sempre tratado como em primeiro plano. Quando o operador inicia um pagamento manual ou um estorno pela tela do terminal, a operação usa o mesmo bloqueio de pagamento e segue sem essa espera.
 
 **O que acontece:**
 
@@ -155,12 +155,15 @@ Com credenciais configuradas, requisições às demais rotas recebem `401` se a 
 
 ## Comunicação remota
 
-Um sistema na nuvem não alcança o terminal na rede da loja. Para esse caso, o TEF IP pode receber comandos pela internet através de um relay.
+Um sistema na nuvem não alcança o terminal na rede da loja. Para receber requisições desse sistema, o TEF IP pode usar um servidor intermediário, chamado relay, que as encaminha pela internet ao terminal.
 
 - A tela **Comunicação remota** só aparece em **Configurações** nos builds com endereço de relay configurado.
 - A opção **Permitir comandos pela internet** exige usuário e senha da API definidos pelo painel TEF IP. Sem eles, o app mostra "Defina usuário e senha da API no painel para usar a comunicação remota".
 - A tela mostra o **Endereço para o PDV**, no formato `<relay>/t/<código do terminal>`. O PDV chama `<relay>/t/<código do terminal>/<rota>` (por exemplo, `.../transaction`) com o mesmo Basic Auth da API.
 - O comando passa pelo mesmo processamento da rede local: o `503` de [servidor ocupado](#servidor-ocupado) e de [app em segundo plano](#app-em-segundo-plano) continua valendo.
+
+!!! warning "Resposta perdida pelo relay"
+    O relay tem um prazo para devolver a resposta ao PDV. Se o prazo vencer depois que o terminal começou a executar o comando, o terminal continua a operação e pode aprovar a cobrança ou o estorno, mas a resposta não chega ao PDV. Trate como [resultado desconhecido](sdks.md#resultado-desconhecido): aguarde o terminal ficar livre, consulte a referência original e não repita a cobrança nem o estorno automaticamente.
 
 Os vídeos abaixo usam credenciais e identificadores fictícios. O estado **Conectado** é simulado na gravação e não representa uma conexão ativa com o relay.
 
@@ -175,7 +178,7 @@ No detalhe do terminal, abra **Configuração deste terminal** e informe usuári
 
 ### Ativar no terminal
 
-Depois de cadastrar as credenciais no painel, abra **Configurações → Comunicação remota** no TEF IP e habilite **Permitir comandos pela internet**. Use no PDV o endereço exibido nessa tela.
+Depois de cadastrar o usuário e a senha da API no painel, abra **Configurações** no TEF IP e toque em **Comunicação remota**. Ative **Permitir comandos pela internet** e use no PDV o endereço exibido nessa tela.
 
 <video controls preload="metadata" playsinline width="100%">
   <source src="../assets/videos/relay-ativar-no-terminal.mp4" type="video/mp4">
@@ -192,8 +195,8 @@ Por padrão, o middleware CORS aceita requisições de qualquer origem.
 
 - **Origens permitidas:** todas
 - **Métodos permitidos:** `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS`, `PATCH`
-- **Headers permitidos:** qualquer
-- **Preflight (`OPTIONS`)** recebe `204 No Content` ao chegar ao CORS. A autenticação vem antes e pode devolver `401` em um preflight sem credenciais.
+- **Cabeçalhos permitidos:** qualquer
+- **Preflight (`OPTIONS`)** recebe `204 No Content` ao chegar ao CORS. A autenticação vem antes: com usuário e senha configurados, o navegador envia o `OPTIONS` sem credenciais, recebe `401` e a chamada direta de outra origem falha.
 
 ---
 
@@ -215,7 +218,7 @@ Vídeo: uma ordem de pagamento é enviada, cobrada no simulador e consultada. A 
 Em [`POST /card`](api/card.md), o corpo HTTP de qualquer requisição em `/card` tem limite de **1 MiB**.
 
 - **`print_image`:** `payload.image` recebe a imagem em base64, enviada à impressora como foi recebida. A ordem só confere que o valor é base64 válido e não vazio; o único limite de tamanho é o do corpo.
-- **`display_image`:** `payload.image` recebe uma URL http(s) ou a imagem em base64, em qualquer formato que o terminal consiga ler. A ordem guarda o valor como foi enviado e só valida o formato (valor fora do formato: `400`). Com URL, o terminal baixa a imagem quando o operador executa a ordem, com limite de **20 MiB**, **15 segundos** e área de até **8192 × 8192 pixels**. Se o download falhar, a ordem termina com falha.
+- **`display_image`:** `payload.image` recebe uma URL http(s) ou a imagem em base64, em qualquer formato que o terminal consiga ler. A ordem guarda o valor como foi enviado e só valida o formato (valor fora do formato: `400`). Com URL, o terminal baixa a imagem quando o operador executa a ordem, com limite de **20 MiB**, **15 segundos** e área de até **67.108.864 pixels** no total (largura multiplicada pela altura). Se o download falhar, a ordem termina com falha.
 
 Os mesmos limites de download valem para [`POST /display/image`](api/display.md) com URL, que responde `502` quando o download falha.
 

@@ -38,7 +38,7 @@ Guarde o `referenceId`, o valor e a modalidade junto ao pedido antes de enviar a
 
 Se a consulta falhar, responder `404` ou mostrar um estado inconclusivo, mantenha o pedido pendente e confirme no terminal ou na adquirente. O terminal grava a transação depois da resposta da adquirente. Nunca repita a cobrança ou o estorno automaticamente.
 
-Use sempre um `referenceId` novo por cobrança e guarde-o junto do pedido antes de cobrar. O terminal recusa uma segunda cobrança com o mesmo `referenceId`.
+Use um `referenceId` novo para cada cobrança e guarde-o junto do pedido antes de cobrar. O terminal recusa com `403` um `referenceId` que já está gravado no histórico. Essa proteção não cobre uma cobrança que a adquirente aprovou e o terminal não conseguiu gravar: repetir a chamada nesse caso cobra o cliente de novo.
 
 ---
 

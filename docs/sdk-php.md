@@ -50,6 +50,8 @@ $status = $tefip->status->get();
 Os exemplos a seguir usam o cliente da seção Configuração. No PDV, guarde o `referenceId`, o valor e a modalidade junto ao pedido antes de enviar a cobrança.
 
 ```php
+<?php
+
 use TefIP\Enum\TransactionType;
 use TefIP\Exception\RequestException;
 use TefIP\Exception\UnexpectedResponseException;
@@ -75,11 +77,13 @@ try {
 !!! warning "Resposta sem a transação"
     A versão 1.0.0 retorna normalmente, com `nsu` nulo, quando a resposta de sucesso é um JSON sem os dados da transação, como `{}`. Se `$payment->nsu` vier nulo, não considere a cobrança ou o estorno confirmados antes de consultar `GET /transaction/{referenceId}`.
 
-Se a consulta retornar uma transação, confira o valor, a modalidade e o estado antes de atualizar o pedido. Se a consulta falhar ou retornar `404`, mantenha o pedido pendente de conferência no terminal ou na adquirente. Nunca reenvie a cobrança automaticamente. Veja [Resultado desconhecido](sdks.md#resultado-desconhecido).
+Se a cobrança ficar sem confirmação, siga os passos de conferência em [Resultado desconhecido](sdks.md#resultado-desconhecido) antes de atualizar o pedido. Nunca reenvie a cobrança automaticamente.
 
 Execute o estorno separadamente, quando solicitado para uma cobrança aprovada. Se o resultado do estorno ficar desconhecido, consulte a mesma referência e verifique se o estado confirma o cancelamento.
 
 ```php
+<?php
+
 $tefip->reversal->post('PEDIDO-1001', callerName: 'Gerente');
 ```
 
@@ -90,6 +94,8 @@ $tefip->reversal->post('PEDIDO-1001', callerName: 'Gerente');
 Crie uma ordem e consulte-a pela mesma referência. A cobrança acontece quando o operador executa a ordem no terminal. Veja [Fila de Ordens](api/card.md).
 
 ```php
+<?php
+
 use TefIP\Model\Card\CardRequest;
 
 $orderId = 'ORDEM-1001';
@@ -105,6 +111,8 @@ echo $order->status->value;
 Abra a venda, adicione um item, leia o resumo e finalize. A venda atualiza o visor. Para cobrar, use o recurso de transações. Veja [Venda](api/sale.md).
 
 ```php
+<?php
+
 use TefIP\Model\Sale\SaleClosingOptions;
 use TefIP\Model\Sale\SaleData;
 use TefIP\Model\Sale\SaleItem;
@@ -124,6 +132,8 @@ $tefip->saleFinalize->post(new SaleClosingOptions(message: 'Obrigado!'));
 Envie duas linhas de texto ao terminal. Para formatos como imagem, DANFE e ACBr, veja [Impressão](api/print.md).
 
 ```php
+<?php
+
 $tefip->printText->post([
     ['line' => ['content' => 'Pedido 1001']],
     ['line' => ['content' => 'Café: 2 unidades']],

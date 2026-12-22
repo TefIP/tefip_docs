@@ -1,18 +1,18 @@
 # Resolução de Problemas
 
-Situações comuns na instalação e na operação do TEF IP.
+Use este guia para verificar a conexão entre o PDV e o TEF IP, identificar mensagens de erro e reunir logs para o suporte. A página também explica quando reiniciar o aplicativo.
 
 ---
 
-## Checklist de Conectividade
+## Verifique a conexão com o PDV
 
-Se o PDV não conseguir se comunicar com o TEF IP, verifique:
+Se o PDV não conseguir se comunicar com o TEF IP, siga estes passos.
 
-1.  **Rede:** o terminal de pagamento e o computador do PDV estão na mesma rede (Wi-Fi ou cabo)?
-2.  **IP e porta:** o endereço configurado no PDV é o mesmo que aparece na tela **Servidores** do app? Se a porta `9050` estiver ocupada, o TEF IP usa outra porta livre.
-3.  **Ativação:** o terminal está ativado? Sem ativação, o servidor fica parado.
-4.  **Basic Auth:** o usuário e a senha configurados no seu sistema são os mesmos de **Configurações**, tela **API**?
-5.  **Firewall:** no Windows, a porta usada pelo TEF IP está liberada para conexões de entrada?
+1. Confirme que o terminal de pagamento e o computador do PDV estão na mesma rede, por Wi-Fi ou cabo.
+2. Compare o endereço e a porta configurados no PDV com os da tela **Servidores** do TEF IP. Se a porta `9050` estiver ocupada, o TEF IP usa outra porta livre.
+3. Confirme que o terminal está ativado. Sem ativação, o servidor fica parado.
+4. Compare o usuário e a senha da API no PDV com os de **Configurações**, tela **API**.
+5. No Windows, confira se o firewall permite conexões de entrada na porta usada pelo TEF IP.
 
 ---
 
@@ -29,6 +29,7 @@ Mensagem: `Aplicativo em segundo plano. Abra o app para concluir o pagamento.`
 
 *   **Causa:** o app TEF IP estava minimizado e não voltou ao primeiro plano em 15 segundos. No estorno, a mensagem termina com "concluir o estorno".
 *   **Solução:** abra o app TEF IP no terminal e reenvie. Veja [App em segundo plano](../comportamento.md#app-em-segundo-plano).
+*   **Atenção:** o reenvio vale só para a resposta `503` com essa mensagem. Se a resposta se perdeu ou o relay não devolveu o resultado, não reenvie a cobrança nem o estorno: trate como [resultado desconhecido](../sdks.md#resultado-desconhecido).
 
 ---
 

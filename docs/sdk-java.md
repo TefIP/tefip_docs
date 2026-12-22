@@ -110,7 +110,7 @@ try {
 }
 ```
 
-Se a consulta retornar uma transação, confira o valor, a modalidade e o estado antes de atualizar o pedido. Se a consulta falhar ou retornar `404`, mantenha o pedido pendente de conferência no terminal ou na adquirente. Nunca reenvie a cobrança automaticamente. Veja [Resultado desconhecido](sdks.md#resultado-desconhecido).
+Se a cobrança ficar sem confirmação, siga os passos de conferência em [Resultado desconhecido](sdks.md#resultado-desconhecido) antes de atualizar o pedido. Nunca reenvie a cobrança automaticamente.
 
 Execute o estorno separadamente, quando solicitado para uma cobrança aprovada. Se o resultado do estorno ficar desconhecido, consulte a mesma referência e verifique se o estado confirma o cancelamento.
 

@@ -62,7 +62,7 @@ Com URL, o terminal baixa a imagem antes de abrir a tela:
 
 - tamanho máximo de 20 MiB;
 - no máximo 15 segundos de download;
-- até 8192 × 8192 pixels (largura vezes altura);
+- até 67.108.864 pixels no total (largura multiplicada pela altura);
 - até 3 redirecionamentos.
 
 Qualquer formato de imagem que o terminal consiga ler é aceito (PNG, JPG, GIF, WebP, BMP). Se o servidor da URL não responder `200`, passar do limite de tamanho ou de tempo, ou devolver algo que não seja imagem, a resposta é `502` e nenhuma tela é aberta. Se outro comando de display (imagem, texto, carrossel ou `clear`) ou a finalização ou o cancelamento de uma venda acontecer durante o download, a imagem baixada é descartada e a resposta é `500`.
