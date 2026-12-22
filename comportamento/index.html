@@ -645,10 +645,60 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#comunicacao-remota" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comunicação remota
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Comunicação remota">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configurar-no-painel-tef-ip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configurar no painel TEF IP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ativar-no-terminal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ativar no terminal
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cors" class="md-nav__link">
     <span class="md-ellipsis">
       
         CORS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fila-de-ordens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fila de ordens
       
     </span>
   </a>
@@ -1210,7 +1260,7 @@
   <span class="md-ellipsis">
     
   
-    Dart (Oficial)
+    Dart
   
 
     
@@ -1287,6 +1337,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../sdk-csharp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C#
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sdk-java/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../sdk-ruby/" class="md-nav__link">
         
   
@@ -1294,7 +1400,7 @@
   <span class="md-ellipsis">
     
   
-    Ruby
+    Ruby (HTTP)
   
 
     
@@ -1556,10 +1662,60 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#comunicacao-remota" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comunicação remota
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Comunicação remota">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configurar-no-painel-tef-ip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configurar no painel TEF IP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ativar-no-terminal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ativar no terminal
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cors" class="md-nav__link">
     <span class="md-ellipsis">
       
         CORS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fila-de-ordens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fila de ordens
       
     </span>
   </a>
@@ -1606,15 +1762,15 @@
 
 
 <h1 id="comportamento-do-servidor">Comportamento do Servidor</h1>
-<p>Esta página descreve como o TEF IP se comporta em situações que afetam diretamente a sua integração. Leia antes de implementar os endpoints — as decisões aqui (especialmente sobre <code>referenceId</code> e o comportamento de servidor ocupado) determinam se sua integração vai funcionar corretamente em produção.</p>
+<p>Esta página descreve como o TEF IP se comporta em situações que afetam a sua integração. Leia antes de implementar os endpoints, principalmente as seções sobre <code>referenceId</code> e servidor ocupado.</p>
 <div class="admonition danger">
 <p class="admonition-title">Leitura obrigatória antes de integrar</p>
 <p>Guarde a referência da transação para consultar ou solicitar estorno e trate o <code>503</code> de servidor ocupado ou app em segundo plano.</p>
 </div>
 <hr />
 <h2 id="fluxo-de-uma-transacao">Fluxo de uma transação</h2>
-<p>Ao enviar um pagamento, o TEF IP repassa o comando ao terminal, que interage diretamente com o portador do cartão ou exibe o QR Code do PIX. A resposta do servidor só chega quando o pagamento é <strong>aprovado, recusado ou cancelado</strong> — o que pode levar vários segundos dependendo da rede e do adquirente.</p>
-<p>Durante esse tempo o servidor fica bloqueado: nenhuma outra operação pode ser enviada até a transação ser concluída.</p>
+<p>Ao enviar um pagamento, o TEF IP repassa o comando ao terminal, que interage com o portador do cartão ou exibe o QR Code do PIX. A resposta só chega quando o pagamento é aprovado, recusado ou cancelado, o que pode levar vários segundos dependendo da rede e do adquirente.</p>
+<p>Durante esse tempo o terminal fica ocupado e recusa as demais operações (veja <a href="#servidor-ocupado">Servidor ocupado</a>).</p>
 <p><strong>Sequência:</strong></p>
 <ol>
 <li>PDV envia <code>POST /transaction</code></li>
@@ -1625,20 +1781,21 @@
 </ol>
 <div class="admonition tip">
 <p class="admonition-title">Tempo de resposta</p>
-<p>Dimensione o timeout do seu cliente HTTP para pelo menos 60 segundos — transações com cartão físico dependem da interação do cliente no terminal.</p>
+<p>Dimensione o timeout do seu cliente HTTP para pelo menos 60 segundos. Transações com cartão físico dependem da interação do cliente no terminal.</p>
 </div>
 <hr />
 <h2 id="identificacao-de-transacoes">Identificação de transações</h2>
-<p>Para consultar ou estornar uma transação depois, você precisa de um <strong>identificador</strong> que ligue o seu sistema ao TEF IP. Esse identificador — chamado de <code>referenceId</code> — é informado pelo PDV no momento do pagamento.</p>
+<p>Para consultar ou estornar uma transação depois, você precisa de um identificador que ligue o seu sistema ao TEF IP: o <code>referenceId</code>, informado pelo PDV no momento do pagamento.</p>
 <p>Use uma referência única do seu sistema, como o número do pedido ou o UUID da venda. O TEF IP registra essa referência no histórico. Se o PDV omitir o campo, o TEF IP usa o NSU da adquirente ou gera um UUID quando o NSU está vazio ou ausente. O histórico em <code>GET /transaction</code> expõe a referência registrada.</p>
+<p>Um <code>referenceId</code> já registrado é recusado antes de chamar a adquirente: a resposta é <code>403</code> com <code>{"message": "ReferenceId já existe"}</code>.</p>
 <hr />
 <h2 id="fluxo-de-uma-venda">Fluxo de uma venda</h2>
-<p>Uma venda é uma <strong>sessão aberta</strong> que agrega itens e formas de pagamento antes de ser consolidada. Apenas uma venda pode estar ativa por vez — tentar abrir uma segunda enquanto há uma em aberto retorna <code>409</code>.</p>
+<p>Uma venda é uma sessão aberta que mostra na tela do terminal os itens, descontos, acréscimos e pagamentos enquanto o PDV monta o pedido. Apenas uma venda pode estar ativa por vez: abrir uma segunda enquanto há uma em aberto retorna <code>409</code>. Finalizar ou cancelar a venda descarta a sessão e mostra a tela de resultado.</p>
 <div class="admonition info">
 <p class="admonition-title">Venda e transação são independentes</p>
-<p>A venda registra <strong>o quê</strong> foi vendido e <strong>como</strong> foi pago — mas não processa o pagamento financeiro. O débito no cartão ou PIX é feito separadamente via <code>POST /transaction</code>.</p>
+<p>A venda só alimenta a tela do terminal: não processa o pagamento e não gera cupom nem documento fiscal. A cobrança no cartão ou PIX é feita separadamente via <code>POST /transaction</code>, e a impressão via <a href="../api/print/"><code>/print</code></a>.</p>
 </div>
-<p>Veja o <a href="../api/sale/">ciclo de vida completo e os endpoints de venda</a></p>
+<p>Veja o <a href="../api/sale/">ciclo de vida completo e os endpoints de venda</a>.</p>
 <hr />
 <h2 id="cancelamento-de-item-vs-exclusao">Cancelamento de item vs. exclusão</h2>
 <p>Ao remover um item de uma venda em aberto, você tem duas opções com comportamentos distintos:</p>
@@ -1652,54 +1809,54 @@
 <tbody>
 <tr>
 <td>Excluir o item</td>
-<td>Item removido permanentemente — não aparece no cupom/NF</td>
+<td>Item removido da venda; some da tela</td>
 </tr>
 <tr>
 <td>Cancelar o item</td>
-<td>Item mantido no histórico como cancelado — consta no cupom/NF com status cancelado</td>
+<td>Item continua na lista da venda, marcado como cancelado, e deixa de contar no subtotal</td>
 </tr>
 </tbody>
 </table>
-<p>Use o cancelamento quando o item precisar aparecer no documento fiscal mesmo sem ser cobrado. Use a exclusão quando o item foi adicionado por engano e não deve constar em nenhum documento.</p>
+<p>Use o cancelamento quando o cliente deve ver que o item foi cancelado. Use a exclusão quando o item foi adicionado por engano.</p>
 <hr />
 <h2 id="coleta-de-dados-no-terminal">Coleta de dados no terminal</h2>
 <p>O TEF IP pode exibir perguntas no display do terminal (CPF, texto livre, listas, e-mail, CEP…) e coletar respostas sem que o PDV precise de tela própria. A conexão HTTP fica aberta até o usuário confirmar ou cancelar.</p>
-<p>Veja os endpoints e tipos de campo disponíveis em <a href="../api/ask/">Perguntas (Ask)</a></p>
+<p>Veja os endpoints e tipos de campo disponíveis em <a href="../api/ask/">Perguntas (Ask)</a>.</p>
 <hr />
 <h2 id="servidor-ocupado">Servidor ocupado</h2>
-<p>O TEF IP processa <strong>uma operação por vez</strong>. Enquanto um pagamento, estorno ou impressão está em andamento, o servidor recusa novas operações.</p>
-<p><strong>Operações que bloqueiam o servidor:</strong></p>
+<p>O TEF IP executa uma operação por vez. Enquanto uma delas está em andamento, o servidor recusa novas requisições.</p>
+<p><strong>Operações que ocupam o terminal:</strong></p>
 <table>
 <thead>
 <tr>
-<th>Endpoint</th>
+<th>Origem</th>
 <th>Operação</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>POST /transaction</code></td>
-<td>Pagamento em processamento</td>
+<td>Pagamento</td>
 </tr>
 <tr>
 <td><code>POST /transaction/{referenceId}/reversal</code></td>
-<td>Estorno em processamento</td>
+<td>Estorno</td>
 </tr>
 <tr>
-<td><code>POST /print/image</code></td>
-<td>Impressão de imagem em andamento</td>
+<td><code>POST /print/image</code>, <code>/print/text</code>, <code>/print/xml</code>, <code>/print/acbr</code></td>
+<td>Impressão</td>
 </tr>
 <tr>
-<td><code>POST /print/text</code></td>
-<td>Impressão de texto em andamento</td>
+<td>Ordens da <a href="../api/card/">fila</a> executadas pelo operador</td>
+<td>Cobrança, estorno ou impressão</td>
 </tr>
 <tr>
-<td><code>POST /print/xml</code></td>
-<td>Impressão de XML em andamento</td>
+<td>Tela do terminal</td>
+<td>Pagamento manual, cancelamento pelo histórico de transações, gravação das Configurações, desvinculação do terminal</td>
 </tr>
 <tr>
-<td><code>POST /print/acbr</code></td>
-<td>Impressão de conteúdo ACBR em andamento</td>
+<td>Painel TEF IP</td>
+<td>Aplicação de uma configuração enviada pelo painel</td>
 </tr>
 </tbody>
 </table>
@@ -1710,34 +1867,36 @@
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">}</span>
 </code></pre></div>
 <p><strong>Como verificar se o servidor está livre:</strong></p>
-<p>Use <code>GET /info</code> para consultar o estado atual. Se o servidor estiver ocupado, aguarde antes de enviar uma nova operação.</p>
+<p>Use <code>GET /info</code> e confira o campo <code>isBusy</code>. Se for <code>true</code>, aguarde antes de enviar uma nova operação.</p>
 <div class="admonition tip">
 <p class="admonition-title">Endpoints sempre disponíveis</p>
-<p><code>GET /status</code>, <code>GET /info</code>, <code>POST /restart</code> e as rotas da <a href="../api/card/">fila de ordens</a> (<code>/card</code>) ficam fora do bloqueio HTTP por ocupação. A execução de cobranças da fila continua sujeita ao bloqueio de pagamento.</p>
+<p><code>GET /status</code>, <code>GET /info</code>, <code>POST /restart</code>, as rotas públicas (<code>GET /</code>, <code>GET /docs</code>, <code>GET /openapi.bundle.yaml</code>, <code>GET /logs/viewer</code>) e as rotas da <a href="../api/card/">fila de ordens</a> (<code>/card</code>) ficam fora do bloqueio por ocupação. A execução de cobranças da fila continua sujeita ao bloqueio de pagamento.</p>
 </div>
 <hr />
 <h2 id="app-em-segundo-plano">App em segundo plano</h2>
-<p>Nas cobranças e nos estornos enviados pelo PDV à API direta, o TEF IP aguarda até <strong>15 segundos</strong> pelo retorno ao primeiro plano. Quando o operador inicia um pagamento manual ou um estorno pela tela da maquininha, a operação usa o mesmo bloqueio de pagamento e segue sem essa espera ou uma checagem explícita de primeiro plano antes de chamar a adquirente.</p>
+<p>Nas cobranças e nos estornos enviados pelo PDV à API direta, o TEF IP aguarda até <strong>15 segundos</strong> pelo retorno ao primeiro plano. Essa espera só ocorre no Android; no Windows o app é sempre tratado como em primeiro plano. Quando o operador inicia um pagamento manual ou um estorno pela tela da maquininha, a operação usa o mesmo bloqueio de pagamento e segue sem essa espera.</p>
 <p><strong>O que acontece:</strong></p>
 <ol>
 <li>O PDV envia <code>POST /transaction</code> ou <code>POST /transaction/{referenceId}/reversal</code>.</li>
 <li>O TEF IP detecta que está minimizado e aguarda até 15 s.</li>
 <li>Se o app retornar ao primeiro plano dentro do prazo, a operação prossegue normalmente.</li>
-<li>Se não retornar, o servidor rejeita a requisição:</li>
+<li>Se não retornar, o servidor rejeita a requisição com <code>503</code>:</li>
 </ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">&quot;code&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">503</span><span class="p">,</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">&quot;message&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Aplicativo em segundo plano. Abra o app para concluir o pagamento.&quot;</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">}</span>
 </code></pre></div>
+<p>No estorno, a mensagem é <code>Aplicativo em segundo plano. Abra o app para concluir o estorno.</code></p>
 <p><strong>Como verificar se o app está em primeiro plano:</strong></p>
-<p>Use <code>GET /info</code> para consultar o estado atual do aplicativo.</p>
+<p>Use <code>GET /info</code> e confira o campo <code>isActive</code>.</p>
 <hr />
 <h2 id="notificacoes-ao-operador">Notificações ao operador</h2>
-<p>No Android, determinados comandos do PDV acionam o despertar da tela. Se o fluxo precisar exibir um alerta para o operador, use <a href="../api/notification/"><code>POST /notification</code></a> nos terminais com suporte a notificações.</p>
+<p>No Android, requisições em <code>/sale</code>, <code>/display</code>, <code>/ask</code>, <code>/print</code>, <code>/notification</code> e <code>/transaction</code>, e requisições <code>POST</code> em <code>/card</code>, acendem a tela do terminal. As consultas e cancelamentos da fila (<code>GET</code> e <code>DELETE</code> em <code>/card</code>) não acendem. Se o fluxo precisar exibir um alerta para o operador, use <a href="../api/notification/"><code>POST /notification</code></a> nos terminais com suporte a notificações.</p>
 <hr />
 <h2 id="autenticacao-da-api">Autenticação da API</h2>
-<p>Use as credenciais de <strong>Configurações → API</strong> nas rotas protegidas. As rotas públicas são as seguintes.</p>
+<p>Use as credenciais definidas no app, em <strong>Configurações</strong>, tela <strong>API</strong> (campos <strong>Usuário da API</strong> e <strong>Senha da API</strong>). Quando o painel TEF IP define esses valores, os campos ficam bloqueados no app com o aviso "Gerenciado pelo painel".</p>
+<p>As rotas públicas são as seguintes.</p>
 <table>
 <thead>
 <tr>
@@ -1764,8 +1923,36 @@
 </tr>
 </tbody>
 </table>
-<p>Com credenciais configuradas, requisições às demais rotas recebem <code>401</code> se a autenticação estiver ausente ou inválida.
-Se o usuário e a senha estiverem ambos vazios, o servidor local permite requisições sem autenticação. Configure os dois antes de disponibilizar o terminal na rede.</p>
+<p>Com credenciais configuradas, requisições às demais rotas recebem <code>401</code> se a autenticação estiver ausente ou inválida. Se só um dos dois campos estiver preenchido, toda rota protegida responde <code>401</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Sem credenciais, a API fica aberta</p>
+<p>Usuário e senha vêm vazios em uma instalação nova. Com os dois vazios, o servidor local aceita requisições sem autenticação. Configure os dois antes de disponibilizar o terminal na rede.</p>
+</div>
+<hr />
+<h2 id="comunicacao-remota">Comunicação remota</h2>
+<p>Um sistema na nuvem não alcança o terminal na rede da loja. Para esse caso, o TEF IP pode receber comandos pela internet através de um relay.</p>
+<ul>
+<li>A tela <strong>Comunicação remota</strong> só aparece em <strong>Configurações</strong> nos builds com endereço de relay configurado.</li>
+<li>A opção <strong>Permitir comandos pela internet</strong> exige usuário e senha da API definidos pelo painel TEF IP. Sem eles, o app mostra "Defina usuário e senha da API no painel para usar a comunicação remota".</li>
+<li>A tela mostra o <strong>Endereço para o PDV</strong>, no formato <code>&lt;relay&gt;/t/&lt;código do terminal&gt;</code>. O PDV chama <code>&lt;relay&gt;/t/&lt;código do terminal&gt;/&lt;rota&gt;</code> (por exemplo, <code>.../transaction</code>) com o mesmo Basic Auth da API.</li>
+<li>O comando passa pelo mesmo processamento da rede local: o <code>503</code> de <a href="#servidor-ocupado">servidor ocupado</a> e de <a href="#app-em-segundo-plano">app em segundo plano</a> continua valendo.</li>
+</ul>
+<p>Os vídeos abaixo usam credenciais e identificadores fictícios. O estado <strong>Conectado</strong> é simulado na gravação e não representa uma conexão ativa com o relay.</p>
+<h3 id="configurar-no-painel-tef-ip">Configurar no painel TEF IP</h3>
+<p>No detalhe do terminal, abra <strong>Configuração deste terminal</strong> e informe usuário e senha em <strong>API</strong>. A senha é exibida como segredo.</p>
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../assets/videos/relay-configurar-credenciais-no-painel.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+<h3 id="ativar-no-terminal">Ativar no terminal</h3>
+<p>Depois de cadastrar as credenciais no painel, abra <strong>Configurações → Comunicação remota</strong> no TEF IP e habilite <strong>Permitir comandos pela internet</strong>. Use no PDV o endereço exibido nessa tela.</p>
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../assets/videos/relay-ativar-no-terminal.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+<p>Veja também <a href="../sdks/">SDKs</a> para usar o endereço do relay como URL base.</p>
 <hr />
 <h2 id="cors">CORS</h2>
 <p>Por padrão, o middleware CORS aceita requisições de qualquer origem.</p>
@@ -1776,14 +1963,24 @@ Se o usuário e a senha estiverem ambos vazios, o servidor local permite requisi
 <li><strong>Preflight (<code>OPTIONS</code>)</strong> recebe <code>204 No Content</code> ao chegar ao CORS. A autenticação vem antes e pode devolver <code>401</code> em um preflight sem credenciais.</li>
 </ul>
 <hr />
+<h2 id="fila-de-ordens">Fila de ordens</h2>
+<p>O PDV cria ordens com <code>POST /card</code> e o operador as executa na tela inicial do terminal. Os demais vídeos da fila estão em <a href="../api/card/">Fila de Ordens</a>.</p>
+<p>Vídeo: uma ordem de pagamento é enviada, cobrada no simulador e consultada. A gravação não representa uma cobrança real, e o PDV de demonstração mostra só parte dos campos das respostas.</p>
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../assets/videos/fila-de-comandos-pagamento-e-consulta.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+<hr />
 <h2 id="imagens-na-fila-de-ordens">Imagens na fila de ordens</h2>
 <p>Em <a href="../api/card/"><code>POST /card</code></a>, o corpo HTTP de qualquer requisição em <code>/card</code> tem limite de <strong>1 MiB</strong>.</p>
 <ul>
 <li><strong><code>print_image</code>:</strong> <code>payload.image</code> recebe a imagem em base64, enviada à impressora como foi recebida. A ordem só confere que o valor é base64 válido e não vazio; o único limite de tamanho é o do corpo.</li>
-<li><strong><code>display_image</code>:</strong> <code>payload.image</code> recebe uma URL http(s) ou a imagem em base64, em qualquer formato que o terminal consiga ler. A ordem guarda o valor como foi enviado e só valida o formato (valor fora do formato: <code>400</code>). Com URL, o terminal baixa a imagem quando o operador executa a ordem — até <strong>20 MiB</strong>, <strong>15 segundos</strong> e <strong>8192 × 8192 pixels</strong> — e, se o download falhar, a ordem termina com falha.</li>
+<li><strong><code>display_image</code>:</strong> <code>payload.image</code> recebe uma URL http(s) ou a imagem em base64, em qualquer formato que o terminal consiga ler. A ordem guarda o valor como foi enviado e só valida o formato (valor fora do formato: <code>400</code>). Com URL, o terminal baixa a imagem quando o operador executa a ordem, com limite de <strong>20 MiB</strong>, <strong>15 segundos</strong> e área de até <strong>8192 × 8192 pixels</strong>. Se o download falhar, a ordem termina com falha.</li>
 </ul>
+<p>Os mesmos limites de download valem para <a href="../api/display/"><code>POST /display/image</code></a> com URL, que responde <code>502</code> quando o download falha.</p>
 <h2 id="respostas-de-erro">Respostas de erro</h2>
-<p>A maioria dos erros retorna <code>{ "code": &lt;status&gt;, "message": "..." }</code>. A falha de Basic Auth responde <code>401</code> com o corpo <code>Unauthorized</code>. Veja a <a href="../api/erros/">Visão Geral de Erros</a> para os códigos HTTP.</p>
+<p>A maioria dos erros retorna <code>{ "code": &lt;status&gt;, "message": "..." }</code>. Recusas de pagamento (<code>403</code>, por exemplo da adquirente ou de <code>referenceId</code> repetido) trazem só <code>{ "message": "..." }</code>. A falha de Basic Auth responde <code>401</code> com o corpo <code>Unauthorized</code>. Veja a <a href="../api/erros/">Visão Geral de Erros</a> para os códigos HTTP.</p>
 
 
 

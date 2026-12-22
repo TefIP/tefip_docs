@@ -1128,7 +1128,7 @@
   <span class="md-ellipsis">
     
   
-    Dart (Oficial)
+    Dart
   
 
     
@@ -1205,6 +1205,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../sdk-csharp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C#
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sdk-java/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../sdk-ruby/" class="md-nav__link">
         
   
@@ -1212,7 +1268,7 @@
   <span class="md-ellipsis">
     
   
-    Ruby
+    Ruby (HTTP)
   
 
     
@@ -1442,44 +1498,51 @@
 
 
 <h1 id="swagger-openapi">Swagger / OpenAPI</h1>
-<p>O TEF IP expõe uma interface Swagger UI interativa e o spec OpenAPI diretamente no terminal — sem necessidade de nenhuma ferramenta externa.</p>
+<p>O TEF IP serve uma interface Swagger UI e a especificação OpenAPI diretamente no terminal.</p>
 <div class="admonition info">
 <p class="admonition-title">Rotas públicas</p>
-<p>Os endpoints <code>/docs</code> e <code>/openapi.bundle.yaml</code> <strong>não exigem autenticação</strong> e podem ser acessados diretamente no navegador.</p>
+<p><code>GET /docs</code> e <code>GET /openapi.bundle.yaml</code> não exigem autenticação e podem ser abertas no navegador. A página inicial (<code>GET /</code>) também é pública.</p>
 </div>
 <hr />
 <h2 id="get-docs">GET /docs</h2>
-<p>Abre a interface Swagger UI no navegador. Permite explorar e testar todos os endpoints da API de forma interativa.</p>
-<p>O spec é carregado automaticamente e os servidores disponíveis são detectados e listados em tempo real com base nas instâncias ativas do TEF IP na rede.</p>
-<p><strong>Como acessar:</strong></p>
-<p>Abra o navegador e acesse <code>http://&lt;ip-do-terminal&gt;:9050/docs</code>.</p>
+<p>Abre a interface Swagger UI no navegador, para explorar e testar os endpoints da API.</p>
+<p><strong>Como acessar</strong></p>
+<p>Abra o navegador e acesse <code>http://&lt;ip-do-terminal&gt;:9050/docs</code>, sem barra final. Com <code>/docs/</code>, a interface busca a especificação em <code>/docs/openapi.bundle.yaml</code>, caminho que exige autenticação.</p>
 <p><img alt="TODO: adicionar screenshot da Swagger UI do TEF IP" src="../../assets/images/screenshot-swagger-ui.png" /></p>
 <hr />
 <h2 id="get-openapibundleyaml">GET /openapi.bundle.yaml</h2>
-<p>Retorna o spec OpenAPI completo em formato YAML. O spec inclui a lista de servidores detectados dinamicamente, incluindo o status de cada instância (Online/Offline).</p>
-<p><strong>Resposta — 200</strong></p>
+<p>Retorna a especificação OpenAPI completa em YAML (<code>Content-Type: application/yaml</code>). Ao final do arquivo, o TEF IP acrescenta em <code>servers</code> os endereços locais configurados neste terminal, cada um com o status <code>Online</code> (servidor no ar) ou <code>Offline</code>.</p>
+<p><strong>Resposta 200</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">openapi</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3.0.0</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nt">info</span><span class="p">:</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TEF IP API</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0.0</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;1.0.0&quot;</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;TEF</span><span class="nv"> </span><span class="s">IP&quot;</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># ...</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nt">servers</span><span class="p">:</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http://192.168.1.100:9050</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http://127.0.0.1:9050</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Online</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http://192.168.1.101:9050</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://127.0.0.1:9051</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Offline</span>
 </code></pre></div>
-<p>O arquivo pode ser importado em qualquer ferramenta compatível com OpenAPI (Postman, Insomnia, etc.).</p>
+<p>Com a <a href="../../comportamento/#comunicacao-remota">comunicação remota</a> ativa, <code>servers</code> traz também o endereço do relay, com o status <code>Online</code> ou <code>Offline</code>. O código do terminal não aparece no arquivo: o endereço usa a variável <code>{codigoTerminal}</code>, com o valor padrão <code>CODIGO_DO_TERMINAL</code>. Na Swagger UI, troque esse valor pelo código mostrado em <strong>Configurações</strong>, tela <strong>Comunicação remota</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://&lt;relay&gt;/t/{codigoTerminal}</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Relay (comunicação remota) - Online</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">variables</span><span class="p">:</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">      </span><span class="nt">codigoTerminal</span><span class="p">:</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">        </span><span class="nt">default</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CODIGO_DO_TERMINAL</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">        </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Código do terminal, em Configurações, Comunicação remota</span>
+</code></pre></div>
+<p>O arquivo pode ser importado em ferramentas compatíveis com OpenAPI, como Postman e Insomnia.</p>
 <h3 id="como-importar-no-postman">Como importar no Postman</h3>
 <ol>
 <li>Abra o Postman e clique em <strong>Import</strong>.</li>
-<li>Selecione <strong>Link</strong> e cole: <code>http://&lt;ip-do-terminal&gt;:9050/openapi.bundle.yaml</code></li>
+<li>Selecione <strong>Link</strong> e cole <code>http://&lt;ip-do-terminal&gt;:9050/openapi.bundle.yaml</code>.</li>
 <li>Clique em <strong>Continue</strong> e confirme a importação.</li>
 </ol>
 <h3 id="como-importar-no-insomnia">Como importar no Insomnia</h3>
 <ol>
-<li>Abra o Insomnia e clique em <strong>Create</strong> → <strong>Import from URL</strong>.</li>
-<li>Cole: <code>http://&lt;ip-do-terminal&gt;:9050/openapi.bundle.yaml</code></li>
+<li>Abra o Insomnia, clique em <strong>Create</strong> e depois em <strong>Import from URL</strong>.</li>
+<li>Cole <code>http://&lt;ip-do-terminal&gt;:9050/openapi.bundle.yaml</code>.</li>
 <li>Confirme a importação.</li>
 </ol>
 

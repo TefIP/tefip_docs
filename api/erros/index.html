@@ -1111,7 +1111,7 @@
   <span class="md-ellipsis">
     
   
-    Dart (Oficial)
+    Dart
   
 
     
@@ -1188,6 +1188,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../sdk-csharp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C#
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sdk-java/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../sdk-ruby/" class="md-nav__link">
         
   
@@ -1195,7 +1251,7 @@
   <span class="md-ellipsis">
     
   
-    Ruby
+    Ruby (HTTP)
   
 
     
@@ -1408,13 +1464,19 @@
 
 
 <h1 id="codigos-de-erro">Códigos de Erro</h1>
-<p>O TEF IP utiliza códigos de status HTTP para indicar sucesso ou falha. A maioria das respostas de erro tem corpo JSON. A falha de Basic Auth retorna <code>401</code> com o corpo <code>Unauthorized</code>.</p>
+<p>O TEF IP usa códigos de status HTTP para indicar sucesso ou falha. A maioria das respostas de erro tem corpo JSON. A falha de Basic Auth retorna <code>401</code> com o corpo <code>Unauthorized</code> em texto.</p>
 <h2 id="formato-de-erro">Formato de Erro</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;code&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">400</span><span class="p">,</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">&quot;message&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Mensagem descritiva do erro&quot;</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">}</span>
 </code></pre></div>
+<p>Variações:</p>
+<ul>
+<li><strong><code>400</code>:</strong> algumas rotas têm mensagens próprias (como <code>Nenhuma imagem enviada</code>). Nas demais, a mensagem começa com <code>Requisição inválida:</code> seguida do detalhe (JSON malformado, valor fora das regras, corpo de <code>/card</code> acima de 1 MiB, cabeçalho <code>X-Caller-Name</code> inválido). Pela comunicação remota (relay), essa mensagem é apenas <code>Requisição inválida</code>.</li>
+<li><strong><code>403</code> de pagamento ou estorno recusado:</strong> o corpo tem só <code>message</code>, sem <code>code</code>: <code>{"message": "..."}</code>. O <code>403</code> de <code>/restart</code> segue o formato padrão.</li>
+<li><strong><code>500</code> inesperado:</strong> <code>{"code": -1, "message": "Erro inesperado ocorreu!"}</code>. O <code>code</code> é <code>-1</code>, não <code>500</code>.</li>
+</ul>
 <hr />
 <h2 id="tabela-de-referencia">Tabela de Referência</h2>
 <table>
@@ -1422,7 +1484,7 @@
 <tr>
 <th>Código</th>
 <th>Nome</th>
-<th>Significado para o Integrador</th>
+<th>Significado para o integrador</th>
 </tr>
 </thead>
 <tbody>
@@ -1439,12 +1501,12 @@
 <tr>
 <td><code>204</code></td>
 <td>No Content</td>
-<td>Sucesso, mas não há conteúdo de retorno (ex.: respostas de CORS).</td>
+<td>Resposta ao preflight de CORS (<code>OPTIONS</code>).</td>
 </tr>
 <tr>
 <td><code>400</code></td>
 <td>Bad Request</td>
-<td>O corpo da requisição (JSON/XML/Binário) é inválido, faltam campos obrigatórios, o corpo em <code>/card</code> passa de 1 MiB ou o cabeçalho <code>X-Caller-Name</code> é inválido.</td>
+<td>O corpo da requisição (JSON, XML ou binário) é inválido, faltam campos obrigatórios, um valor está fora das regras (como <code>amount</code> em <code>POST /transaction</code>), o corpo em <code>/card</code> passa de 1 MiB ou o cabeçalho <code>X-Caller-Name</code> é inválido.</td>
 </tr>
 <tr>
 <td><code>401</code></td>
@@ -1454,27 +1516,27 @@
 <tr>
 <td><code>403</code></td>
 <td>Forbidden</td>
-<td>A operação foi recusada pela adquirente ou as permissões são insuficientes (ex.: <code>/restart</code> em plataforma não-móvel).</td>
+<td>A adquirente recusou o pagamento ou o estorno, o <code>referenceId</code> de <code>POST /transaction</code> já está registrado no terminal (<code>ReferenceId já existe</code>) ou <code>/restart</code> foi chamado fora de Android e iOS.</td>
 </tr>
 <tr>
 <td><code>404</code></td>
 <td>Not Found</td>
-<td>Recurso inexistente: venda, item, pagamento, desconto ou acréscimo não encontrado, nenhuma pergunta ativa em <code>/ask/cancel</code>, ordem da fila não encontrada ou transação alvo de um estorno na fila não encontrada.</td>
+<td>Recurso inexistente: venda, item, pagamento, desconto ou acréscimo não encontrado, nenhuma pergunta ativa em <code>/ask/cancel</code>, ordem da fila não encontrada, transação não encontrada em <code>GET /transaction/{referenceId}</code> ou <code>POST /transaction/{referenceId}/reversal</code>, ou transação alvo de um estorno na fila não encontrada.</td>
 </tr>
 <tr>
 <td><code>409</code></td>
 <td>Conflict</td>
-<td>Você tentou iniciar uma operação que conflita com o estado atual (ex.: iniciar venda com outra aberta, reutilizar o <code>referenceId</code> de uma ordem da fila com outro corpo, cancelar uma ordem em execução ou já concluída).</td>
+<td>A operação conflita com o estado atual. Por exemplo: iniciar venda com outra aberta, reutilizar o <code>referenceId</code> de uma ordem da fila com outro corpo, criar uma ordem com o terminal não ativado, estorno na fila com referência de transação ambígua, cancelar uma ordem em execução ou já concluída, concluir uma ordem cancelada.</td>
 </tr>
 <tr>
 <td><code>499</code></td>
 <td>Cancelled</td>
-<td>Pergunta/formulário (<code>/ask</code>, <code>/ask/form</code>) cancelado pelo usuário ou via <code>/ask/cancel</code>.</td>
+<td>Pergunta ou formulário (<code>/ask</code>, <code>/ask/form</code>) cancelado pelo usuário ou por <code>/ask/cancel</code>.</td>
 </tr>
 <tr>
 <td><code>500</code></td>
 <td>Internal Error</td>
-<td>Ocorreu um erro inesperado no servidor. Verifique os logs do dispositivo.</td>
+<td>Erro inesperado no servidor. Em cobrança e estorno, o resultado é desconhecido: não repita sem conferir no terminal ou na adquirente. Verifique os logs do dispositivo.</td>
 </tr>
 <tr>
 <td><code>501</code></td>
@@ -1496,9 +1558,10 @@
 <hr />
 <h2 id="sugestoes-de-tratamento">Sugestões de Tratamento</h2>
 <ul>
-<li><strong>Tratamento de 503:</strong> Se o terminal estiver ocupado, aguarde a operação em andamento terminar. Se a mensagem indicar segundo plano, a API já esperou até 15 segundos. Peça ao operador para abrir o TEF IP antes de reenviar.</li>
-<li><strong>Tratamento de 409 (Conflito):</strong> Se receber 409 ao iniciar uma venda, o seu sistema deve perguntar ao operador se deseja "Recuperar" a venda em aberto ou "Cancelar" a anterior antes de prosseguir.</li>
-<li><strong>Tratamento de 401 (Não Autorizado):</strong> Verifique as configurações de usuário e senha no seu sistema e no terminal. Geralmente o padrão é <code>admin</code> / senha configurada.</li>
+<li><strong>503:</strong> se o terminal estiver ocupado, aguarde a operação em andamento terminar. Se a mensagem indicar segundo plano, a API já esperou até 15 segundos; peça ao operador para abrir o TEF IP antes de reenviar.</li>
+<li><strong>409 ao iniciar uma venda:</strong> pergunte ao operador se deseja recuperar a venda em aberto ou cancelar a anterior antes de prosseguir.</li>
+<li><strong>401:</strong> confira o usuário e a senha configurados no seu sistema e em <strong>Configurações</strong>, na seção <strong>API</strong> do terminal.</li>
+<li><strong>500 em cobrança ou estorno:</strong> confirme o resultado no terminal ou na adquirente antes de tentar de novo.</li>
 </ul>
 
 

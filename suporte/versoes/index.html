@@ -1026,7 +1026,7 @@
   <span class="md-ellipsis">
     
   
-    Dart (Oficial)
+    Dart
   
 
     
@@ -1103,6 +1103,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../sdk-csharp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C#
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sdk-java/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../sdk-ruby/" class="md-nav__link">
         
   
@@ -1110,7 +1166,7 @@
   <span class="md-ellipsis">
     
   
-    Ruby
+    Ruby (HTTP)
   
 
     
@@ -1408,9 +1464,10 @@
 
 
 <h1 id="versoes">Versões</h1>
-<p>O TEF IP é distribuído em versões específicas para cada adquirente. Cada versão é otimizada para o hardware do adquirente correspondente. Escolher a versão correta é essencial para que a integração com o terminal funcione.</p>
+<p>O TEF IP é distribuído em um build para cada adquirente e modelo de terminal. A lista completa está em <a href="../../#adquirentes-suportados">Adquirentes suportados</a>. Instale o build que corresponde ao terminal físico que você possui.</p>
 <hr />
 <h2 id="versoes-disponiveis">Versões Disponíveis</h2>
+<p>Dependências conhecidas de app do adquirente no terminal. Para os demais builds, confirme com o suporte:</p>
 <table>
 <thead>
 <tr>
@@ -1438,23 +1495,22 @@
 <tr>
 <td>Emulador</td>
 <td>Windows / Android</td>
-<td>Nenhuma (perfeito para testes)</td>
+<td>Nenhuma</td>
 </tr>
 </tbody>
 </table>
 <h2 id="sdk-dart">SDK Dart</h2>
-<p>A versão atual do <a href="../../sdk-dart/"><code>dart_tefip</code></a> é a <strong>1.6.0</strong>. Ela acrescenta:</p>
+<p>A versão publicada no pub.dev do <a href="../../sdk-dart/"><code>dart_tefip</code></a> é a <strong>1.6.0</strong>. A <strong>1.7.0</strong>, ainda não publicada, acrescenta:</p>
 <ul>
-<li>a <a href="../../api/card/">fila de ordens</a> (<code>TefIP.instance.card</code>), com as fábricas de <code>CardRequestModel</code> para pagamento, estorno, impressão, pergunta, notificação e exibição;</li>
-<li><code>callerName</code> em <code>transaction.post</code> e <code>reversal.post</code>, enviado como o cabeçalho <code>X-Caller-Name</code>;</li>
-<li>os campos <code>cancelledAt</code>, <code>chargeOrigin</code>, <code>chargeIdentification</code>, <code>reversalOrigin</code> e <code>reversalIdentification</code> em <code>TransactionModel</code>, com o enum <code>TefIPTransactionOrigin</code>;</li>
-<li><code>displayImage.postSource</code>, que exibe uma imagem por URL ou base64;</li>
-<li>os vales <code>voucherFood</code>, <code>voucherMeal</code> e <code>voucherFuel</code> em <code>TefIPSalePaymentType</code>;</li>
-<li>as fontes de log <code>relay</code> e <code>unknown</code> em <code>TefIPLogSource</code>.</li>
+<li><code>outcomeUnknown</code> em <code>TefIPRequestException</code> e <code>TefIPUnexpectedException</code>: <code>true</code> quando uma cobrança ou um estorno pode ter acontecido e não deve ser reenviado;</li>
+<li><code>TefIPMoney.toChargeAmount</code>;</li>
+<li>validação antes do envio, com <code>ArgumentError</code>, de: valor de cobrança não positivo ou com mais de 2 casas decimais (<code>transaction.post</code> e <code>CardRequestModel.payment</code>); <code>referenceId</code> de <code>/transaction</code> vazio ou com espaços, acentos, <code>/</code>, <code>?</code>, <code>#</code> ou <code>%</code>; ids de entradas da venda inválidos, como <code>clear</code>; <code>referenceId</code> de ordem da fila vazio, <code>.</code> ou <code>..</code>; <code>callerName</code> fora de 1 a 64 caracteres de <code>A-Za-z0-9 ._-</code>.</li>
 </ul>
-<p>Também corrige a leitura de logs com fonte <code>relay</code> (ou desconhecida) em <code>log.getAll</code> e <code>log.stream</code>, e a leitura do campo <code>type</code> das transações do histórico.</p>
+<p>Também corrige respostas de erro que não são JSON (como o <code>401</code> em texto puro), que agora lançam <code>TefIPRequestException</code> com o status em vez de <code>TefIPUnexpectedException</code>.</p>
+<p>A versão 1.6.0 trouxe a <a href="../../api/card/">fila de ordens</a> (<code>TefIP.instance.card</code>), <code>callerName</code> em <code>transaction.post</code> e <code>reversal.post</code> (cabeçalho <code>X-Caller-Name</code>), os campos de origem e cancelamento em <code>TransactionModel</code>, <code>displayImage.postSource</code> e os vales em <code>TefIPSalePaymentType</code>.</p>
 <h2 id="como-identificar-a-versao">Como Identificar a Versão</h2>
-<p>Ao abrir o aplicativo TEF IP, a versão e o adquirente configurado geralmente constam na tela "Sobre" ou no rodapé da tela inicial. Certifique-se de que o logotipo do adquirente no app corresponde ao terminal físico que você possui.</p>
+<p>No app, abra o menu lateral e toque em <strong>Sobre o app</strong>: o item <strong>Versão</strong> mostra o modo, a versão e o build (por exemplo, <code>Release - 20.0.1 (24)</code>).</p>
+<p>Pela API, <code>GET /info</code> devolve os campos <code>version</code>, <code>build</code> e <code>mode</code>. Veja <a href="../../api/status/">Status e Manutenção</a>.</p>
 
 
 
