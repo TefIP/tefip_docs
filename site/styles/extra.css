@@ -287,3 +287,8 @@
 .md-footer__direction {
   color: var(--md-default-fg-color--light);
 }
+
+/* Vídeos verticais não passam da altura da tela */
+.md-typeset video {
+  max-height: 70vh;
+}
