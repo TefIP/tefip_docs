@@ -111,32 +111,38 @@ Bytes binários da imagem, enviados diretamente no corpo da requisição.
 === "JavaScript"
 
     ```js
+    // @tefip/sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
     import { readFile } from 'node:fs/promises';
 
-    const imageBytes = await readFile('comprovante.png');
-    const res = await fetch('http://localhost:9050/print/image', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/octet-stream',
-      },
-      body: imageBytes,
+    import { TefIP } from '@tefip/sdk';
+
+    const tefip = new TefIP({
+      baseUrl: 'http://localhost:9050',
+      username: 'admin',
+      password: '1234',
     });
-    const data = await res.json();
+
+    const imageData = await readFile('comprovante.png');
+    await tefip.printImage.post(imageData);
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $imageData = file_get_contents('comprovante.png');
-    $ch = curl_init('http://localhost:9050/print/image');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/octet-stream']);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $imageData);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    // tefip/sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    require __DIR__ . '/vendor/autoload.php';
+
+    use TefIP\TefIP;
+
+    $tefip = new TefIP(
+        baseUrl: 'http://localhost:9050',
+        username: 'admin',
+        password: '1234',
+    );
+
+    $imageData = file_get_contents('comprovante.png') ?: throw new RuntimeException('Não foi possível ler comprovante.png');
+    $tefip->printImage->post($imageData);
     ```
 
 === "Ruby"
@@ -152,6 +158,53 @@ Bytes binários da imagem, enviados diretamente no corpo da requisição.
     req.body = image_data
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    // tefip-sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import br.com.tefip.sdk.TefIPClient;
+    import java.nio.file.Files;
+    import java.nio.file.Paths;
+
+    TefIPClient tefip =
+        TefIPClient.builder()
+            .baseUrl("http://localhost:9050")
+            .credentials("admin", "1234")
+            .build();
+
+    byte[] imageData = Files.readAllBytes(Paths.get("comprovante.png"));
+    tefip.printImage().post(imageData);
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    // tefip-sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import br.com.tefip.sdk.TefIPClient
+    import java.io.File
+
+    val tefip = TefIPClient.builder()
+        .baseUrl("http://localhost:9050")
+        .credentials("admin", "1234")
+        .build()
+
+    val imageData = File("comprovante.png").readBytes()
+    tefip.printImage().post(imageData)
+    ```
+
+=== "C#"
+
+    ```csharp
+    // TefIP.Sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    using System.IO;
+    using TefIP;
+
+    var tefip = new TefIPClient("http://localhost:9050", "admin", "1234");
+
+    var image = File.ReadAllBytes("comprovante.png");
+    await tefip.PrintImage.PostAsync(image);
     ```
 
 ---
@@ -257,36 +310,22 @@ A estrutura dos elementos não é validada antes da impressão.
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/print/text', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify([
-        { line: { content: 'COMPROVANTE', customization: { font_size: 20, font_style: { bold: true }, alignment: 1 } } },
-        { line: { divider: true } },
-        { line: { content: 'Obrigado!', customization: { font_size: 14, alignment: 1 } } },
-      ]),
-    });
-    const data = await res.json();
+    await tefip.printText.post([
+      { line: { content: 'COMPROVANTE', customization: { font_size: 20, font_style: { bold: true }, alignment: 1 } } },
+      { line: { divider: true } },
+      { line: { content: 'Obrigado!', customization: { font_size: 14, alignment: 1 } } },
+    ]);
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/print/text');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
+    $tefip->printText->post([
         ['line' => ['content' => 'COMPROVANTE', 'customization' => ['font_size' => 20, 'font_style' => ['bold' => true], 'alignment' => 1]]],
         ['line' => ['divider' => true]],
         ['line' => ['content' => 'Obrigado!', 'customization' => ['font_size' => 14, 'alignment' => 1]]],
-    ]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    ]);
     ```
 
 === "Ruby"
@@ -305,6 +344,59 @@ A estrutura dos elementos não é validada antes da impressão.
     ].to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.TextAlignment;
+    import br.com.tefip.sdk.TextLine;
+    import br.com.tefip.sdk.TextStyle;
+    import java.util.Arrays;
+
+    TextStyle title =
+        TextStyle.builder().fontSize(20).bold(true).alignment(TextAlignment.CENTER).build();
+    TextStyle footer = TextStyle.builder().fontSize(14).alignment(TextAlignment.CENTER).build();
+    tefip
+        .printText()
+        .post(
+            Arrays.asList(
+                TextLine.text("COMPROVANTE", title),
+                TextLine.divider(),
+                TextLine.text("Obrigado!", footer)));
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import br.com.tefip.sdk.TextAlignment
+    import br.com.tefip.sdk.TextLine
+    import br.com.tefip.sdk.TextStyle
+
+    val title = TextStyle.builder().fontSize(20).bold(true).alignment(TextAlignment.CENTER).build()
+    val footer = TextStyle.builder().fontSize(14).alignment(TextAlignment.CENTER).build()
+    tefip.printText().post(
+        listOf(
+            TextLine.text("COMPROVANTE", title),
+            TextLine.divider(),
+            TextLine.text("Obrigado!", footer),
+        ),
+    )
+    ```
+
+=== "C#"
+
+    ```csharp
+    using TefIP;
+
+    var title = new TextStyle { FontSize = 20, Bold = true, Alignment = TextAlignment.Center };
+    var footer = new TextStyle { FontSize = 14, Alignment = TextAlignment.Center };
+    await tefip.PrintText.PostAsync(new[]
+    {
+        TextLine.Text("COMPROVANTE", title),
+        TextLine.Divider(),
+        TextLine.Text("Obrigado!", footer),
+    });
     ```
 
 ---
@@ -388,29 +480,15 @@ XML malformado também responde `500`, com `{ "code": -1, "message": "Erro inesp
     import { readFile } from 'node:fs/promises';
 
     const xml = await readFile('nota-fiscal.xml', 'utf8');
-    const res = await fetch('http://localhost:9050/print/xml', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'text/xml',
-      },
-      body: xml,
-    });
-    const data = await res.json();
+    await tefip.printXml.post(xml);
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $xml = file_get_contents('nota-fiscal.xml');
-    $ch = curl_init('http://localhost:9050/print/xml');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: text/xml']);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $xml);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    $xml = file_get_contents('nota-fiscal.xml') ?: throw new RuntimeException('Não foi possível ler nota-fiscal.xml');
+    $tefip->printXml->post($xml);
     ```
 
 === "Ruby"
@@ -426,6 +504,36 @@ XML malformado também responde `500`, com `{ "code": -1, "message": "Erro inesp
     req.body = xml
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import java.nio.charset.StandardCharsets;
+    import java.nio.file.Files;
+    import java.nio.file.Paths;
+
+    String xml =
+        new String(Files.readAllBytes(Paths.get("nota-fiscal.xml")), StandardCharsets.UTF_8);
+    tefip.printXml().post(xml);
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import java.io.File
+
+    val xml = File("nota-fiscal.xml").readText()
+    tefip.printXml().post(xml)
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System.IO;
+
+    var xml = File.ReadAllText("nota-fiscal.xml");
+    await tefip.PrintXml.PostAsync(xml);
     ```
 
 ---
@@ -500,30 +608,14 @@ Texto puro com as tags ACBr. As tags não diferenciam maiúsculas de minúsculas
 === "JavaScript"
 
     ```js
-    const layout = '</ce><n>TEF IP</n>\n</ae>Obrigado pela compra!\n</linha_simples>';
-    const res = await fetch('http://localhost:9050/print/acbr', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'text/plain',
-      },
-      body: layout,
-    });
-    const data = await res.json();
+    await tefip.printAcbr.post('</ce><n>TEF IP</n>\n</ae>Obrigado pela compra!\n</linha_simples>');
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $layout = "</ce><n>TEF IP</n>\n</ae>Obrigado pela compra!\n</linha_simples>";
-    $ch = curl_init('http://localhost:9050/print/acbr');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: text/plain']);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $layout);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    $tefip->printAcbr->post("</ce><n>TEF IP</n>\n</ae>Obrigado pela compra!\n</linha_simples>");
     ```
 
 === "Ruby"
@@ -539,4 +631,22 @@ Texto puro com as tags ACBr. As tags não diferenciam maiúsculas de minúsculas
     req.body = layout
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    tefip.printAcbr().post("</ce><n>TEF IP</n>\n</ae>Obrigado pela compra!\n</linha_simples>");
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    tefip.printAcbr().post("</ce><n>TEF IP</n>\n</ae>Obrigado pela compra!\n</linha_simples>")
+    ```
+
+=== "C#"
+
+    ```csharp
+    await tefip.PrintAcbr.PostAsync("</ce><n>TEF IP</n>\n</ae>Obrigado pela compra!\n</linha_simples>");
     ```

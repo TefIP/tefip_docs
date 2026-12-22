@@ -129,7 +129,7 @@ Todas as exceções estendem `TefIPError`. Teste a propriedade `outcomeUnknown`,
 | Classe | Quando | Campos úteis |
 |--------|--------|--------------|
 | `TefIPValidationError` | Recusado pelo SDK, nada foi enviado | `message` |
-| `TefIPRequestError` | Status de erro, ou terminal inacessível (`-1`) | `statusCode`, `rawBody`, `outcomeUnknown` |
+| `TefIPRequestError` | Status de erro; ou `-1` para terminal inacessível, tempo esgotado ou conexão perdida. Um `-1` não garante que nada foi enviado: confira `outcomeUnknown` | `statusCode`, `rawBody`, `outcomeUnknown` |
 | `TefIPUnexpectedError` | Resposta de sucesso que não pôde ser lida | `cause`, `outcomeUnknown` |
 
 Para ver outros métodos, incluindo visor, perguntas e logs, consulte o [README do SDK](https://github.com/TefIP/js_tefip#readme).

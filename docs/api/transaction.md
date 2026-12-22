@@ -235,36 +235,56 @@ Nos dois casos de `503`, nada foi enviado à adquirente.
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/transaction', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-        'X-Caller-Name': 'Caixa Loja 1',
-      },
-      body: JSON.stringify({ tPag: '17', amount: 50.00, referenceId: 'pedido-001' }),
+    // @tefip/sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import { TefIP, TefIPTransactionType } from '@tefip/sdk';
+
+    const tefip = new TefIP({
+      baseUrl: 'http://localhost:9050',
+      username: 'admin',
+      password: '1234',
     });
-    const data = await res.json();
+
+    const result = await tefip.transaction.post(
+      {
+        tPag: TefIPTransactionType.pix,
+        amount: 50.00,
+        referenceId: 'pedido-001',
+      },
+      { callerName: 'Caixa Loja 1' }, // opcional, enviado como X-Caller-Name
+    );
+    console.log(result.nsu); // NSU da adquirente
+    console.log(result.txid); // preenchido em PIX
+    console.log(result.cAut); // preenchido em crédito/débito
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/transaction');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        'Content-Type: application/json',
-        'X-Caller-Name: Caixa Loja 1',
-    ]);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
-        'tPag' => '17',
-        'amount' => 50.00,
-        'referenceId' => 'pedido-001',
-    ]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    // tefip/sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    require __DIR__ . '/vendor/autoload.php';
+
+    use TefIP\Enum\TransactionType;
+    use TefIP\Model\Transaction\TransactionRequest;
+    use TefIP\TefIP;
+
+    $tefip = new TefIP(
+        baseUrl: 'http://localhost:9050',
+        username: 'admin',
+        password: '1234',
+    );
+
+    $result = $tefip->transaction->post(
+        new TransactionRequest(
+            tPag: TransactionType::Pix,
+            amount: 50.00,
+            referenceId: 'pedido-001',
+        ),
+        callerName: 'Caixa Loja 1', // opcional, enviado como X-Caller-Name
+    );
+    echo $result->nsu, PHP_EOL; // NSU da adquirente
+    echo $result->txid, PHP_EOL; // preenchido em PIX
+    echo $result->cAut, PHP_EOL; // preenchido em crédito/débito
     ```
 
 === "Ruby"
@@ -279,6 +299,79 @@ Nos dois casos de `503`, nada foi enviado à adquirente.
     req.body = { tPag: '17', amount: 50.00, referenceId: 'pedido-001' }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    // tefip-sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import br.com.tefip.sdk.MoneyCallOptions;
+    import br.com.tefip.sdk.TefIPClient;
+    import br.com.tefip.sdk.TransactionRequest;
+    import br.com.tefip.sdk.TransactionResponse;
+    import br.com.tefip.sdk.TransactionType;
+    import java.math.BigDecimal;
+
+    TefIPClient tefip =
+        TefIPClient.builder()
+            .baseUrl("http://localhost:9050")
+            .credentials("admin", "1234")
+            .build();
+
+    TransactionRequest request =
+        TransactionRequest.builder(TransactionType.PIX, new BigDecimal("50.00"))
+            .referenceId("pedido-001")
+            .build();
+    // callerName é opcional, enviado como X-Caller-Name
+    TransactionResponse result =
+        tefip.transaction().post(request, MoneyCallOptions.callerName("Caixa Loja 1"));
+    System.out.println(result.getNsu().orElse(null)); // NSU da adquirente
+    System.out.println(result.getTxid().orElse(null)); // preenchido em PIX
+    System.out.println(result.getCAut().orElse(null)); // preenchido em crédito/débito
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    // tefip-sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import br.com.tefip.sdk.MoneyCallOptions
+    import br.com.tefip.sdk.TefIPClient
+    import br.com.tefip.sdk.TransactionRequest
+    import br.com.tefip.sdk.TransactionType
+    import java.math.BigDecimal
+
+    val tefip = TefIPClient.builder()
+        .baseUrl("http://localhost:9050")
+        .credentials("admin", "1234")
+        .build()
+
+    val request = TransactionRequest.builder(TransactionType.PIX, BigDecimal("50.00"))
+        .referenceId("pedido-001")
+        .build()
+    val result = tefip.transaction().post(
+        request,
+        MoneyCallOptions.callerName("Caixa Loja 1"), // opcional, enviado como X-Caller-Name
+    )
+    println(result.nsu.orElse(null)) // NSU da adquirente
+    println(result.txid.orElse(null)) // preenchido em PIX
+    println(result.cAut.orElse(null)) // preenchido em crédito/débito
+    ```
+
+=== "C#"
+
+    ```csharp
+    // TefIP.Sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    using System;
+    using TefIP;
+
+    var tefip = new TefIPClient("http://localhost:9050", "admin", "1234");
+
+    var result = await tefip.Transaction.PostAsync(
+        new TransactionRequest(TransactionType.Pix, 50.00m, "pedido-001"),
+        callerName: "Caixa Loja 1"); // opcional, enviado como X-Caller-Name
+    Console.WriteLine(result.Nsu);  // NSU da adquirente
+    Console.WriteLine(result.Txid); // preenchido em PIX
+    Console.WriteLine(result.CAut); // preenchido em crédito/débito
     ```
 
 ---
@@ -348,22 +441,20 @@ Array com os registros do histórico. Cada registro tem os mesmos campos retorna
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/transaction', {
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-      },
-    });
-    const data = await res.json();
+    const transactions = await tefip.transaction.getAll();
+    for (const transaction of transactions) {
+      console.log(transaction.nsu);
+    }
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/transaction');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    $transactions = $tefip->transaction->getAll();
+    foreach ($transactions as $transaction) {
+        echo $transaction->nsu, PHP_EOL;
+    }
     ```
 
 === "Ruby"
@@ -377,6 +468,39 @@ Array com os registros do histórico. Cada registro tem os mesmos campos retorna
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.TransactionRecord;
+    import java.util.List;
+
+    List<TransactionRecord> transactions = tefip.transaction().getAll();
+    for (TransactionRecord transaction : transactions) {
+      System.out.println(transaction.getNsu().orElse(null));
+    }
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    val transactions = tefip.transaction().getAll()
+    for (transaction in transactions) {
+        println(transaction.nsu.orElse(null))
+    }
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System;
+
+    var transactions = await tefip.Transaction.GetAllAsync();
+    foreach (var transaction in transactions)
+    {
+        Console.WriteLine(transaction.Nsu);
+    }
     ```
 
 ---
@@ -477,23 +601,22 @@ Versões anteriores do TEF IP respondem `500` em vez de `404` para um `reference
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/transaction/pedido-001', {
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-      },
-    });
-    const data = await res.json();
+    const transaction = await tefip.transaction.get('pedido-001');
+    console.log(transaction.nsu);
+    console.log(transaction.chargeOrigin); // 'api'
+    console.log(transaction.chargeIdentification); // Caixa Loja 1
+    console.log(transaction.cancelledAt); // Date, null sem estorno
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $referenceId = 'pedido-001';
-    $ch = curl_init("http://localhost:9050/transaction/{$referenceId}");
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    $transaction = $tefip->transaction->get('pedido-001');
+    echo $transaction->nsu, PHP_EOL;
+    echo $transaction->chargeOrigin?->value, PHP_EOL; // api
+    echo $transaction->chargeIdentification, PHP_EOL; // Caixa Loja 1
+    echo $transaction->cancelledAt?->format(DATE_ATOM), PHP_EOL; // DateTimeImmutable, null sem estorno
     ```
 
 === "Ruby"
@@ -508,6 +631,40 @@ Versões anteriores do TEF IP respondem `500` em vez de `404` para um `reference
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.TransactionRecord;
+
+    TransactionRecord transaction = tefip.transaction().get("pedido-001");
+    System.out.println(transaction.getNsu().orElse(null));
+    System.out.println(transaction.getChargeOrigin().orElse(null)); // TransactionOrigin.API
+    System.out.println(transaction.getChargeIdentification().orElse(null)); // Caixa Loja 1
+    System.out.println(transaction.getCancelledAt().orElse(null)); // Instant, null sem estorno
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    val transaction = tefip.transaction().get("pedido-001")
+    println(transaction.nsu.orElse(null))
+    println(transaction.chargeOrigin.orElse(null)) // TransactionOrigin.API
+    println(transaction.chargeIdentification.orElse(null)) // Caixa Loja 1
+    println(transaction.cancelledAt.orElse(null)) // Instant, null sem estorno
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System;
+
+    var transaction = await tefip.Transaction.GetAsync("pedido-001");
+    Console.WriteLine(transaction.Nsu);
+    Console.WriteLine(transaction.ChargeOrigin);         // Api
+    Console.WriteLine(transaction.ChargeIdentification); // Caixa Loja 1
+    Console.WriteLine(transaction.CancelledAt);          // DateTimeOffset?, null sem estorno
     ```
 
 ---
@@ -625,27 +782,21 @@ Mesmas mensagens de `POST /transaction`; em segundo plano, a mensagem termina co
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/transaction/pedido-001/reversal', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'X-Caller-Name': 'Caixa Loja 1',
-      },
+    const result = await tefip.reversal.post('pedido-001', {
+      callerName: 'Caixa Loja 1', // opcional, enviado como X-Caller-Name
     });
-    const data = await res.json();
+    console.log(result.nsu);
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $referenceId = 'pedido-001';
-    $ch = curl_init("http://localhost:9050/transaction/{$referenceId}/reversal");
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['X-Caller-Name: Caixa Loja 1']);
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    $result = $tefip->reversal->post(
+        'pedido-001',
+        callerName: 'Caixa Loja 1', // opcional, enviado como X-Caller-Name
+    );
+    echo $result->nsu, PHP_EOL;
     ```
 
 === "Ruby"
@@ -660,6 +811,41 @@ Mesmas mensagens de `POST /transaction`; em segundo plano, a mensagem termina co
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.MoneyCallOptions;
+    import br.com.tefip.sdk.TransactionResponse;
+
+    // callerName é opcional, enviado como X-Caller-Name
+    TransactionResponse result =
+        tefip.reversal().post("pedido-001", MoneyCallOptions.callerName("Caixa Loja 1"));
+    System.out.println(result.getNsu().orElse(null));
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import br.com.tefip.sdk.MoneyCallOptions
+
+    val result = tefip.reversal().post(
+        "pedido-001",
+        MoneyCallOptions.callerName("Caixa Loja 1"), // opcional, enviado como X-Caller-Name
+    )
+    println(result.nsu.orElse(null))
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System;
+
+    var result = await tefip.Reversal.PostAsync(
+        "pedido-001",
+        callerName: "Caixa Loja 1"); // opcional, enviado como X-Caller-Name
+    Console.WriteLine(result.Nsu);
     ```
 
 ---

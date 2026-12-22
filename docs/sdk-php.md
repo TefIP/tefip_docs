@@ -1,6 +1,6 @@
 # SDK PHP
 
-O [`tefip/sdk`](https://packagist.org/packages/tefip/sdk) é o SDK oficial para PHP 8.3+. Usa as extensões `curl` e `json`. Código-fonte: [TefIP/php_tefip](https://github.com/TefIP/php_tefip).
+O [`tefip/sdk`](https://packagist.org/packages/tefip/sdk) é o SDK oficial para PHP 8.3+. Usa as extensões `curl` (com libcurl 7.85.0 ou mais nova) e `json`. Código-fonte: [TefIP/php_tefip](https://github.com/TefIP/php_tefip).
 
 ---
 
@@ -72,6 +72,9 @@ try {
 }
 ```
 
+!!! warning "Resposta sem a transação"
+    A versão 1.0.0 retorna normalmente, com `nsu` nulo, quando a resposta de sucesso é um JSON sem os dados da transação, como `{}`. Se `$payment->nsu` vier nulo, não considere a cobrança ou o estorno confirmados antes de consultar `GET /transaction/{referenceId}`.
+
 Se a consulta retornar uma transação, confira o valor, a modalidade e o estado antes de atualizar o pedido. Se a consulta falhar ou retornar `404`, mantenha o pedido pendente de conferência no terminal ou na adquirente. Nunca reenvie a cobrança automaticamente. Veja [Resultado desconhecido](sdks.md#resultado-desconhecido).
 
 Execute o estorno separadamente, quando solicitado para uma cobrança aprovada. Se o resultado do estorno ficar desconhecido, consulte a mesma referência e verifique se o estado confirma o cancelamento.
@@ -136,7 +139,7 @@ Todas as exceções implementam `TefIP\Exception\TefIPException`.
 | Exceção | Quando | Campos |
 |---------|--------|--------|
 | `ValidationException` | Recusado pelo SDK, nada foi enviado | - |
-| `RequestException` | Status de erro, ou terminal inacessível (`-1`) | `statusCode`, `rawBody`, `outcomeUnknown` |
+| `RequestException` | Status de erro; ou `-1` para terminal inacessível, tempo esgotado ou conexão perdida. Um `-1` não garante que nada foi enviado: confira `outcomeUnknown` | `statusCode`, `rawBody`, `outcomeUnknown` |
 | `UnexpectedResponseException` | Resposta que não pôde ser lida | `outcomeUnknown` |
 
 Para ver outros métodos, incluindo visor, perguntas e logs, consulte o [README do SDK](https://github.com/TefIP/php_tefip#readme).

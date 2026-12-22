@@ -187,34 +187,46 @@ Os vídeos de cada tipo estão em [Vídeos por tipo de entrada](#videos-por-tipo
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/ask', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        parameters: { buttonText: 'Confirmar' },
-        question: { type: 'CPF', question: 'Informe seu CPF' },
-      }),
+    // @tefip/sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import { TefIP } from '@tefip/sdk';
+
+    const tefip = new TefIP({
+      baseUrl: 'http://localhost:9050',
+      username: 'admin',
+      password: '1234',
     });
-    const data = await res.json();
+
+    const answer = await tefip.ask.post({
+      parameters: { buttonText: 'Confirmar' },
+      question: { type: 'CPF', question: 'Informe seu CPF' },
+    });
+    console.log(answer.value);
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/ask');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
-        'parameters' => ['buttonText' => 'Confirmar'],
-        'question'   => ['type' => 'CPF', 'question' => 'Informe seu CPF'],
-    ]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    // tefip/sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    require __DIR__ . '/vendor/autoload.php';
+
+    use TefIP\Enum\QuestionType;
+    use TefIP\Model\Ask\AskParameters;
+    use TefIP\Model\Ask\AskQuestion;
+    use TefIP\Model\Ask\AskRequest;
+    use TefIP\TefIP;
+
+    $tefip = new TefIP(
+        baseUrl: 'http://localhost:9050',
+        username: 'admin',
+        password: '1234',
+    );
+
+    $answer = $tefip->ask->post(new AskRequest(
+        parameters: new AskParameters(buttonText: 'Confirmar'),
+        question: new AskQuestion(question: 'Informe seu CPF', type: QuestionType::Cpf),
+    ));
+    echo $answer->value, PHP_EOL;
     ```
 
 === "Ruby"
@@ -232,6 +244,66 @@ Os vídeos de cada tipo estão em [Vídeos por tipo de entrada](#videos-por-tipo
     }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    // tefip-sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import br.com.tefip.sdk.Answer;
+    import br.com.tefip.sdk.AskParameters;
+    import br.com.tefip.sdk.AskQuestion;
+    import br.com.tefip.sdk.AskRequest;
+    import br.com.tefip.sdk.QuestionType;
+    import br.com.tefip.sdk.TefIPClient;
+
+    TefIPClient tefip =
+        TefIPClient.builder()
+            .baseUrl("http://localhost:9050")
+            .credentials("admin", "1234")
+            .build();
+
+    AskQuestion question =
+        AskQuestion.builder().question("Informe seu CPF").type(QuestionType.CPF).build();
+    AskParameters parameters = AskParameters.builder().buttonText("Confirmar").build();
+    Answer answer = tefip.ask().post(AskRequest.of(question, parameters));
+    System.out.println(answer.getValue());
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    // tefip-sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import br.com.tefip.sdk.AskParameters
+    import br.com.tefip.sdk.AskQuestion
+    import br.com.tefip.sdk.AskRequest
+    import br.com.tefip.sdk.QuestionType
+    import br.com.tefip.sdk.TefIPClient
+
+    val tefip = TefIPClient.builder()
+        .baseUrl("http://localhost:9050")
+        .credentials("admin", "1234")
+        .build()
+
+    val question = AskQuestion.builder().question("Informe seu CPF").type(QuestionType.CPF).build()
+    val parameters = AskParameters.builder().buttonText("Confirmar").build()
+    val answer = tefip.ask().post(AskRequest.of(question, parameters))
+    println(answer.value)
+    ```
+
+=== "C#"
+
+    ```csharp
+    // TefIP.Sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    using System;
+    using TefIP;
+
+    var tefip = new TefIPClient("http://localhost:9050", "admin", "1234");
+
+    var answer = await tefip.Ask.PostAsync(new AskRequest(
+        new AskQuestion { Question = "Informe seu CPF", Type = QuestionType.Cpf },
+        new AskParameters { ButtonText = "Confirmar" }));
+    Console.WriteLine(answer.Value);
     ```
 
 ### Vídeos por tipo de entrada
@@ -489,40 +561,37 @@ JSON malformado também retorna `400`, com `"message": "Requisição inválida: 
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/ask/form', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        parameters: { buttonText: 'Próximo' },
-        questions: [
-          { id: 1, question: 'Nome', type: 'TEXT' },
-          { id: 2, question: 'CPF',  type: 'CPF'  },
-        ],
-      }),
+    const answers = await tefip.askForm.post({
+      parameters: { buttonText: 'Próximo' },
+      questions: [
+        { id: 1, question: 'Nome', type: 'TEXT' },
+        { id: 2, question: 'CPF', type: 'CPF' },
+      ],
     });
-    const data = await res.json();
+    for (const answer of answers) {
+      console.log(`${answer.id}: ${answer.value}`);
+    }
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/ask/form');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
-        'parameters' => ['buttonText' => 'Próximo'],
-        'questions'  => [
-            ['id' => 1, 'question' => 'Nome', 'type' => 'TEXT'],
-            ['id' => 2, 'question' => 'CPF',  'type' => 'CPF' ],
+    use TefIP\Enum\QuestionType;
+    use TefIP\Model\Ask\AskFormRequest;
+    use TefIP\Model\Ask\AskParameters;
+    use TefIP\Model\Ask\AskQuestion;
+
+    $answers = $tefip->askForm->post(new AskFormRequest(
+        parameters: new AskParameters(buttonText: 'Próximo'),
+        questions: [
+            new AskQuestion(id: 1, question: 'Nome', type: QuestionType::Text),
+            new AskQuestion(id: 2, question: 'CPF', type: QuestionType::Cpf),
         ],
-    ]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    ));
+    foreach ($answers as $answer) {
+        echo "{$answer->id}: {$answer->value}", PHP_EOL;
+    }
     ```
 
 === "Ruby"
@@ -543,6 +612,66 @@ JSON malformado também retorna `400`, com `"message": "Requisição inválida: 
     }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.Answer;
+    import br.com.tefip.sdk.AskFormRequest;
+    import br.com.tefip.sdk.AskParameters;
+    import br.com.tefip.sdk.AskQuestion;
+    import br.com.tefip.sdk.QuestionType;
+    import java.util.Arrays;
+
+    AskFormRequest form =
+        AskFormRequest.of(
+            Arrays.asList(
+                AskQuestion.builder().id(1).question("Nome").type(QuestionType.TEXT).build(),
+                AskQuestion.builder().id(2).question("CPF").type(QuestionType.CPF).build()),
+            AskParameters.builder().buttonText("Próximo").build());
+    for (Answer answer : tefip.askForm().post(form)) {
+      System.out.println(answer.getId() + ": " + answer.getValue());
+    }
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import br.com.tefip.sdk.AskFormRequest
+    import br.com.tefip.sdk.AskParameters
+    import br.com.tefip.sdk.AskQuestion
+    import br.com.tefip.sdk.QuestionType
+
+    val form = AskFormRequest.of(
+        listOf(
+            AskQuestion.builder().id(1).question("Nome").type(QuestionType.TEXT).build(),
+            AskQuestion.builder().id(2).question("CPF").type(QuestionType.CPF).build(),
+        ),
+        AskParameters.builder().buttonText("Próximo").build(),
+    )
+    for (answer in tefip.askForm().post(form)) {
+        println("${answer.id}: ${answer.value}")
+    }
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System;
+    using TefIP;
+
+    var answers = await tefip.AskForm.PostAsync(new AskFormRequest(
+        new[]
+        {
+            new AskQuestion { Id = 1, Question = "Nome", Type = QuestionType.Text },
+            new AskQuestion { Id = 2, Question = "CPF", Type = QuestionType.Cpf },
+        },
+        new AskParameters { ButtonText = "Próximo" }));
+    foreach (var answer in answers)
+    {
+        Console.WriteLine($"{answer.Id}: {answer.Value}");
+    }
     ```
 
 ---
@@ -585,24 +714,14 @@ Não há corpo na requisição.
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/ask/cancel', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-      },
-    });
-    const data = await res.json();
+    await tefip.askCancel.post();
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/ask/cancel');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    $tefip->askCancel->post();
     ```
 
 === "Ruby"
@@ -616,4 +735,22 @@ Não há corpo na requisição.
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    tefip.askCancel().post();
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    tefip.askCancel().post()
+    ```
+
+=== "C#"
+
+    ```csharp
+    await tefip.AskCancel.PostAsync();
     ```

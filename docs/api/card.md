@@ -389,38 +389,50 @@ Vídeo: exibir texto. O operador executa a ordem `display_text`, fecha a tela e 
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/card', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        referenceId: 'PDV-PAG-001',
-        type: 'payment',
-        description: 'Mesa 12',
-        payload: { amount: 60.00, tPag: '03' },
-      }),
+    // @tefip/sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import { CardRequest, TefIP, TefIPCardPaymentType } from '@tefip/sdk';
+
+    const tefip = new TefIP({
+      baseUrl: 'http://localhost:9050',
+      username: 'admin',
+      password: '1234',
     });
-    const data = await res.json();
+
+    const order = await tefip.card.post(CardRequest.payment({
+      referenceId: 'PDV-PAG-001',
+      description: 'Mesa 12',
+      payload: {
+        amount: 60.00,
+        tPag: TefIPCardPaymentType.credit, // omita para o operador escolher no terminal
+      },
+    }));
+    console.log(order.status); // 'pending'
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/card');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
-        'referenceId' => 'PDV-PAG-001',
-        'type' => 'payment',
-        'description' => 'Mesa 12',
-        'payload' => ['amount' => 60.00, 'tPag' => '03'],
-    ]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    // tefip/sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    require __DIR__ . '/vendor/autoload.php';
+
+    use TefIP\Enum\CardPaymentType;
+    use TefIP\Model\Card\CardRequest;
+    use TefIP\TefIP;
+
+    $tefip = new TefIP(
+        baseUrl: 'http://localhost:9050',
+        username: 'admin',
+        password: '1234',
+    );
+
+    $order = $tefip->card->post(CardRequest::payment(
+        referenceId: 'PDV-PAG-001',
+        amount: 60.00,
+        tPag: CardPaymentType::Credit, // omita para o operador escolher no terminal
+        description: 'Mesa 12',
+    ));
+    echo $order->status->value, PHP_EOL; // pending
     ```
 
 === "Ruby"
@@ -440,6 +452,71 @@ Vídeo: exibir texto. O operador executa a ordem `display_text`, fecha a tela e 
     }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    // tefip-sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import br.com.tefip.sdk.Card;
+    import br.com.tefip.sdk.CardPayment;
+    import br.com.tefip.sdk.CardPaymentType;
+    import br.com.tefip.sdk.CardRequest;
+    import br.com.tefip.sdk.TefIPClient;
+    import java.math.BigDecimal;
+
+    TefIPClient tefip =
+        TefIPClient.builder()
+            .baseUrl("http://localhost:9050")
+            .credentials("admin", "1234")
+            .build();
+
+    CardPayment payment =
+        CardPayment.builder(new BigDecimal("60.00"))
+            .paymentType(CardPaymentType.CREDIT) // omita para o operador escolher no terminal
+            .build();
+    Card order =
+        tefip.card().post(CardRequest.payment("PDV-PAG-001", payment).withDescription("Mesa 12"));
+    System.out.println(order.getStatus()); // CardStatus.PENDING
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    // tefip-sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import br.com.tefip.sdk.CardPayment
+    import br.com.tefip.sdk.CardPaymentType
+    import br.com.tefip.sdk.CardRequest
+    import br.com.tefip.sdk.TefIPClient
+    import java.math.BigDecimal
+
+    val tefip = TefIPClient.builder()
+        .baseUrl("http://localhost:9050")
+        .credentials("admin", "1234")
+        .build()
+
+    val payment = CardPayment.builder(BigDecimal("60.00"))
+        .paymentType(CardPaymentType.CREDIT) // omita para o operador escolher no terminal
+        .build()
+    val order = tefip.card().post(CardRequest.payment("PDV-PAG-001", payment).withDescription("Mesa 12"))
+    println(order.status) // CardStatus.PENDING
+    ```
+
+=== "C#"
+
+    ```csharp
+    // TefIP.Sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    using System;
+    using TefIP;
+
+    var tefip = new TefIPClient("http://localhost:9050", "admin", "1234");
+
+    var order = await tefip.Card.PostAsync(CardRequest.Payment(
+        "PDV-PAG-001",
+        60.00m,
+        CardPaymentType.Credit, // omita para o operador escolher no terminal
+        description: "Mesa 12"));
+    Console.WriteLine(order.Status); // Pending
     ```
 
 **Ordens no SDK Dart**
@@ -542,24 +619,22 @@ Ocorre quando não há ordem com esse `referenceId` neste terminal, quando a ord
 === "JavaScript"
 
     ```js
-    const referenceId = encodeURIComponent('PDV-0091');
-    const res = await fetch(`http://localhost:9050/card/${referenceId}`, {
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-      },
-    });
-    const data = await res.json();
+    // o SDK codifica o referenceId na URL
+    const order = await tefip.card.get('PDV-0091');
+    console.log(order.status); // 'completed'
+    console.log(order.lastAttempt?.outcome); // 'succeeded'
+    console.log(order.result?.charge?.nsu);
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $referenceId = rawurlencode('PDV-0091');
-    $ch = curl_init("http://localhost:9050/card/{$referenceId}");
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    // o SDK codifica o referenceId na URL
+    $order = $tefip->card->get('PDV-0091');
+    echo $order->status->value, PHP_EOL; // completed
+    echo $order->lastAttempt?->outcome->value, PHP_EOL; // succeeded
+    echo $order->result?->charge?->nsu, PHP_EOL;
     ```
 
 === "Ruby"
@@ -575,6 +650,50 @@ Ocorre quando não há ordem com esse `referenceId` neste terminal, quando a ord
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.Card;
+    import br.com.tefip.sdk.CardChargeResult;
+    import br.com.tefip.sdk.CardLastAttempt;
+    import br.com.tefip.sdk.CardResult;
+
+    // o SDK codifica o referenceId na URL
+    Card order = tefip.card().get("PDV-0091");
+    System.out.println(order.getStatus()); // CardStatus.COMPLETED
+    System.out.println(
+        order.getLastAttempt()
+            .map(CardLastAttempt::getOutcome)
+            .orElse(null)); // CardAttemptOutcome.SUCCEEDED
+    System.out.println(
+        order.getResult()
+            .flatMap(CardResult::getCharge)
+            .flatMap(CardChargeResult::getNsu)
+            .orElse(null));
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    // o SDK codifica o referenceId na URL
+    val order = tefip.card().get("PDV-0091")
+    println(order.status) // CardStatus.COMPLETED
+    println(order.lastAttempt.map { it.outcome }.orElse(null)) // CardAttemptOutcome.SUCCEEDED
+    println(order.result.flatMap { it.charge }.flatMap { it.nsu }.orElse(null))
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System;
+
+    // o SDK codifica o referenceId na URL
+    var order = await tefip.Card.GetAsync("PDV-0091");
+    Console.WriteLine(order.Status);               // Completed
+    Console.WriteLine(order.LastAttempt?.Outcome); // Succeeded
+    Console.WriteLine(order.Result?.Charge?.Nsu);
     ```
 
 ---
@@ -627,26 +746,16 @@ A ordem com `status` `cancelled`, também quando ela já estava cancelada. Mesmo
 === "JavaScript"
 
     ```js
-    const referenceId = encodeURIComponent('PDV-0091');
-    const res = await fetch(`http://localhost:9050/card/${referenceId}`, {
-      method: 'DELETE',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-      },
-    });
-    const data = await res.json();
+    const order = await tefip.card.delete('PDV-0091');
+    console.log(order.status); // 'cancelled'
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $referenceId = rawurlencode('PDV-0091');
-    $ch = curl_init("http://localhost:9050/card/{$referenceId}");
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    $order = $tefip->card->delete('PDV-0091');
+    echo $order->status->value, PHP_EOL; // cancelled
     ```
 
 === "Ruby"
@@ -662,6 +771,31 @@ A ordem com `status` `cancelled`, também quando ela já estava cancelada. Mesmo
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.Card;
+
+    Card order = tefip.card().delete("PDV-0091");
+    System.out.println(order.getStatus()); // CardStatus.CANCELLED
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    val order = tefip.card().delete("PDV-0091")
+    println(order.status) // CardStatus.CANCELLED
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System;
+
+    var order = await tefip.Card.DeleteAsync("PDV-0091");
+    Console.WriteLine(order.Status); // Cancelled
     ```
 
 ---
@@ -729,26 +863,16 @@ Vídeo: concluir por fora do terminal. O PDV cria uma ordem pendente, conclui po
 === "JavaScript"
 
     ```js
-    const referenceId = encodeURIComponent('PDV-0093');
-    const res = await fetch(`http://localhost:9050/card/${referenceId}/complete`, {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-      },
-    });
-    const data = await res.json();
+    const order = await tefip.card.complete('PDV-0093');
+    console.log(order.result?.resolvedExternally); // true
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $referenceId = rawurlencode('PDV-0093');
-    $ch = curl_init("http://localhost:9050/card/{$referenceId}/complete");
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    $order = $tefip->card->complete('PDV-0093');
+    var_export($order->result?->resolvedExternally); // true
     ```
 
 === "Ruby"
@@ -764,6 +888,33 @@ Vídeo: concluir por fora do terminal. O PDV cria uma ordem pendente, conclui po
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.Card;
+    import br.com.tefip.sdk.CardResult;
+
+    Card order = tefip.card().complete("PDV-0093");
+    System.out.println(
+        order.getResult().flatMap(CardResult::getResolvedExternally).orElse(null)); // true
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    val order = tefip.card().complete("PDV-0093")
+    println(order.result.flatMap { it.resolvedExternally }.orElse(null)) // true
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System;
+
+    var order = await tefip.Card.CompleteAsync("PDV-0093");
+    Console.WriteLine(order.Result?.ResolvedExternally); // True
     ```
 
 ---

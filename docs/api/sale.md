@@ -173,20 +173,36 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale', {
-      headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
+    // @tefip/sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import { TefIP } from '@tefip/sdk';
+
+    const tefip = new TefIP({
+      baseUrl: 'http://localhost:9050',
+      username: 'admin',
+      password: '1234',
     });
-    const data = await res.json();
+
+    const coupon = await tefip.sale.get();
+    console.log(`Total: ${coupon.summary.total}`);
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    // tefip/sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    require __DIR__ . '/vendor/autoload.php';
+
+    use TefIP\TefIP;
+
+    $tefip = new TefIP(
+        baseUrl: 'http://localhost:9050',
+        username: 'admin',
+        password: '1234',
+    );
+
+    $coupon = $tefip->sale->get();
+    echo "Total: {$coupon->summary->total}", PHP_EOL;
     ```
 
 === "Ruby"
@@ -200,6 +216,51 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    // tefip-sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import br.com.tefip.sdk.SaleCoupon;
+    import br.com.tefip.sdk.TefIPClient;
+
+    TefIPClient tefip =
+        TefIPClient.builder()
+            .baseUrl("http://localhost:9050")
+            .credentials("admin", "1234")
+            .build();
+
+    SaleCoupon coupon = tefip.sale().get();
+    System.out.println("Total: " + coupon.getSummary().getTotal());
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    // tefip-sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import br.com.tefip.sdk.TefIPClient
+
+    val tefip = TefIPClient.builder()
+        .baseUrl("http://localhost:9050")
+        .credentials("admin", "1234")
+        .build()
+
+    val coupon = tefip.sale().get()
+    println("Total: ${coupon.summary.total}")
+    ```
+
+=== "C#"
+
+    ```csharp
+    // TefIP.Sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    using System;
+    using TefIP;
+
+    var tefip = new TefIPClient("http://localhost:9050", "admin", "1234");
+
+    var coupon = await tefip.Sale.GetAsync();
+    Console.WriteLine($"Total: {coupon.Summary.Total}");
     ```
 
 ---
@@ -272,31 +333,24 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ customerName: 'João Silva', sellerName: 'Maria' }),
+    const coupon = await tefip.sale.post({
+      customerName: 'João Silva',
+      sellerName: 'Maria',
     });
-    const data = await res.json();
+    console.log(`Itens: ${coupon.items.length}`);
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
-        'customerName' => 'João Silva',
-        'sellerName'   => 'Maria',
-    ]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    use TefIP\Model\Sale\SaleData;
+
+    $coupon = $tefip->sale->post(new SaleData(
+        customerName: 'João Silva',
+        sellerName: 'Maria',
+    ));
+    echo 'Itens: ', count($coupon->items), PHP_EOL;
     ```
 
 === "Ruby"
@@ -311,6 +365,36 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
     req.body = { customerName: 'João Silva', sellerName: 'Maria' }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.SaleCoupon;
+    import br.com.tefip.sdk.SaleData;
+
+    SaleCoupon coupon =
+        tefip.sale().post(SaleData.builder().customerName("João Silva").sellerName("Maria").build());
+    System.out.println("Itens: " + coupon.getItems().size());
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import br.com.tefip.sdk.SaleData
+
+    val coupon = tefip.sale().post(SaleData.builder().customerName("João Silva").sellerName("Maria").build())
+    println("Itens: ${coupon.items.size}")
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System;
+    using TefIP;
+
+    var coupon = await tefip.Sale.PostAsync(new SaleData { CustomerName = "João Silva", SellerName = "Maria" });
+    Console.WriteLine($"Itens: {coupon.Items.Count}");
     ```
 
 ---
@@ -352,28 +436,16 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale', {
-      method: 'PATCH',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ customerName: 'Maria Souza' }),
-    });
-    const data = await res.json();
+    await tefip.sale.patch({ customerName: 'Maria Souza' });
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PATCH');
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['customerName' => 'Maria Souza']));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    use TefIP\Model\Sale\SaleData;
+
+    $tefip->sale->patch(new SaleData(customerName: 'Maria Souza'));
     ```
 
 === "Ruby"
@@ -388,6 +460,30 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
     req.body = { customerName: 'Maria Souza' }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.SaleData;
+
+    tefip.sale().patch(SaleData.builder().customerName("Maria Souza").build());
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import br.com.tefip.sdk.SaleData
+
+    tefip.sale().patch(SaleData.builder().customerName("Maria Souza").build())
+    ```
+
+=== "C#"
+
+    ```csharp
+    using TefIP;
+
+    await tefip.Sale.PatchAsync(new SaleData { CustomerName = "Maria Souza" });
     ```
 
 ---
@@ -425,22 +521,14 @@ Retorna o cupom completo (`SaleCoupon`) já esvaziado (ver [Forma das respostas]
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale/clear', {
-      method: 'DELETE',
-      headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
-    });
-    const data = await res.json();
+    await tefip.sale.clear();
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale/clear');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    $tefip->sale->clear();
     ```
 
 === "Ruby"
@@ -454,6 +542,24 @@ Retorna o cupom completo (`SaleCoupon`) já esvaziado (ver [Forma das respostas]
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    tefip.sale().clear();
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    tefip.sale().clear()
+    ```
+
+=== "C#"
+
+    ```csharp
+    await tefip.Sale.ClearAsync();
     ```
 
 ---
@@ -557,13 +663,25 @@ Retorna o item criado (mesmo formato do corpo da requisição).
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale/item', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
+    const item = await tefip.saleItem.post({
+      id: 'item-001',
+      code: '7891234567890',
+      description: 'Coca-Cola 350ml',
+      quantity: 2,
+      unitPrice: 5.00,
+      discount: 0.50,
+      total: 9.50,
+    });
+    console.log(item.id);
+    ```
+
+=== "PHP"
+
+    ```php
+    <?php
+    use TefIP\Model\Sale\SaleItem;
+
+    $item = $tefip->saleItem->post(new SaleItem(
         id: 'item-001',
         code: '7891234567890',
         description: 'Coca-Cola 350ml',
@@ -571,30 +689,8 @@ Retorna o item criado (mesmo formato do corpo da requisição).
         unitPrice: 5.00,
         discount: 0.50,
         total: 9.50,
-      }),
-    });
-    const data = await res.json();
-    ```
-
-=== "PHP"
-
-    ```php
-    <?php
-    $ch = curl_init('http://localhost:9050/sale/item');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
-        'id'          => 'item-001',
-        'code'        => '7891234567890',
-        'description' => 'Coca-Cola 350ml',
-        'quantity'    => 2,
-        'unitPrice'   => 5.00,
-        'discount'    => 0.50,
-        'total'       => 9.50,
-    ]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    ));
+    echo $item->id, PHP_EOL;
     ```
 
 === "Ruby"
@@ -612,6 +708,68 @@ Retorna o item criado (mesmo formato do corpo da requisição).
     }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.SaleItem;
+    import java.math.BigDecimal;
+
+    SaleItem item =
+        tefip
+            .saleItem()
+            .post(
+                SaleItem.builder(
+                        "item-001",
+                        "7891234567890",
+                        "Coca-Cola 350ml",
+                        new BigDecimal("2"),
+                        new BigDecimal("5.00"),
+                        new BigDecimal("9.50"))
+                    .discount(new BigDecimal("0.50"))
+                    .build());
+    System.out.println(item.getId());
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import br.com.tefip.sdk.SaleItem
+    import java.math.BigDecimal
+
+    val item = tefip.saleItem().post(
+        SaleItem.builder(
+            "item-001",
+            "7891234567890",
+            "Coca-Cola 350ml",
+            BigDecimal("2"),
+            BigDecimal("5.00"),
+            BigDecimal("9.50"),
+        )
+            .discount(BigDecimal("0.50"))
+            .build(),
+    )
+    println(item.id)
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System;
+    using TefIP;
+
+    var item = await tefip.SaleItem.PostAsync(new SaleItem(
+        Id: "item-001",
+        Code: "7891234567890",
+        Description: "Coca-Cola 350ml",
+        Quantity: 2,
+        UnitPrice: 5.00m,
+        Total: 9.50m)
+    {
+        Discount = 0.50m,
+    });
+    Console.WriteLine(item.Id);
     ```
 
 ---
@@ -678,31 +836,32 @@ Retorna o item atualizado (mesmo formato do corpo da requisição).
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale/item/item-001', {
-      method: 'PATCH',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ code: '7891234567890', description: 'Coca-Cola 350ml', quantity: 3, unitPrice: 5.00, discount: 0.50, total: 14.50 }),
+    await tefip.saleItem.patch('item-001', {
+      id: 'item-001',
+      code: '7891234567890',
+      description: 'Coca-Cola 350ml',
+      quantity: 3,
+      unitPrice: 5.00,
+      discount: 0.50,
+      total: 14.50,
     });
-    const data = await res.json();
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale/item/item-001');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PATCH');
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
-        'code' => '7891234567890', 'description' => 'Coca-Cola 350ml',
-        'quantity' => 3, 'unitPrice' => 5.00, 'discount' => 0.50, 'total' => 14.50,
-    ]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    use TefIP\Model\Sale\SaleItem;
+
+    $tefip->saleItem->patch('item-001', new SaleItem(
+        id: 'item-001',
+        code: '7891234567890',
+        description: 'Coca-Cola 350ml',
+        quantity: 3,
+        unitPrice: 5.00,
+        discount: 0.50,
+        total: 14.50,
+    ));
     ```
 
 === "Ruby"
@@ -717,6 +876,65 @@ Retorna o item atualizado (mesmo formato do corpo da requisição).
     req.body = { code: '7891234567890', description: 'Coca-Cola 350ml', quantity: 3, unitPrice: 5.00, discount: 0.50, total: 14.50 }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.SaleItem;
+    import java.math.BigDecimal;
+
+    tefip
+        .saleItem()
+        .patch(
+            "item-001",
+            SaleItem.builder(
+                    "item-001",
+                    "7891234567890",
+                    "Coca-Cola 350ml",
+                    new BigDecimal("3"),
+                    new BigDecimal("5.00"),
+                    new BigDecimal("14.50"))
+                .discount(new BigDecimal("0.50"))
+                .build());
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import br.com.tefip.sdk.SaleItem
+    import java.math.BigDecimal
+
+    tefip.saleItem().patch(
+        "item-001",
+        SaleItem.builder(
+            "item-001",
+            "7891234567890",
+            "Coca-Cola 350ml",
+            BigDecimal("3"),
+            BigDecimal("5.00"),
+            BigDecimal("14.50"),
+        )
+            .discount(BigDecimal("0.50"))
+            .build(),
+    )
+    ```
+
+=== "C#"
+
+    ```csharp
+    using TefIP;
+
+    await tefip.SaleItem.PatchAsync("item-001", new SaleItem(
+        Id: "item-001",
+        Code: "7891234567890",
+        Description: "Coca-Cola 350ml",
+        Quantity: 3,
+        UnitPrice: 5.00m,
+        Total: 14.50m)
+    {
+        Discount = 0.50m,
+    });
     ```
 
 ---
@@ -754,22 +972,14 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale/item/clear', {
-      method: 'DELETE',
-      headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
-    });
-    const data = await res.json();
+    await tefip.saleItem.clear();
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale/item/clear');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    $tefip->saleItem->clear();
     ```
 
 === "Ruby"
@@ -783,6 +993,24 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    tefip.saleItem().clear();
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    tefip.saleItem().clear()
+    ```
+
+=== "C#"
+
+    ```csharp
+    await tefip.SaleItem.ClearAsync();
     ```
 
 ---
@@ -836,22 +1064,14 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale/item/item-001', {
-      method: 'DELETE',
-      headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
-    });
-    const data = await res.json();
+    await tefip.saleItem.delete('item-001');
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale/item/item-001');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    $tefip->saleItem->delete('item-001');
     ```
 
 === "Ruby"
@@ -865,6 +1085,24 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    tefip.saleItem().delete("item-001");
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    tefip.saleItem().delete("item-001")
+    ```
+
+=== "C#"
+
+    ```csharp
+    await tefip.SaleItem.DeleteAsync("item-001");
     ```
 
 ---
@@ -914,22 +1152,14 @@ Retorna o cupom completo (`SaleCoupon`) com o item marcado como `canceled: true`
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale/item/item-001/cancel', {
-      method: 'POST',
-      headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
-    });
-    const data = await res.json();
+    await tefip.saleItem.cancel('item-001');
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale/item/item-001/cancel');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    $tefip->saleItem->cancel('item-001');
     ```
 
 === "Ruby"
@@ -943,6 +1173,24 @@ Retorna o cupom completo (`SaleCoupon`) com o item marcado como `canceled: true`
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    tefip.saleItem().cancel("item-001");
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    tefip.saleItem().cancel("item-001")
+    ```
+
+=== "C#"
+
+    ```csharp
+    await tefip.SaleItem.CancelAsync("item-001");
     ```
 
 ---
@@ -1044,28 +1292,29 @@ Retorna o pagamento criado (mesmo formato do corpo, com `tPag` numérico).
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale/payment', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ id: 'pgto-001', tPag: '17', value: 50.00 }),
+    import { TefIPSalePaymentType } from '@tefip/sdk';
+
+    const payment = await tefip.salePayment.post({
+      id: 'pgto-001',
+      tPag: TefIPSalePaymentType.pix,
+      value: 50.00,
     });
-    const data = await res.json();
+    console.log(payment.id);
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale/payment');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['id' => 'pgto-001', 'tPag' => '17', 'value' => 50.00]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    use TefIP\Enum\SalePaymentType;
+    use TefIP\Model\Sale\SalePayment;
+
+    $payment = $tefip->salePayment->post(new SalePayment(
+        id: 'pgto-001',
+        tPag: SalePaymentType::Pix,
+        value: 50.00,
+    ));
+    echo $payment->id, PHP_EOL;
     ```
 
 === "Ruby"
@@ -1080,6 +1329,49 @@ Retorna o pagamento criado (mesmo formato do corpo, com `tPag` numérico).
     req.body = { id: 'pgto-001', tPag: '17', value: 50.00 }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.SalePayment;
+    import br.com.tefip.sdk.SalePaymentType;
+    import java.math.BigDecimal;
+
+    SalePayment payment =
+        tefip
+            .salePayment()
+            .post(
+                SalePayment.builder("pgto-001", new BigDecimal("50.00"))
+                    .type(SalePaymentType.PIX)
+                    .build());
+    System.out.println(payment.getId());
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import br.com.tefip.sdk.SalePayment
+    import br.com.tefip.sdk.SalePaymentType
+    import java.math.BigDecimal
+
+    val payment = tefip.salePayment().post(
+        SalePayment.builder("pgto-001", BigDecimal("50.00")).type(SalePaymentType.PIX).build(),
+    )
+    println(payment.id)
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System;
+    using TefIP;
+
+    var payment = await tefip.SalePayment.PostAsync(new SalePayment("pgto-001", 50.00m)
+    {
+        TPag = SalePaymentType.Pix,
+    });
+    Console.WriteLine(payment.Id);
     ```
 
 ---
@@ -1139,28 +1431,27 @@ Retorna o pagamento atualizado (com `tPag` numérico).
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale/payment/pgto-001', {
-      method: 'PATCH',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ tPag: '03', value: 50.00 }),
+    import { TefIPSalePaymentType } from '@tefip/sdk';
+
+    await tefip.salePayment.patch('pgto-001', {
+      id: 'pgto-001',
+      tPag: TefIPSalePaymentType.credit,
+      value: 50.00,
     });
-    const data = await res.json();
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale/payment/pgto-001');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PATCH');
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['tPag' => '03', 'value' => 50.00]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    use TefIP\Enum\SalePaymentType;
+    use TefIP\Model\Sale\SalePayment;
+
+    $tefip->salePayment->patch('pgto-001', new SalePayment(
+        id: 'pgto-001',
+        tPag: SalePaymentType::Credit,
+        value: 50.00,
+    ));
     ```
 
 === "Ruby"
@@ -1175,6 +1466,46 @@ Retorna o pagamento atualizado (com `tPag` numérico).
     req.body = { tPag: '03', value: 50.00 }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.SalePayment;
+    import br.com.tefip.sdk.SalePaymentType;
+    import java.math.BigDecimal;
+
+    tefip
+        .salePayment()
+        .patch(
+            "pgto-001",
+            SalePayment.builder("pgto-001", new BigDecimal("50.00"))
+                .type(SalePaymentType.CREDIT)
+                .build());
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import br.com.tefip.sdk.SalePayment
+    import br.com.tefip.sdk.SalePaymentType
+    import java.math.BigDecimal
+
+    tefip.salePayment().patch(
+        "pgto-001",
+        SalePayment.builder("pgto-001", BigDecimal("50.00")).type(SalePaymentType.CREDIT).build(),
+    )
+    ```
+
+=== "C#"
+
+    ```csharp
+    using TefIP;
+
+    await tefip.SalePayment.PatchAsync("pgto-001", new SalePayment("pgto-001", 50.00m)
+    {
+        TPag = SalePaymentType.Credit,
+    });
     ```
 
 ---
@@ -1212,22 +1543,14 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale/payment/clear', {
-      method: 'DELETE',
-      headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
-    });
-    const data = await res.json();
+    await tefip.salePayment.clear();
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale/payment/clear');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    $tefip->salePayment->clear();
     ```
 
 === "Ruby"
@@ -1241,6 +1564,24 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    tefip.salePayment().clear();
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    tefip.salePayment().clear()
+    ```
+
+=== "C#"
+
+    ```csharp
+    await tefip.SalePayment.ClearAsync();
     ```
 
 ---
@@ -1290,22 +1631,14 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale/payment/pgto-001', {
-      method: 'DELETE',
-      headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
-    });
-    const data = await res.json();
+    await tefip.salePayment.delete('pgto-001');
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale/payment/pgto-001');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    $tefip->salePayment->delete('pgto-001');
     ```
 
 === "Ruby"
@@ -1319,6 +1652,24 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    tefip.salePayment().delete("pgto-001");
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    tefip.salePayment().delete("pgto-001")
+    ```
+
+=== "C#"
+
+    ```csharp
+    await tefip.SalePayment.DeleteAsync("pgto-001");
     ```
 
 ---
@@ -1389,30 +1740,26 @@ Retorna o desconto criado (mesmo formato do corpo).
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale/discount', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ id: 'desc-001', description: 'Cupom 10%', value: 5.00 }),
+    const discount = await tefip.saleDiscount.post({
+      id: 'desc-001',
+      description: 'Cupom 10%',
+      value: 5.00,
     });
-    const data = await res.json();
+    console.log(discount.id);
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale/discount');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
-        'id' => 'desc-001', 'description' => 'Cupom 10%', 'value' => 5.00,
-    ]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    use TefIP\Model\Sale\SaleAdjustment;
+
+    $discount = $tefip->saleDiscount->post(new SaleAdjustment(
+        id: 'desc-001',
+        description: 'Cupom 10%',
+        value: 5.00,
+    ));
+    echo $discount->id, PHP_EOL;
     ```
 
 === "Ruby"
@@ -1427,6 +1774,45 @@ Retorna o desconto criado (mesmo formato do corpo).
     req.body = { id: 'desc-001', description: 'Cupom 10%', value: 5.00 }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.SaleAdjustment;
+    import java.math.BigDecimal;
+
+    SaleAdjustment discount =
+        tefip
+            .saleDiscount()
+            .post(
+                SaleAdjustment.builder("desc-001", new BigDecimal("5.00"))
+                    .description("Cupom 10%")
+                    .build());
+    System.out.println(discount.getId());
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import br.com.tefip.sdk.SaleAdjustment
+    import java.math.BigDecimal
+
+    val discount = tefip.saleDiscount().post(
+        SaleAdjustment.builder("desc-001", BigDecimal("5.00")).description("Cupom 10%").build(),
+    )
+    println(discount.id)
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System;
+    using TefIP;
+
+    var discount = await tefip.SaleDiscount.PostAsync(
+        new SaleAdjustment("desc-001", 5.00m) { Description = "Cupom 10%" });
+    Console.WriteLine(discount.Id);
     ```
 
 ### PATCH /sale/discount/{discountId}
@@ -1461,28 +1847,24 @@ Vídeo: atualizar a descrição e o valor de um desconto.
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale/discount/desc-001', {
-      method: 'PATCH',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ description: 'Cupom 15%', value: 7.50 }),
+    await tefip.saleDiscount.patch('desc-001', {
+      id: 'desc-001',
+      description: 'Cupom 15%',
+      value: 7.50,
     });
-    const data = await res.json();
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale/discount/desc-001');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PATCH');
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['description' => 'Cupom 15%', 'value' => 7.50]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    use TefIP\Model\Sale\SaleAdjustment;
+
+    $tefip->saleDiscount->patch('desc-001', new SaleAdjustment(
+        id: 'desc-001',
+        description: 'Cupom 15%',
+        value: 7.50,
+    ));
     ```
 
 === "Ruby"
@@ -1497,6 +1879,43 @@ Vídeo: atualizar a descrição e o valor de um desconto.
     req.body = { description: 'Cupom 15%', value: 7.50 }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.SaleAdjustment;
+    import java.math.BigDecimal;
+
+    tefip
+        .saleDiscount()
+        .patch(
+            "desc-001",
+            SaleAdjustment.builder("desc-001", new BigDecimal("7.50"))
+                .description("Cupom 15%")
+                .build());
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import br.com.tefip.sdk.SaleAdjustment
+    import java.math.BigDecimal
+
+    tefip.saleDiscount().patch(
+        "desc-001",
+        SaleAdjustment.builder("desc-001", BigDecimal("7.50")).description("Cupom 15%").build(),
+    )
+    ```
+
+=== "C#"
+
+    ```csharp
+    using TefIP;
+
+    await tefip.SaleDiscount.PatchAsync(
+        "desc-001",
+        new SaleAdjustment("desc-001", 7.50m) { Description = "Cupom 15%" });
     ```
 
 ### DELETE /sale/discount/{discountId} · DELETE /sale/discount/clear
@@ -1534,23 +1953,16 @@ Vídeo: remover todos os descontos.
 === "JavaScript"
 
     ```js
-    const headers = { 'Authorization': 'Basic ' + btoa('admin:1234') };
-    await fetch('http://localhost:9050/sale/discount/desc-001', { method: 'DELETE', headers });
-    await fetch('http://localhost:9050/sale/discount/clear', { method: 'DELETE', headers });
+    await tefip.saleDiscount.delete('desc-001');
+    await tefip.saleDiscount.clear();
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale/discount/desc-001');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
-
-    curl_setopt($ch, CURLOPT_URL, 'http://localhost:9050/sale/discount/clear');
-    $response = json_decode(curl_exec($ch), true);
+    $tefip->saleDiscount->delete('desc-001');
+    $tefip->saleDiscount->clear();
     ```
 
 === "Ruby"
@@ -1569,6 +1981,27 @@ Vídeo: remover todos os descontos.
 
     delete('/sale/discount/desc-001')
     data = delete('/sale/discount/clear')
+    ```
+
+=== "Java"
+
+    ```java
+    tefip.saleDiscount().delete("desc-001");
+    tefip.saleDiscount().clear();
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    tefip.saleDiscount().delete("desc-001")
+    tefip.saleDiscount().clear()
+    ```
+
+=== "C#"
+
+    ```csharp
+    await tefip.SaleDiscount.DeleteAsync("desc-001");
+    await tefip.SaleDiscount.ClearAsync();
     ```
 
 ---
@@ -1639,30 +2072,26 @@ Retorna o acréscimo criado (mesmo formato do corpo).
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale/addition', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ id: 'acrs-001', description: 'Taxa de serviço 10%', value: 4.50 }),
+    const addition = await tefip.saleAddition.post({
+      id: 'acrs-001',
+      description: 'Taxa de serviço 10%',
+      value: 4.50,
     });
-    const data = await res.json();
+    console.log(addition.id);
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale/addition');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
-        'id' => 'acrs-001', 'description' => 'Taxa de serviço 10%', 'value' => 4.50,
-    ]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    use TefIP\Model\Sale\SaleAdjustment;
+
+    $addition = $tefip->saleAddition->post(new SaleAdjustment(
+        id: 'acrs-001',
+        description: 'Taxa de serviço 10%',
+        value: 4.50,
+    ));
+    echo $addition->id, PHP_EOL;
     ```
 
 === "Ruby"
@@ -1677,6 +2106,45 @@ Retorna o acréscimo criado (mesmo formato do corpo).
     req.body = { id: 'acrs-001', description: 'Taxa de serviço 10%', value: 4.50 }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.SaleAdjustment;
+    import java.math.BigDecimal;
+
+    SaleAdjustment addition =
+        tefip
+            .saleAddition()
+            .post(
+                SaleAdjustment.builder("acrs-001", new BigDecimal("4.50"))
+                    .description("Taxa de serviço 10%")
+                    .build());
+    System.out.println(addition.getId());
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import br.com.tefip.sdk.SaleAdjustment
+    import java.math.BigDecimal
+
+    val addition = tefip.saleAddition().post(
+        SaleAdjustment.builder("acrs-001", BigDecimal("4.50")).description("Taxa de serviço 10%").build(),
+    )
+    println(addition.id)
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System;
+    using TefIP;
+
+    var addition = await tefip.SaleAddition.PostAsync(
+        new SaleAdjustment("acrs-001", 4.50m) { Description = "Taxa de serviço 10%" });
+    Console.WriteLine(addition.Id);
     ```
 
 ### PATCH /sale/addition/{additionId}
@@ -1711,28 +2179,24 @@ Vídeo: atualizar a descrição e o valor de um acréscimo.
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale/addition/acrs-001', {
-      method: 'PATCH',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ description: 'Taxa de serviço 10%', value: 6.00 }),
+    await tefip.saleAddition.patch('acrs-001', {
+      id: 'acrs-001',
+      description: 'Taxa de serviço 10%',
+      value: 6.00,
     });
-    const data = await res.json();
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale/addition/acrs-001');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PATCH');
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['description' => 'Taxa de serviço 10%', 'value' => 6.00]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    use TefIP\Model\Sale\SaleAdjustment;
+
+    $tefip->saleAddition->patch('acrs-001', new SaleAdjustment(
+        id: 'acrs-001',
+        description: 'Taxa de serviço 10%',
+        value: 6.00,
+    ));
     ```
 
 === "Ruby"
@@ -1747,6 +2211,43 @@ Vídeo: atualizar a descrição e o valor de um acréscimo.
     req.body = { description: 'Taxa de serviço 10%', value: 6.00 }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.SaleAdjustment;
+    import java.math.BigDecimal;
+
+    tefip
+        .saleAddition()
+        .patch(
+            "acrs-001",
+            SaleAdjustment.builder("acrs-001", new BigDecimal("6.00"))
+                .description("Taxa de serviço 10%")
+                .build());
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import br.com.tefip.sdk.SaleAdjustment
+    import java.math.BigDecimal
+
+    tefip.saleAddition().patch(
+        "acrs-001",
+        SaleAdjustment.builder("acrs-001", BigDecimal("6.00")).description("Taxa de serviço 10%").build(),
+    )
+    ```
+
+=== "C#"
+
+    ```csharp
+    using TefIP;
+
+    await tefip.SaleAddition.PatchAsync(
+        "acrs-001",
+        new SaleAdjustment("acrs-001", 6.00m) { Description = "Taxa de serviço 10%" });
     ```
 
 ### DELETE /sale/addition/{additionId} · DELETE /sale/addition/clear
@@ -1784,23 +2285,16 @@ Vídeo: remover todos os acréscimos.
 === "JavaScript"
 
     ```js
-    const headers = { 'Authorization': 'Basic ' + btoa('admin:1234') };
-    await fetch('http://localhost:9050/sale/addition/acrs-001', { method: 'DELETE', headers });
-    await fetch('http://localhost:9050/sale/addition/clear', { method: 'DELETE', headers });
+    await tefip.saleAddition.delete('acrs-001');
+    await tefip.saleAddition.clear();
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale/addition/acrs-001');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
-
-    curl_setopt($ch, CURLOPT_URL, 'http://localhost:9050/sale/addition/clear');
-    $response = json_decode(curl_exec($ch), true);
+    $tefip->saleAddition->delete('acrs-001');
+    $tefip->saleAddition->clear();
     ```
 
 === "Ruby"
@@ -1819,6 +2313,27 @@ Vídeo: remover todos os acréscimos.
 
     delete('/sale/addition/acrs-001')
     data = delete('/sale/addition/clear')
+    ```
+
+=== "Java"
+
+    ```java
+    tefip.saleAddition().delete("acrs-001");
+    tefip.saleAddition().clear();
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    tefip.saleAddition().delete("acrs-001")
+    tefip.saleAddition().clear()
+    ```
+
+=== "C#"
+
+    ```csharp
+    await tefip.SaleAddition.DeleteAsync("acrs-001");
+    await tefip.SaleAddition.ClearAsync();
     ```
 
 ---
@@ -1892,28 +2407,22 @@ O corpo pode ser omitido. Os padrões da tabela valem quando um corpo é enviado
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale/finalize', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ message: 'Obrigado pela compra!', showMessage: true }),
+    await tefip.saleFinalize.post({
+      message: 'Obrigado pela compra!',
+      showMessage: true,
     });
-    const data = await res.json();
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale/finalize');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['message' => 'Obrigado pela compra!', 'showMessage' => true]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    use TefIP\Model\Sale\SaleClosingOptions;
+
+    $tefip->saleFinalize->post(new SaleClosingOptions(
+        message: 'Obrigado pela compra!',
+        showMessage: true,
+    ));
     ```
 
 === "Ruby"
@@ -1928,6 +2437,42 @@ O corpo pode ser omitido. Os padrões da tabela valem quando um corpo é enviado
     req.body = { message: 'Obrigado pela compra!', showMessage: true }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.SaleClosingOptions;
+
+    tefip
+        .saleFinalize()
+        .post(
+            SaleClosingOptions.builder()
+                .message("Obrigado pela compra!")
+                .showMessage(true)
+                .build());
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import br.com.tefip.sdk.SaleClosingOptions
+
+    tefip.saleFinalize().post(
+        SaleClosingOptions.builder().message("Obrigado pela compra!").showMessage(true).build(),
+    )
+    ```
+
+=== "C#"
+
+    ```csharp
+    using TefIP;
+
+    await tefip.SaleFinalize.PostAsync(new SaleClosingOptions
+    {
+        Message = "Obrigado pela compra!",
+        ShowMessage = true,
+    });
     ```
 
 ---
@@ -1977,22 +2522,14 @@ Mesmo formato e mesmos padrões de `POST /sale/finalize`.
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/sale/cancel', {
-      method: 'POST',
-      headers: { 'Authorization': 'Basic ' + btoa('admin:1234') },
-    });
-    const data = await res.json();
+    await tefip.saleCancel.post();
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/sale/cancel');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    $tefip->saleCancel->post();
     ```
 
 === "Ruby"
@@ -2006,4 +2543,22 @@ Mesmo formato e mesmos padrões de `POST /sale/finalize`.
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    tefip.saleCancel().post();
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    tefip.saleCancel().post()
+    ```
+
+=== "C#"
+
+    ```csharp
+    await tefip.SaleCancel.PostAsync();
     ```

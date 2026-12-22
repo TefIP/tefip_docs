@@ -148,24 +148,34 @@ Use o endpoint `GET /status` para confirmar que o servidor está respondendo:
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/status', {
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-      },
+    import { TefIP } from '@tefip/sdk';
+
+    const tefip = new TefIP({
+      baseUrl: 'http://localhost:9050',
+      username: 'admin',
+      password: '1234',
     });
-    const data = await res.json();
-    console.log(data);
+
+    const status = await tefip.status.get();
+    console.log(status.uptimeSeconds);
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/status');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
-    print_r($response);
+    require __DIR__ . '/vendor/autoload.php';
+
+    use TefIP\TefIP;
+
+    $tefip = new TefIP(
+        baseUrl: 'http://localhost:9050',
+        username: 'admin',
+        password: '1234',
+    );
+
+    $status = $tefip->status->get();
+    echo $status->uptimeSeconds, PHP_EOL;
     ```
 
 === "Ruby"
@@ -180,6 +190,48 @@ Use o endpoint `GET /status` para confirmar que o servidor está respondendo:
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
     puts data
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.TefIPClient;
+    import br.com.tefip.sdk.TerminalStatus;
+
+    TefIPClient tefip =
+        TefIPClient.builder()
+            .baseUrl("http://localhost:9050")
+            .credentials("admin", "1234")
+            .build();
+
+    TerminalStatus status = tefip.status().get();
+    System.out.println(status.getUptimeSeconds());
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import br.com.tefip.sdk.TefIPClient
+
+    val tefip = TefIPClient.builder()
+        .baseUrl("http://localhost:9050")
+        .credentials("admin", "1234")
+        .build()
+
+    val status = tefip.status().get()
+    println(status.uptimeSeconds)
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System;
+    using TefIP;
+
+    var tefip = new TefIPClient("http://localhost:9050", "admin", "1234");
+
+    var status = await tefip.Status.GetAsync();
+    Console.WriteLine(status.UptimeSeconds);
     ```
 
 **Resposta esperada:**

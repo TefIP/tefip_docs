@@ -292,7 +292,7 @@ Na 1.7.0, uma resposta de erro que não é JSON (como o `401` em texto puro) che
 
 ### Resultado desconhecido na versão publicada (1.6.0)
 
-Guarde o `referenceId`, o valor e a modalidade antes de chamar `transaction.post`. Se houver falha de conexão, resposta ilegível, HTTP `408` ou erro `5xx`, mantenha o pedido pendente de conferência. A versão 1.6.0 ainda não expõe `outcomeUnknown`.
+Guarde o `referenceId`, o valor e a modalidade antes de chamar `transaction.post`. Se houver falha de conexão, resposta ilegível, HTTP `408` ou erro `5xx`, mantenha o pedido pendente de conferência. A versão 1.6.0 ainda não expõe `outcomeUnknown`. Ela também retorna normalmente, com `nsu` nulo, quando a resposta de sucesso é um JSON sem os dados da transação, como `{}`: se `nsu` vier nulo, faça a mesma consulta antes de considerar a cobrança ou o estorno confirmados.
 
 Execute esta consulta quando a cobrança ficar sem confirmação. Use a referência da cobrança original.
 
@@ -308,6 +308,8 @@ Confira o valor, a modalidade e o estado retornados. Uma consulta que falha ou r
 ### Resultado desconhecido (1.7.0)
 
 Em `transaction.post` e `reversal.post`, `outcomeUnknown` é `true` quando a cobrança ou o estorno podem ter acontecido: falha de conexão, HTTP `408` ou `5xx`, resposta ilegível. O único `503` tratado como resultado conhecido é o do próprio terminal ocupado, `{"code":503,"message":...}`.
+
+Uma resposta de sucesso em JSON sem os dados da transação, como `{}`, não lança exceção: a chamada retorna com `nsu` nulo. Nesse caso, consulte a transação antes de considerar a cobrança ou o estorno confirmados.
 
 ```dart
 const referenceId = 'PEDIDO-1001';

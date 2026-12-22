@@ -74,9 +74,9 @@ fun main() {
 | `credentials(username, password)` | - | Basic Auth (enviado só com os dois) |
 | `timeout` | sem limite | Não vale para cobrança, estorno e perguntas |
 | `header(name, value)` | - | Cabeçalho extra em todas as chamadas |
-| `transport` | `HttpURLConnection` | Como as requisições são enviadas |
+| `transport` | `HttpURLConnection`; cobrança, estorno e `PATCH` usam uma conexão própria do SDK | Como as requisições são enviadas |
 
-As chamadas são síncronas. No Android ou em corrotinas, rode-as fora da thread principal (`withContext(Dispatchers.IO)`) e declare a permissão `INTERNET`. Valores em dinheiro são `BigDecimal` e campos opcionais da resposta vêm como `Optional`.
+As chamadas são síncronas. No Android ou em corrotinas, rode-as fora da thread principal (`withContext(Dispatchers.IO)`) e declare a permissão `INTERNET`. No Android 9 ou mais novo, um terminal acessado por `http` também exige uma configuração de segurança de rede que permita tráfego sem criptografia para o endereço dele. Valores em dinheiro são `BigDecimal` e campos opcionais da resposta vêm como `Optional`.
 
 ---
 
@@ -100,7 +100,7 @@ TransactionRequest request = TransactionRequest.builder(TransactionType.PIX, new
 
 try {
     TransactionResponse payment = tefip.transaction().post(request, MoneyCallOptions.callerName("Caixa 1"));
-    System.out.println(payment.getTxid());
+    System.out.println(payment.getTxid().orElse(null));
 } catch (TefIPException exception) {
     if (!exception.isOutcomeUnknown()) {
         throw exception;
@@ -184,7 +184,7 @@ Todas as exceções são não verificadas e estendem `TefIPException`, que tem `
 | Exceção | Quando | Métodos |
 |---------|--------|---------|
 | `TefIPValidationException` | Recusado pelo SDK, nada foi enviado | - |
-| `TefIPRequestException` | Status de erro, ou terminal inacessível (`-1`) | `getStatusCode()`, `getResponseBody()`, `isTerminalBusy()` |
+| `TefIPRequestException` | Status de erro; ou `-1` para terminal inacessível, tempo esgotado ou conexão perdida. Um `-1` não garante que nada foi enviado: confira `isOutcomeUnknown()` | `getStatusCode()`, `getResponseBody()`, `isTerminalBusy()` |
 | `TefIPUnexpectedResponseException` | Resposta que não pôde ser lida | - |
 
 Para ver outros métodos, incluindo visor, perguntas e logs, consulte o [README do SDK](https://github.com/TefIP/java_tefip#readme).

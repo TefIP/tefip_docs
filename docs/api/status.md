@@ -65,22 +65,36 @@ Verifica se o servidor está no ar e retorna o tempo de atividade do aplicativo.
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/status', {
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-      },
+    // @tefip/sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import { TefIP } from '@tefip/sdk';
+
+    const tefip = new TefIP({
+      baseUrl: 'http://localhost:9050',
+      username: 'admin',
+      password: '1234',
     });
-    const data = await res.json();
+
+    const status = await tefip.status.get();
+    console.log(status.uptimeSeconds);
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/status');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    // tefip/sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    require __DIR__ . '/vendor/autoload.php';
+
+    use TefIP\TefIP;
+
+    $tefip = new TefIP(
+        baseUrl: 'http://localhost:9050',
+        username: 'admin',
+        password: '1234',
+    );
+
+    $status = $tefip->status->get();
+    echo $status->uptimeSeconds, PHP_EOL;
     ```
 
 === "Ruby"
@@ -94,6 +108,51 @@ Verifica se o servidor está no ar e retorna o tempo de atividade do aplicativo.
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    // tefip-sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import br.com.tefip.sdk.TefIPClient;
+    import br.com.tefip.sdk.TerminalStatus;
+
+    TefIPClient tefip =
+        TefIPClient.builder()
+            .baseUrl("http://localhost:9050")
+            .credentials("admin", "1234")
+            .build();
+
+    TerminalStatus status = tefip.status().get();
+    System.out.println(status.getUptimeSeconds());
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    // tefip-sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import br.com.tefip.sdk.TefIPClient
+
+    val tefip = TefIPClient.builder()
+        .baseUrl("http://localhost:9050")
+        .credentials("admin", "1234")
+        .build()
+
+    val status = tefip.status().get()
+    println(status.uptimeSeconds)
+    ```
+
+=== "C#"
+
+    ```csharp
+    // TefIP.Sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    using System;
+    using TefIP;
+
+    var tefip = new TefIPClient("http://localhost:9050", "admin", "1234");
+
+    var status = await tefip.Status.GetAsync();
+    Console.WriteLine(status.UptimeSeconds);
     ```
 
 ---
@@ -152,22 +211,17 @@ Retorna informações detalhadas sobre o aplicativo e o dispositivo, incluindo o
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/info', {
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-      },
-    });
-    const data = await res.json();
+    const info = await tefip.info.get();
+    console.log(`${info.appName} v${info.version}, isBusy: ${info.isBusy}`);
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/info');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    $info = $tefip->info->get();
+    $isBusy = var_export($info->isBusy, true);
+    echo "{$info->appName} v{$info->version}, isBusy: {$isBusy}", PHP_EOL;
     ```
 
 === "Ruby"
@@ -181,6 +235,31 @@ Retorna informações detalhadas sobre o aplicativo e o dispositivo, incluindo o
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.TerminalInfo;
+
+    TerminalInfo info = tefip.info().get();
+    System.out.println(info.getAppName() + " v" + info.getVersion() + ", isBusy: " + info.isBusy());
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    val info = tefip.info().get()
+    println("${info.appName} v${info.version}, isBusy: ${info.isBusy}")
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System;
+
+    var info = await tefip.Info.GetAsync();
+    Console.WriteLine($"{info.AppName} v{info.Version}, isBusy: {info.IsBusy}");
     ```
 
 ---
@@ -241,24 +320,16 @@ Mesma estrutura de `GET /status`. A resposta é montada antes do reinício, ent�
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/restart', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-      },
-    });
-    const data = await res.json();
+    const result = await tefip.restart.post();
+    console.log(result.status);
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/restart');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    $result = $tefip->restart->post();
+    echo $result->status, PHP_EOL;
     ```
 
 === "Ruby"
@@ -272,4 +343,29 @@ Mesma estrutura de `GET /status`. A resposta é montada antes do reinício, ent�
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.TerminalStatus;
+
+    TerminalStatus result = tefip.restart().post();
+    System.out.println(result.getStatus());
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    val result = tefip.restart().post()
+    println(result.status)
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System;
+
+    var result = await tefip.Restart.PostAsync();
+    Console.WriteLine(result.Status);
     ```

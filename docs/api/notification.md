@@ -107,34 +107,41 @@ Retornada pelas versões do terminal sem suporte a notificações locais (hoje, 
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/notification', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        title: 'Novo pagamento',
-        message: 'Restaure o aplicativo para processar',
-      }),
+    // @tefip/sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import { TefIP } from '@tefip/sdk';
+
+    const tefip = new TefIP({
+      baseUrl: 'http://localhost:9050',
+      username: 'admin',
+      password: '1234',
     });
-    const data = await res.json();
+
+    await tefip.notification.post({
+      title: 'Novo pagamento',
+      message: 'Restaure o aplicativo para processar',
+    });
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/notification');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
-        'title' => 'Novo pagamento',
-        'message' => 'Restaure o aplicativo para processar',
-    ]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    // tefip/sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    require __DIR__ . '/vendor/autoload.php';
+
+    use TefIP\Model\Display\NotificationRequest;
+    use TefIP\TefIP;
+
+    $tefip = new TefIP(
+        baseUrl: 'http://localhost:9050',
+        username: 'admin',
+        password: '1234',
+    );
+
+    $tefip->notification->post(new NotificationRequest(
+        title: 'Novo pagamento',
+        message: 'Restaure o aplicativo para processar',
+    ));
     ```
 
 === "Ruby"
@@ -152,4 +159,52 @@ Retornada pelas versões do terminal sem suporte a notificações locais (hoje, 
     }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    // tefip-sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import br.com.tefip.sdk.NotificationRequest;
+    import br.com.tefip.sdk.TefIPClient;
+
+    TefIPClient tefip =
+        TefIPClient.builder()
+            .baseUrl("http://localhost:9050")
+            .credentials("admin", "1234")
+            .build();
+
+    tefip
+        .notification()
+        .post(NotificationRequest.of("Novo pagamento", "Restaure o aplicativo para processar"));
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    // tefip-sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import br.com.tefip.sdk.NotificationRequest
+    import br.com.tefip.sdk.TefIPClient
+
+    val tefip = TefIPClient.builder()
+        .baseUrl("http://localhost:9050")
+        .credentials("admin", "1234")
+        .build()
+
+    tefip.notification().post(
+        NotificationRequest.of("Novo pagamento", "Restaure o aplicativo para processar"),
+    )
+    ```
+
+=== "C#"
+
+    ```csharp
+    // TefIP.Sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    using TefIP;
+
+    var tefip = new TefIPClient("http://localhost:9050", "admin", "1234");
+
+    await tefip.Notification.PostAsync(new NotificationRequest(
+        "Novo pagamento",
+        "Restaure o aplicativo para processar"));
     ```

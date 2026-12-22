@@ -102,22 +102,51 @@ Vídeo: outra gravação da mesma consulta. A resposta aparece como uma lista co
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/logs?level=error&source=http&limit=50&search=timeout', {
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-      },
+    // @tefip/sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import { TefIP } from '@tefip/sdk';
+
+    const tefip = new TefIP({
+      baseUrl: 'http://localhost:9050',
+      username: 'admin',
+      password: '1234',
     });
-    const data = await res.json();
+
+    const logs = await tefip.log.getAll({
+      level: 'error',
+      source: 'http',
+      limit: 50,
+      search: 'timeout',
+    });
+    for (const log of logs) {
+      console.log(log.message);
+    }
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/logs?level=error&source=http&limit=50&search=timeout');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    // tefip/sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    require __DIR__ . '/vendor/autoload.php';
+
+    use TefIP\Enum\LogLevel;
+    use TefIP\Enum\LogSource;
+    use TefIP\Model\Log\LogFilter;
+    use TefIP\TefIP;
+
+    $tefip = new TefIP(
+        baseUrl: 'http://localhost:9050',
+        username: 'admin',
+        password: '1234',
+    );
+
+    $logs = $tefip->log->getAll(
+        new LogFilter(level: LogLevel::Error, source: LogSource::Http, limit: 50),
+        search: 'timeout',
+    );
+    foreach ($logs as $log) {
+        echo $log->message, PHP_EOL;
+    }
     ```
 
 === "Ruby"
@@ -131,6 +160,69 @@ Vídeo: outra gravação da mesma consulta. A resposta aparece como uma lista co
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    // tefip-sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import br.com.tefip.sdk.LogEntry;
+    import br.com.tefip.sdk.LogFilter;
+    import br.com.tefip.sdk.LogLevel;
+    import br.com.tefip.sdk.LogSource;
+    import br.com.tefip.sdk.TefIPClient;
+    import java.util.List;
+
+    TefIPClient tefip =
+        TefIPClient.builder()
+            .baseUrl("http://localhost:9050")
+            .credentials("admin", "1234")
+            .build();
+
+    LogFilter filter =
+        LogFilter.builder().level(LogLevel.ERROR).source(LogSource.HTTP).limit(50).build();
+    List<LogEntry> logs = tefip.log().getAll(filter, "timeout", null);
+    for (LogEntry log : logs) {
+      System.out.println(log.getMessage());
+    }
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    // tefip-sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    import br.com.tefip.sdk.LogFilter
+    import br.com.tefip.sdk.LogLevel
+    import br.com.tefip.sdk.LogSource
+    import br.com.tefip.sdk.TefIPClient
+
+    val tefip = TefIPClient.builder()
+        .baseUrl("http://localhost:9050")
+        .credentials("admin", "1234")
+        .build()
+
+    val filter = LogFilter.builder().level(LogLevel.ERROR).source(LogSource.HTTP).limit(50).build()
+    val logs = tefip.log().getAll(filter, "timeout", null)
+    for (log in logs) {
+        println(log.message)
+    }
+    ```
+
+=== "C#"
+
+    ```csharp
+    // TefIP.Sdk: configure uma vez; os demais exemplos desta página omitem esta etapa
+    using System;
+    using TefIP;
+
+    var tefip = new TefIPClient("http://localhost:9050", "admin", "1234");
+
+    var filter = new LogFilter { Level = LogLevel.Error, Source = LogSource.Http, Limit = 50 };
+    var logs = await tefip.Log.GetAllAsync(filter, search: "timeout");
+    foreach (var log in logs)
+    {
+        Console.WriteLine(log.Message);
+    }
     ```
 
 ---
@@ -177,22 +269,18 @@ Os mesmos filtros de `GET /logs` são aceitos, exceto `search` e `includeDetails
     ```js
     import { writeFile } from 'node:fs/promises';
 
-    const res = await fetch('http://localhost:9050/logs/zip/download?level=error&limit=200', {
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-      },
-    });
-    await writeFile('tefip_logs.zip', Buffer.from(await res.arrayBuffer()));
+    const zipBytes = await tefip.log.downloadZip({ level: 'error', limit: 200 });
+    await writeFile('tefip_logs.zip', zipBytes);
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/logs/zip/download?level=error&limit=200');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $zipBytes = curl_exec($ch);
+    use TefIP\Enum\LogLevel;
+    use TefIP\Model\Log\LogFilter;
+
+    $zipBytes = $tefip->log->downloadZip(new LogFilter(level: LogLevel::Error, limit: 200));
     file_put_contents('tefip_logs.zip', $zipBytes);
     ```
 
@@ -206,6 +294,40 @@ Os mesmos filtros de `GET /logs` são aceitos, exceto `search` e `includeDetails
     req.basic_auth('admin', '1234')
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     File.binwrite('tefip_logs.zip', res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.LogFilter;
+    import br.com.tefip.sdk.LogLevel;
+    import java.nio.file.Files;
+    import java.nio.file.Paths;
+
+    byte[] zipBytes =
+        tefip.log().downloadZip(LogFilter.builder().level(LogLevel.ERROR).limit(200).build());
+    Files.write(Paths.get("tefip_logs.zip"), zipBytes);
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import br.com.tefip.sdk.LogFilter
+    import br.com.tefip.sdk.LogLevel
+    import java.io.File
+
+    val zipBytes = tefip.log().downloadZip(LogFilter.builder().level(LogLevel.ERROR).limit(200).build())
+    File("tefip_logs.zip").writeBytes(zipBytes)
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System.IO;
+    using TefIP;
+
+    var zipBytes = await tefip.Log.DownloadZipAsync(new LogFilter { Level = LogLevel.Error, Limit = 200 });
+    File.WriteAllBytes("tefip_logs.zip", zipBytes);
     ```
 
 ---
@@ -253,20 +375,8 @@ data: {"id":1043,"level":"info","source":"http","message":"POST /transaction 200
 === "JavaScript"
 
     ```js
-    // EventSource não permite definir Authorization; no navegador, prefira um proxy autenticado
-    const res = await fetch('http://localhost:9050/logs/stream', {
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-      },
-    });
-
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      console.log(decoder.decode(value, { stream: true }));
+    for await (const log of tefip.log.stream()) {
+      console.log(`[${log.level}] ${log.message}`);
     }
     ```
 
@@ -274,13 +384,9 @@ data: {"id":1043,"level":"info","source":"http","message":"POST /transaction 200
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/logs/stream');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_WRITEFUNCTION, function ($curl, $chunk) {
-        echo $chunk;
-        return strlen($chunk);
-    });
-    curl_exec($ch);
+    foreach ($tefip->log->stream() as $log) {
+        echo "[{$log->level->value}] {$log->message}", PHP_EOL;
+    }
     ```
 
 === "Ruby"
@@ -299,6 +405,44 @@ data: {"id":1043,"level":"info","source":"http","message":"POST /transaction 200
         end
       end
     end
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.LogEntry;
+    import br.com.tefip.sdk.LogStream;
+
+    // bloqueia a thread enquanto o stream estiver aberto
+    try (LogStream stream = tefip.log().stream()) {
+      while (stream.hasNext()) {
+        LogEntry log = stream.next();
+        System.out.println("[" + log.getLevel() + "] " + log.getMessage());
+      }
+    }
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    // bloqueia a thread enquanto o stream estiver aberto
+    tefip.log().stream().use {
+        for (log in it) {
+            println("[${log.level}] ${log.message}")
+        }
+    }
+    ```
+
+=== "C#"
+
+    ```csharp
+    using System;
+
+    // para encerrar, passe um cancellationToken a StreamAsync
+    await foreach (var log in tefip.Log.StreamAsync())
+    {
+        Console.WriteLine($"[{log.Level}] {log.Message}");
+    }
     ```
 
 ---

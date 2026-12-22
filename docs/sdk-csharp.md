@@ -10,6 +10,8 @@ O [`TefIP.Sdk`](https://www.nuget.org/packages/TefIP.Sdk) é o SDK oficial para 
 dotnet add package TefIP.Sdk
 ```
 
+Em projetos .NET Framework 4.8, defina `<LangVersion>9.0</LangVersion>` ou superior no projeto. A versão padrão, C# 7.3, não compila os modelos criados com inicializador, como `new SaleClosingOptions { ... }`.
+
 ---
 
 ## Configuração
@@ -112,12 +114,12 @@ await tefip.PrintText.PostAsync(new[]
 
 ## Erros
 
-Todas as exceções derivam de `TefIPException`, que tem `OutcomeUnknown`.
+As exceções do SDK derivam de `TefIPException`, que tem `OutcomeUnknown`. Uma requisição nula lança `ArgumentNullException`, e um cancelamento antes do envio lança `OperationCanceledException`.
 
 | Exceção | Quando | Propriedades |
 |---------|--------|--------------|
 | `TefIPValidationException` | Recusado pelo SDK, nada foi enviado | - |
-| `TefIPRequestException` | Status de erro, ou terminal inacessível (`-1`) | `StatusCode`, `ResponseBody`, `OutcomeUnknown` |
+| `TefIPRequestException` | Status de erro; ou `-1` para terminal inacessível, tempo esgotado ou conexão perdida. Um `-1` não garante que nada foi enviado: confira `OutcomeUnknown` | `StatusCode`, `ResponseBody`, `OutcomeUnknown` |
 | `TefIPUnexpectedResponseException` | Resposta que não pôde ser lida | `OutcomeUnknown` |
 
 Para ver outros métodos, incluindo visor, perguntas e logs, consulte o [README do SDK](https://github.com/TefIP/cs_tefip#readme).

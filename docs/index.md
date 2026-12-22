@@ -80,32 +80,42 @@ Qualquer cliente HTTP funciona. Exemplo de um PIX de R$ 50,00:
 === "JavaScript"
 
     ```js
-    const res = await fetch('http://localhost:9050/transaction', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + btoa('admin:1234'),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ tPag: '17', amount: 50.00, referenceId: 'pedido-001' }),
+    import { TefIP, TefIPTransactionType } from '@tefip/sdk';
+
+    const tefip = new TefIP({
+      baseUrl: 'http://localhost:9050',
+      username: 'admin',
+      password: '1234',
     });
-    const data = await res.json();
+
+    const result = await tefip.transaction.post({
+      tPag: TefIPTransactionType.pix,
+      amount: 50.00,
+      referenceId: 'pedido-001',
+    });
     ```
 
 === "PHP"
 
     ```php
     <?php
-    $ch = curl_init('http://localhost:9050/transaction');
-    curl_setopt($ch, CURLOPT_USERPWD, 'admin:1234');
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
-        'tPag' => '17',
-        'amount' => 50.00,
-        'referenceId' => 'pedido-001',
-    ]));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = json_decode(curl_exec($ch), true);
+    require __DIR__ . '/vendor/autoload.php';
+
+    use TefIP\Enum\TransactionType;
+    use TefIP\Model\Transaction\TransactionRequest;
+    use TefIP\TefIP;
+
+    $tefip = new TefIP(
+        baseUrl: 'http://localhost:9050',
+        username: 'admin',
+        password: '1234',
+    );
+
+    $result = $tefip->transaction->post(new TransactionRequest(
+        tPag: TransactionType::Pix,
+        amount: 50.00,
+        referenceId: 'pedido-001',
+    ));
     ```
 
 === "Ruby"
@@ -120,6 +130,58 @@ Qualquer cliente HTTP funciona. Exemplo de um PIX de R$ 50,00:
     req.body = { 'tPag' => '17', amount: 50.00, referenceId: 'pedido-001' }.to_json
     res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
     data = JSON.parse(res.body)
+    ```
+
+=== "Java"
+
+    ```java
+    import br.com.tefip.sdk.TefIPClient;
+    import br.com.tefip.sdk.TransactionRequest;
+    import br.com.tefip.sdk.TransactionResponse;
+    import br.com.tefip.sdk.TransactionType;
+    import java.math.BigDecimal;
+
+    TefIPClient tefip =
+        TefIPClient.builder()
+            .baseUrl("http://localhost:9050")
+            .credentials("admin", "1234")
+            .build();
+
+    TransactionRequest request =
+        TransactionRequest.builder(TransactionType.PIX, new BigDecimal("50.00"))
+            .referenceId("pedido-001")
+            .build();
+    TransactionResponse result = tefip.transaction().post(request);
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import br.com.tefip.sdk.TefIPClient
+    import br.com.tefip.sdk.TransactionRequest
+    import br.com.tefip.sdk.TransactionType
+    import java.math.BigDecimal
+
+    val tefip = TefIPClient.builder()
+        .baseUrl("http://localhost:9050")
+        .credentials("admin", "1234")
+        .build()
+
+    val request = TransactionRequest.builder(TransactionType.PIX, BigDecimal("50.00"))
+        .referenceId("pedido-001")
+        .build()
+    val result = tefip.transaction().post(request)
+    ```
+
+=== "C#"
+
+    ```csharp
+    using TefIP;
+
+    var tefip = new TefIPClient("http://localhost:9050", "admin", "1234");
+
+    var result = await tefip.Transaction.PostAsync(
+        new TransactionRequest(TransactionType.Pix, 50.00m, "pedido-001"));
     ```
 
 ---
