@@ -25,7 +25,7 @@
     
     
       
-        <title>Dart (Oficial) - TEF IP Docs</title>
+        <title>Dart - TEF IP Docs</title>
       
     
     
@@ -112,7 +112,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Dart (Oficial)
+              Dart
             
           </span>
         </div>
@@ -1040,7 +1040,7 @@
   <span class="md-ellipsis">
     
   
-    Dart (Oficial)
+    Dart
   
 
     
@@ -1058,7 +1058,7 @@
   <span class="md-ellipsis">
     
   
-    Dart (Oficial)
+    Dart
   
 
     
@@ -1195,6 +1195,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#impressao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Impressão
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#logs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1237,6 +1248,45 @@
     <span class="md-ellipsis">
       
         Tratamento de exceções
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tratamento de exceções">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#resultado-desconhecido-na-versao-publicada-160" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resultado desconhecido na versão publicada (1.6.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#resultado-desconhecido-170" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resultado desconhecido (1.7.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#valores-e-validacoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Valores e validações
       
     </span>
   </a>
@@ -1464,6 +1514,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../sdk-csharp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C#
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sdk-java/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../sdk-ruby/" class="md-nav__link">
         
   
@@ -1471,7 +1577,7 @@
   <span class="md-ellipsis">
     
   
-    Ruby
+    Ruby (HTTP)
   
 
     
@@ -1745,6 +1851,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#impressao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Impressão
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#logs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1787,6 +1904,45 @@
     <span class="md-ellipsis">
       
         Tratamento de exceções
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tratamento de exceções">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#resultado-desconhecido-na-versao-publicada-160" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resultado desconhecido na versão publicada (1.6.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#resultado-desconhecido-170" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resultado desconhecido (1.7.0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#valores-e-validacoes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Valores e validações
       
     </span>
   </a>
@@ -1960,49 +2116,51 @@
 
 
 <h1 id="sdk-dart">SDK Dart</h1>
-<p>O <a href="https://pub.dev/packages/dart_tefip"><code>dart_tefip</code></a> é o SDK oficial para Dart e Flutter. Ele encapsula as chamadas HTTP do TEF IP com modelos tipados, serialização de payloads e exceções específicas para a API.</p>
+<p>O <a href="https://pub.dev/packages/dart_tefip"><code>dart_tefip</code></a> é o SDK oficial para Dart e Flutter. Ele traz modelos tipados para as rotas do TEF IP e lança exceções próprias para erros da API. Código-fonte: <a href="https://github.com/TefIP/dart_tefip">TefIP/dart_tefip</a>.</p>
 <hr />
 <h2 id="instalacao">Instalação</h2>
 <p>Adicione ao seu <code>pubspec.yaml</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">dependencies</span><span class="p">:</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">dart_tefip</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">^1.6.0</span>
 </code></pre></div>
-<p>A versão 1.6.0 acompanha a API atual do TEF IP: fila de ordens (<code>card</code>), <code>callerName</code> em cobranças e estornos, exibição de imagem por URL ou base64 (<code>displayImage.postSource</code>), vales em <code>TefIPSalePaymentType</code>, origem das transações no histórico e a fonte de log <code>relay</code>.</p>
 <p>Depois execute:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>dart<span class="w"> </span>pub<span class="w"> </span>get
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># ou</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>flutter<span class="w"> </span>pub<span class="w"> </span>get
 </code></pre></div>
+<p>A versão 1.6.0, publicada no pub.dev, acompanha a API atual do TEF IP: fila de ordens (<code>card</code>), <code>callerName</code> em cobranças e estornos, exibição de imagem por URL ou base64 (<code>displayImage.postSource</code>), vales em <code>TefIPSalePaymentType</code>, origem das transações no histórico e a fonte de log <code>relay</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Versão 1.7.0 ainda não publicada</p>
+<p>A versão 1.7.0 está no repositório, mas ainda não foi publicada no pub.dev. Ela acrescenta <code>outcomeUnknown</code> às exceções, confere valores e identificadores antes do envio (<code>ArgumentError</code>) e traz <code>TefIPMoney.toChargeAmount</code>. Os trechos desta página marcados com 1.7.0 só valem para essa versão.</p>
+</div>
 <hr />
 <h2 id="configuracao">Configuração</h2>
-<p>O SDK usa o padrão <strong>singleton</strong> com setters estáticos:</p>
+<p>O SDK usa o padrão singleton com setters estáticos:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">import</span><span class="w"> </span><span class="s1">&#39;package:dart_tefip/dart_tefip.dart&#39;</span><span class="p">;</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">TefIP</span><span class="p">.</span><span class="n">baseUrl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;http://192.168.1.10:9050&#39;</span><span class="p">;</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">TefIP</span><span class="p">.</span><span class="n">baseUrl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;http://127.0.0.1:9050&#39;</span><span class="p">;</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">TefIP</span><span class="p">.</span><span class="n">username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;admin&#39;</span><span class="p">;</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">TefIP</span><span class="p">.</span><span class="n">password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;minha-senha&#39;</span><span class="p">;</span>
 </code></pre></div>
-<p>Para desenvolvimento local com o emulador:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">TefIP</span><span class="p">.</span><span class="n">baseUrl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;http://localhost:9050&#39;</span><span class="p">;</span>
-</code></pre></div>
+<p>Sem <code>TefIP.baseUrl</code>, o SDK usa <code>http://localhost:9050</code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">TefIPClient não existe</p>
-<p>Não existe nenhuma classe <code>TefIPClient</code> no SDK. Use sempre <code>TefIP.instance</code>.</p>
+<p>Não existe nenhuma classe <code>TefIPClient</code> no SDK Dart. Use sempre <code>TefIP.instance</code>.</p>
 </div>
 <hr />
 <h2 id="chamando-endpoints">Chamando endpoints</h2>
 <p>Todos os endpoints ficam disponíveis via <code>TefIP.instance.&lt;grupo&gt;.&lt;método&gt;(...)</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">transaction</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nl">transactionRequest:</span><span class="w"> </span><span class="n">TransactionRequestModel</span><span class="p">(</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nl">type:</span><span class="w"> </span><span class="n">TefIPTransactionType</span><span class="p">.</span><span class="n">pix</span><span class="p">,</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="nl">amount:</span><span class="w"> </span><span class="m">50.00</span><span class="p">,</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;pedido-001&#39;</span><span class="p">,</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="p">),</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="p">);</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">print</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">nsu</span><span class="p">);</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">print</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">txid</span><span class="p">);</span><span class="w"> </span><span class="c1">// PIX</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="n">print</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">cAut</span><span class="p">);</span><span class="w"> </span><span class="c1">// crédito/débito</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">transaction</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nl">transactionRequest:</span><span class="w"> </span><span class="n">TransactionRequestModel</span><span class="p">(</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="nl">type:</span><span class="w"> </span><span class="n">TefIPTransactionType</span><span class="p">.</span><span class="n">pix</span><span class="p">,</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="nl">amount:</span><span class="w"> </span><span class="m">50.00</span><span class="p">,</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;pedido-001&#39;</span><span class="p">,</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="p">),</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">);</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="n">print</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">nsu</span><span class="p">);</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="n">print</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">txid</span><span class="p">);</span><span class="w"> </span><span class="c1">// PIX</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="n">print</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">cAut</span><span class="p">);</span><span class="w"> </span><span class="c1">// crédito/débito</span>
 </code></pre></div>
 <hr />
 <h2 id="catalogo-de-metodos">Catálogo de métodos</h2>
@@ -2127,89 +2285,100 @@
 <hr />
 <h2 id="exemplos-rapidos">Exemplos rápidos</h2>
 <h3 id="identificacao-da-integracao">Identificação da integração</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">transaction</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nl">transactionRequest:</span><span class="w"> </span><span class="n">TransactionRequestModel</span><span class="p">(</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nl">type:</span><span class="w"> </span><span class="n">TefIPTransactionType</span><span class="p">.</span><span class="n">credit</span><span class="p">,</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="nl">amount:</span><span class="w"> </span><span class="m">50.00</span><span class="p">,</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;pedido-002&#39;</span><span class="p">,</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="p">),</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="nl">callerName:</span><span class="w"> </span><span class="s1">&#39;Caixa Loja 1&#39;</span><span class="p">,</span><span class="w"> </span><span class="c1">// enviado como X-Caller-Name</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="p">);</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">reversal</span><span class="p">.</span><span class="n">post</span><span class="p">(</span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;pedido-002&#39;</span><span class="p">,</span><span class="w"> </span><span class="nl">callerName:</span><span class="w"> </span><span class="s1">&#39;Caixa Loja 1&#39;</span><span class="p">);</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="kd">final</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">transaction</span><span class="p">.</span><span class="kd">get</span><span class="p">(</span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;pedido-002&#39;</span><span class="p">);</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="n">print</span><span class="p">(</span><span class="n">entry</span><span class="p">.</span><span class="n">chargeOrigin</span><span class="p">);</span><span class="w">         </span><span class="c1">// TefIPTransactionOrigin.api</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="n">print</span><span class="p">(</span><span class="n">entry</span><span class="p">.</span><span class="n">chargeIdentification</span><span class="p">);</span><span class="w"> </span><span class="c1">// Caixa Loja 1</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="n">print</span><span class="p">(</span><span class="n">entry</span><span class="p">.</span><span class="n">cancelledAt</span><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">transaction</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nl">transactionRequest:</span><span class="w"> </span><span class="n">TransactionRequestModel</span><span class="p">(</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nl">type:</span><span class="w"> </span><span class="n">TefIPTransactionType</span><span class="p">.</span><span class="n">credit</span><span class="p">,</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="nl">amount:</span><span class="w"> </span><span class="m">50.00</span><span class="p">,</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;pedido-002&#39;</span><span class="p">,</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="p">),</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="nl">callerName:</span><span class="w"> </span><span class="s1">&#39;Caixa Loja 1&#39;</span><span class="p">,</span><span class="w"> </span><span class="c1">// enviado como X-Caller-Name</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="p">);</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">reversal</span><span class="p">.</span><span class="n">post</span><span class="p">(</span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;pedido-002&#39;</span><span class="p">,</span><span class="w"> </span><span class="nl">callerName:</span><span class="w"> </span><span class="s1">&#39;Caixa Loja 1&#39;</span><span class="p">);</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="kd">final</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">transaction</span><span class="p">.</span><span class="kd">get</span><span class="p">(</span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;pedido-002&#39;</span><span class="p">);</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">print</span><span class="p">(</span><span class="n">entry</span><span class="p">.</span><span class="n">chargeOrigin</span><span class="p">);</span><span class="w">         </span><span class="c1">// TefIPTransactionOrigin.api</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">print</span><span class="p">(</span><span class="n">entry</span><span class="p">.</span><span class="n">chargeIdentification</span><span class="p">);</span><span class="w"> </span><span class="c1">// Caixa Loja 1</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="n">print</span><span class="p">(</span><span class="n">entry</span><span class="p">.</span><span class="n">cancelledAt</span><span class="p">);</span>
 </code></pre></div>
-<p><code>callerName</code> aceita de 1 a 64 caracteres entre letras, números, espaço, <code>.</code>, <code>-</code> e <code>_</code>; fora disso, o TEF IP responde <code>400</code> e o SDK lança <code>TefIPRequestException</code>. Veja <a href="../api/transaction/#identificacao-da-origem">Identificação da origem</a>.</p>
+<p><code>callerName</code> aceita de 1 a 64 caracteres entre letras sem acento, números, espaço, <code>.</code>, <code>-</code> e <code>_</code>. Na 1.6.0, um valor fora disso é enviado e o TEF IP responde <code>400</code> (<code>TefIPRequestException</code>); na 1.7.0, o SDK lança <code>ArgumentError</code> e nada é enviado. Veja <a href="../api/transaction/#identificacao-da-origem">Identificação da origem</a>.</p>
 <h3 id="fila-de-ordens">Fila de ordens</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">order</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">card</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nl">request:</span><span class="w"> </span><span class="n">CardRequestModel</span><span class="p">.</span><span class="n">payment</span><span class="p">(</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;PDV-PAG-002&#39;</span><span class="p">,</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="nl">description:</span><span class="w"> </span><span class="s1">&#39;Pedido 42&#39;</span><span class="p">,</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="nl">payload:</span><span class="w"> </span><span class="n">CardPaymentPayloadModel</span><span class="p">(</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">      </span><span class="nl">amount:</span><span class="w"> </span><span class="m">150.00</span><span class="p">,</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">      </span><span class="nl">type:</span><span class="w"> </span><span class="n">TefIPCardPaymentType</span><span class="p">.</span><span class="n">credit</span><span class="p">,</span><span class="w"> </span><span class="c1">// omita para o operador escolher no terminal</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">      </span><span class="nl">installments:</span><span class="w"> </span><span class="m">3</span><span class="p">,</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">      </span><span class="nl">installmentType:</span><span class="w"> </span><span class="n">TefIPInstallmentType</span><span class="p">.</span><span class="n">seller</span><span class="p">,</span><span class="w"> </span><span class="c1">// exige type</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">    </span><span class="p">),</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">  </span><span class="p">),</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="p">);</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="kd">final</span><span class="w"> </span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">card</span><span class="p">.</span><span class="kd">get</span><span class="p">(</span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;PDV-PAG-002&#39;</span><span class="p">);</span>
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="n">print</span><span class="p">(</span><span class="n">current</span><span class="p">.</span><span class="n">status</span><span class="p">);</span><span class="w">              </span><span class="c1">// TefIPCardStatus.completed</span>
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="n">print</span><span class="p">(</span><span class="n">current</span><span class="p">.</span><span class="n">result</span><span class="o">?</span><span class="p">.</span><span class="n">charge</span><span class="o">?</span><span class="p">.</span><span class="n">nsu</span><span class="p">);</span>
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">card</span><span class="p">.</span><span class="n">delete</span><span class="p">(</span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;PDV-PAG-003&#39;</span><span class="p">);</span><span class="w">   </span><span class="c1">// cancela uma ordem pendente</span>
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">card</span><span class="p">.</span><span class="n">complete</span><span class="p">(</span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;PDV-PAG-004&#39;</span><span class="p">);</span><span class="w"> </span><span class="c1">// conclui por fora do terminal</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">order</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">card</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nl">request:</span><span class="w"> </span><span class="n">CardRequestModel</span><span class="p">.</span><span class="n">payment</span><span class="p">(</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;PDV-PAG-002&#39;</span><span class="p">,</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="nl">description:</span><span class="w"> </span><span class="s1">&#39;Pedido 42&#39;</span><span class="p">,</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="nl">payload:</span><span class="w"> </span><span class="n">CardPaymentPayloadModel</span><span class="p">(</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">      </span><span class="nl">amount:</span><span class="w"> </span><span class="m">150.00</span><span class="p">,</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">      </span><span class="nl">type:</span><span class="w"> </span><span class="n">TefIPCardPaymentType</span><span class="p">.</span><span class="n">credit</span><span class="p">,</span><span class="w"> </span><span class="c1">// omita para o operador escolher no terminal</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">      </span><span class="nl">installments:</span><span class="w"> </span><span class="m">3</span><span class="p">,</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">      </span><span class="nl">installmentType:</span><span class="w"> </span><span class="n">TefIPInstallmentType</span><span class="p">.</span><span class="n">seller</span><span class="p">,</span><span class="w"> </span><span class="c1">// exige type</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">    </span><span class="p">),</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span><span class="p">),</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="p">);</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="kd">final</span><span class="w"> </span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">card</span><span class="p">.</span><span class="kd">get</span><span class="p">(</span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;PDV-PAG-002&#39;</span><span class="p">);</span>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="n">print</span><span class="p">(</span><span class="n">current</span><span class="p">.</span><span class="n">status</span><span class="p">);</span><span class="w">              </span><span class="c1">// TefIPCardStatus.completed</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="n">print</span><span class="p">(</span><span class="n">current</span><span class="p">.</span><span class="n">result</span><span class="o">?</span><span class="p">.</span><span class="n">charge</span><span class="o">?</span><span class="p">.</span><span class="n">nsu</span><span class="p">);</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">card</span><span class="p">.</span><span class="n">delete</span><span class="p">(</span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;PDV-PAG-003&#39;</span><span class="p">);</span><span class="w">   </span><span class="c1">// cancela uma ordem pendente</span>
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">card</span><span class="p">.</span><span class="n">complete</span><span class="p">(</span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;PDV-PAG-004&#39;</span><span class="p">);</span><span class="w"> </span><span class="c1">// conclui por fora do terminal</span>
 </code></pre></div>
-<p>Outras fábricas de <code>CardRequestModel</code>: <code>reversalByCard</code>, <code>reversalByTransaction</code>, <code>printText</code>, <code>printImage</code>, <code>printXml</code>, <code>printAcbr</code>, <code>ask</code>, <code>askForm</code>, <code>notification</code>, <code>displayText</code> e <code>displayImage</code>. O SDK codifica o <code>referenceId</code> na URL. Veja <a href="../api/card/">Fila de Ordens</a>.</p>
+<p>Outras fábricas de <code>CardRequestModel</code>: <code>reversalByCard</code>, <code>reversalByTransaction</code>, <code>printText</code>, <code>printImage</code>, <code>printXml</code>, <code>printAcbr</code>, <code>ask</code>, <code>askForm</code>, <code>notification</code>, <code>displayText</code> e <code>displayImage</code>. O SDK codifica o <code>referenceId</code> na URL. Com <code>installmentType</code> diferente de <code>single</code> e sem <code>type</code>, <code>CardRequestModel.payment</code> lança <code>ArgumentError</code>. Veja <a href="../api/card/">Fila de Ordens</a>.</p>
 <h3 id="venda">Venda</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">sale</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nl">request:</span><span class="w"> </span><span class="n">SaleStartRequestModel</span><span class="p">(</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span><span class="nl">customerName:</span><span class="w"> </span><span class="s1">&#39;João Silva&#39;</span><span class="p">,</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">    </span><span class="nl">total:</span><span class="w"> </span><span class="m">99.90</span><span class="p">,</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">sale</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nl">request:</span><span class="w"> </span><span class="n">SaleStartRequestModel</span><span class="p">(</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="nl">customerName:</span><span class="w"> </span><span class="s1">&#39;João Silva&#39;</span><span class="p">,</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="nl">total:</span><span class="w"> </span><span class="m">99.90</span><span class="p">,</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="p">),</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="p">);</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">saleItem</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span><span class="nl">item:</span><span class="w"> </span><span class="n">SaleItemModel</span><span class="p">(</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">    </span><span class="nl">id:</span><span class="w"> </span><span class="s1">&#39;item-001&#39;</span><span class="p">,</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">    </span><span class="nl">code:</span><span class="w"> </span><span class="s1">&#39;123&#39;</span><span class="p">,</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">    </span><span class="nl">description:</span><span class="w"> </span><span class="s1">&#39;Coca-Cola 2L&#39;</span><span class="p">,</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">    </span><span class="nl">quantity:</span><span class="w"> </span><span class="m">1</span><span class="p">,</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">    </span><span class="nl">unitPrice:</span><span class="w"> </span><span class="m">10.00</span><span class="p">,</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">    </span><span class="nl">total:</span><span class="w"> </span><span class="m">10.00</span><span class="p">,</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="w">  </span><span class="p">),</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="p">);</span>
+</code></pre></div>
+<h3 id="ask">Ask</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">answer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">ask</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nl">questionRequest:</span><span class="w"> </span><span class="n">AskSingleQuestionRequestModel</span><span class="p">(</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span><span class="nl">question:</span><span class="w"> </span><span class="n">AskQuestionModel</span><span class="p">(</span><span class="nl">type:</span><span class="w"> </span><span class="n">TefIPQuestionType</span><span class="p">.</span><span class="n">cpfOrcnpj</span><span class="p">),</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">    </span><span class="nl">parameters:</span><span class="w"> </span><span class="n">AskParametersModel</span><span class="p">(),</span>
 <a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="p">),</span>
 <a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="p">);</span>
 <a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">saleItem</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">  </span><span class="nl">item:</span><span class="w"> </span><span class="n">SaleItemModel</span><span class="p">(</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">    </span><span class="nl">code:</span><span class="w"> </span><span class="s1">&#39;123&#39;</span><span class="p">,</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">    </span><span class="nl">description:</span><span class="w"> </span><span class="s1">&#39;Coca-Cola 2L&#39;</span><span class="p">,</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">    </span><span class="nl">quantity:</span><span class="w"> </span><span class="m">1</span><span class="p">,</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">    </span><span class="nl">unitPrice:</span><span class="w"> </span><span class="m">10.00</span><span class="p">,</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="w">  </span><span class="p">),</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="p">);</span>
-</code></pre></div>
-<h3 id="ask">Ask</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">answer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">ask</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nl">questionRequest:</span><span class="w"> </span><span class="n">AskSingleQuestionRequestModel</span><span class="p">(</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span><span class="nl">question:</span><span class="w"> </span><span class="n">AskQuestionModel</span><span class="p">(</span><span class="nl">type:</span><span class="w"> </span><span class="n">TefIPQuestionType</span><span class="p">.</span><span class="n">cpfOrcnpj</span><span class="p">),</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span><span class="nl">parameters:</span><span class="w"> </span><span class="n">AskParametersModel</span><span class="p">(),</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span><span class="p">),</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="p">);</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">print</span><span class="p">(</span><span class="n">answer</span><span class="p">.</span><span class="n">value</span><span class="p">);</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="n">print</span><span class="p">(</span><span class="n">answer</span><span class="p">.</span><span class="n">value</span><span class="p">);</span>
 </code></pre></div>
 <h3 id="display">Display</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">displayText</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nl">displayTextRequest:</span><span class="w"> </span><span class="n">DisplayTextRequestModel</span><span class="p">(</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span><span class="nl">content:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">      </span><span class="p">{</span><span class="s1">&#39;text&#39;</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Aguardando operador&#39;</span><span class="p">},</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">    </span><span class="p">],</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span><span class="nl">backgroundColor:</span><span class="w"> </span><span class="s1">&#39;white&#39;</span><span class="p">,</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span><span class="nl">showCloseButton:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">  </span><span class="p">),</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="p">);</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="c1">// imagem por URL ou base64; falha no download lança TefIPRequestException (502)</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">displayImage</span><span class="p">.</span><span class="n">postSource</span><span class="p">(</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="w">  </span><span class="nl">request:</span><span class="w"> </span><span class="n">DisplayImageRequestModel</span><span class="p">(</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="w">    </span><span class="nl">image:</span><span class="w"> </span><span class="s1">&#39;https://example.com/promocao.png&#39;</span><span class="p">,</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="w">    </span><span class="nl">showCloseButton:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="w">  </span><span class="p">),</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">displayText</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nl">displayTextRequest:</span><span class="w"> </span><span class="n">DisplayTextRequestModel</span><span class="p">(</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span><span class="nl">content:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">      </span><span class="p">{</span><span class="s1">&#39;line&#39;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="s1">&#39;content&#39;</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Aguardando operador&#39;</span><span class="p">}},</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span><span class="p">],</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span><span class="nl">backgroundColor:</span><span class="w"> </span><span class="s1">&#39;white&#39;</span><span class="p">,</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span><span class="nl">showCloseButton:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">  </span><span class="p">),</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="p">);</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="c1">// imagem por URL ou base64; falha no download lança TefIPRequestException (502)</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">displayImage</span><span class="p">.</span><span class="n">postSource</span><span class="p">(</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span><span class="nl">request:</span><span class="w"> </span><span class="n">DisplayImageRequestModel</span><span class="p">(</span>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">    </span><span class="nl">image:</span><span class="w"> </span><span class="s1">&#39;https://example.com/promocao.png&#39;</span><span class="p">,</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="w">    </span><span class="nl">showCloseButton:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="w">  </span><span class="p">),</span>
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="p">);</span>
+</code></pre></div>
+<h3 id="impressao">Impressão</h3>
+<p>Envie duas linhas de texto ao terminal. Veja <a href="../api/print/">Impressão</a> para imagem, DANFE e ACBr.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">printText</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nl">text:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span><span class="p">{</span><span class="s1">&#39;line&#39;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="s1">&#39;content&#39;</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Pedido 1001&#39;</span><span class="p">}},</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span><span class="p">{</span><span class="s1">&#39;line&#39;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="s1">&#39;content&#39;</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Café: 2 unidades&#39;</span><span class="p">}},</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">  </span><span class="p">],</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="p">);</span>
 </code></pre></div>
 <h3 id="logs">Logs</h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">logs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">log</span><span class="p">.</span><span class="n">getAll</span><span class="p">(</span>
@@ -2231,29 +2400,30 @@
 </code></pre></div>
 <hr />
 <h2 id="timeout">Timeout</h2>
-<p>Por padrão, o SDK não define timeout global. Isso é útil para fluxos de pagamento em que o terminal pode aguardar interação do operador ou do cliente por tempo indeterminado.</p>
-<p>Para definir um timeout global:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">TefIP</span><span class="p">.</span><span class="n">requestsTimeOut</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Duration</span><span class="p">(</span><span class="nl">minutes:</span><span class="w"> </span><span class="m">2</span><span class="p">);</span>
+<p>O SDK não tem timeout global: sem timeout na chamada, ela espera o tempo que o terminal levar.</p>
+<p>Os métodos de <code>card</code>, <code>log</code>, <code>notification</code>, <code>printAcbr</code>, <code>sale</code>, <code>saleItem</code>, <code>salePayment</code>, <code>saleDiscount</code>, <code>saleAddition</code>, <code>saleFinalize</code> e <code>saleCancel</code> aceitam <code>timeout:</code> por chamada:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">coupon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">sale</span><span class="p">.</span><span class="kd">get</span><span class="p">(</span><span class="nl">timeout:</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Duration</span><span class="p">(</span><span class="nl">seconds:</span><span class="w"> </span><span class="m">10</span><span class="p">));</span>
 </code></pre></div>
-<p>Também é possível passar <code>timeout:</code> em chamadas que suportam override por requisição.</p>
+<p><code>transaction.post</code> e <code>reversal.post</code> não aceitam timeout: esperam o cliente no terminal. Os demais grupos (<code>transaction</code>, <code>ask</code>, <code>askForm</code>, <code>askCancel</code>, <code>status</code>, <code>info</code>, <code>restart</code>, <code>display*</code>, <code>printImage</code>, <code>printText</code>, <code>printXml</code>) também não aceitam.</p>
 <hr />
 <h2 id="tratamento-de-excecoes">Tratamento de exceções</h2>
-<p>Todo método do SDK pode lançar dois tipos de exceção:</p>
+<p>Os métodos do SDK lançam dois tipos de exceção:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">try</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">  </span><span class="kd">final</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">transaction</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
 <a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">    </span><span class="nl">transactionRequest:</span><span class="w"> </span><span class="n">TransactionRequestModel</span><span class="p">(</span>
 <a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">      </span><span class="nl">type:</span><span class="w"> </span><span class="n">TefIPTransactionType</span><span class="p">.</span><span class="n">pix</span><span class="p">,</span>
 <a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="w">      </span><span class="nl">amount:</span><span class="w"> </span><span class="m">50.00</span><span class="p">,</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="w">    </span><span class="p">),</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="w">  </span><span class="p">);</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">  </span><span class="n">print</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">nsu</span><span class="p">);</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="p">}</span><span class="w"> </span><span class="kd">on</span><span class="w"> </span><span class="n">TefIPRequestException</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="w">  </span><span class="n">print</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">statusCode</span><span class="p">);</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="w">  </span><span class="n">print</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">message</span><span class="p">);</span>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="w">  </span><span class="n">print</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">rawBody</span><span class="p">);</span>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="p">}</span><span class="w"> </span><span class="kd">on</span><span class="w"> </span><span class="n">TefIPUnexpectedException</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="w">  </span><span class="n">print</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">exception</span><span class="p">);</span>
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a><span class="p">}</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="w">      </span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;pedido-003&#39;</span><span class="p">,</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="w">    </span><span class="p">),</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">  </span><span class="p">);</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="w">  </span><span class="n">print</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">nsu</span><span class="p">);</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="p">}</span><span class="w"> </span><span class="kd">on</span><span class="w"> </span><span class="n">TefIPRequestException</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="w">  </span><span class="n">print</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">statusCode</span><span class="p">);</span>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="w">  </span><span class="n">print</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">message</span><span class="p">);</span>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="w">  </span><span class="n">print</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">rawBody</span><span class="p">);</span>
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="p">}</span><span class="w"> </span><span class="kd">on</span><span class="w"> </span><span class="n">TefIPUnexpectedException</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a><span class="w">  </span><span class="n">print</span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="n">exception</span><span class="p">);</span>
+<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a><span class="p">}</span>
 </code></pre></div>
 <table>
 <thead>
@@ -2266,16 +2436,63 @@
 <tbody>
 <tr>
 <td><code>TefIPRequestException</code></td>
-<td>API retornou 4xx/5xx ou falha de conexão tratada</td>
-<td><code>statusCode</code>, <code>message</code>, <code>rawBody?</code></td>
+<td>Status de erro do TEF IP, ou terminal inacessível (<code>statusCode</code> <code>-1</code>)</td>
+<td><code>statusCode</code>, <code>message</code>, <code>rawBody</code>, <code>outcomeUnknown</code> (1.7.0)</td>
 </tr>
 <tr>
 <td><code>TefIPUnexpectedException</code></td>
-<td>Erro inesperado fora do fluxo HTTP padrão</td>
-<td><code>exception</code></td>
+<td>Falha fora do fluxo HTTP, como resposta de sucesso ilegível ou tempo esgotado</td>
+<td><code>exception</code>, <code>outcomeUnknown</code> (1.7.0)</td>
 </tr>
 </tbody>
 </table>
+<p>Na 1.7.0, uma resposta de erro que não é JSON (como o <code>401</code> em texto puro) chega como <code>TefIPRequestException</code> com o status; na 1.6.0 chegava como <code>TefIPUnexpectedException</code>.</p>
+<h3 id="resultado-desconhecido-na-versao-publicada-160">Resultado desconhecido na versão publicada (1.6.0)</h3>
+<p>Guarde o <code>referenceId</code>, o valor e a modalidade antes de chamar <code>transaction.post</code>. Se houver falha de conexão, resposta ilegível, HTTP <code>408</code> ou erro <code>5xx</code>, mantenha o pedido pendente de conferência. A versão 1.6.0 ainda não expõe <code>outcomeUnknown</code>.</p>
+<p>Execute esta consulta quando a cobrança ficar sem confirmação. Use a referência da cobrança original.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">transaction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">transaction</span><span class="p">.</span><span class="kd">get</span><span class="p">(</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">  </span><span class="nl">referenceId:</span><span class="w"> </span><span class="s1">&#39;PEDIDO-1001&#39;</span><span class="p">,</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="p">);</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="n">print</span><span class="p">(</span><span class="n">transaction</span><span class="p">.</span><span class="n">transactionStatus</span><span class="p">);</span>
+</code></pre></div>
+<p>Confira o valor, a modalidade e o estado retornados. Uma consulta que falha ou responde <code>404</code> deixa a cobrança pendente de conferência no terminal ou na adquirente. Veja <a href="../sdks/#resultado-desconhecido">Resultado desconhecido</a>.</p>
+<h3 id="resultado-desconhecido-170">Resultado desconhecido (1.7.0)</h3>
+<p>Em <code>transaction.post</code> e <code>reversal.post</code>, <code>outcomeUnknown</code> é <code>true</code> quando a cobrança ou o estorno podem ter acontecido: falha de conexão, HTTP <code>408</code> ou <code>5xx</code>, resposta ilegível. O único <code>503</code> tratado como resultado conhecido é o do próprio terminal ocupado, <code>{"code":503,"message":...}</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="k">const</span><span class="w"> </span><span class="n">referenceId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;PEDIDO-1001&#39;</span><span class="p">;</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">  </span><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">transaction</span><span class="p">.</span><span class="n">post</span><span class="p">(</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="w">    </span><span class="nl">transactionRequest:</span><span class="w"> </span><span class="n">TransactionRequestModel</span><span class="p">(</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="w">      </span><span class="nl">type:</span><span class="w"> </span><span class="n">TefIPTransactionType</span><span class="p">.</span><span class="n">pix</span><span class="p">,</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="w">      </span><span class="nl">amount:</span><span class="w"> </span><span class="m">10.50</span><span class="p">,</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="w">      </span><span class="nl">referenceId:</span><span class="w"> </span><span class="n">referenceId</span><span class="p">,</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="w">    </span><span class="p">),</span>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="w">    </span><span class="nl">callerName:</span><span class="w"> </span><span class="s1">&#39;Caixa 1&#39;</span><span class="p">,</span>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="w">  </span><span class="p">);</span>
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="p">}</span><span class="w"> </span><span class="kd">on</span><span class="w"> </span><span class="n">TefIPRequestException</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">e</span><span class="p">.</span><span class="n">outcomeUnknown</span><span class="p">)</span><span class="w"> </span><span class="k">rethrow</span><span class="p">;</span>
+<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a><span class="w">  </span><span class="kd">final</span><span class="w"> </span><span class="n">transaction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">transaction</span><span class="p">.</span><span class="kd">get</span><span class="p">(</span><span class="nl">referenceId:</span><span class="w"> </span><span class="n">referenceId</span><span class="p">);</span>
+<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a><span class="w">  </span><span class="n">print</span><span class="p">(</span><span class="n">transaction</span><span class="p">.</span><span class="n">transactionStatus</span><span class="p">);</span>
+<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a><span class="p">}</span><span class="w"> </span><span class="kd">on</span><span class="w"> </span><span class="n">TefIPUnexpectedException</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">e</span><span class="p">.</span><span class="n">outcomeUnknown</span><span class="p">)</span><span class="w"> </span><span class="k">rethrow</span><span class="p">;</span>
+<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a><span class="w">  </span><span class="kd">final</span><span class="w"> </span><span class="n">transaction</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kd">await</span><span class="w"> </span><span class="n">TefIP</span><span class="p">.</span><span class="n">instance</span><span class="p">.</span><span class="n">transaction</span><span class="p">.</span><span class="kd">get</span><span class="p">(</span><span class="nl">referenceId:</span><span class="w"> </span><span class="n">referenceId</span><span class="p">);</span>
+<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a><span class="w">  </span><span class="n">print</span><span class="p">(</span><span class="n">transaction</span><span class="p">.</span><span class="n">transactionStatus</span><span class="p">);</span>
+<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a><span class="p">}</span>
+</code></pre></div>
+<p>Nunca repita uma cobrança ou um estorno automaticamente. Com resultado desconhecido, leia a transação com <code>transaction.get(referenceId:)</code> e confira valor e tipo; veja <a href="../sdks/">SDKs</a>.</p>
+<hr />
+<h2 id="valores-e-validacoes">Valores e validações</h2>
+<p>Na 1.7.0, o SDK lança <code>ArgumentError</code> e não envia nada quando:</p>
+<ul>
+<li>o <code>amount</code> de <code>transaction.post</code> ou do <code>CardPaymentPayloadModel</code> de <code>CardRequestModel.payment</code> não é positivo ou tem mais de 2 casas decimais. O SDK nunca arredonda: envie o valor que o PDV já fechou;</li>
+<li>o <code>referenceId</code> de <code>transaction.get</code>, <code>transaction.post</code> ou <code>reversal.post</code> está vazio ou tem espaço, acento, <code>/</code>, <code>?</code>, <code>#</code> ou <code>%</code> (o terminal não decodifica esse caminho);</li>
+<li>o <code>itemId</code>, <code>paymentId</code>, <code>discountId</code> ou <code>additionId</code> das rotas de venda segue a mesma regra ou é <code>clear</code>;</li>
+<li>o <code>referenceId</code> de <code>card.get</code>, <code>card.delete</code> ou <code>card.complete</code> está vazio ou é <code>.</code> ou <code>..</code>;</li>
+<li>o <code>callerName</code> não tem de 1 a 64 caracteres entre letras sem acento, números, espaço, <code>.</code>, <code>_</code> e <code>-</code>.</li>
+</ul>
+<p><code>ArgumentError</code> é um <code>Error</code>, não uma <code>Exception</code>: <code>on TefIPRequestException</code> não o captura. Para conferir um valor antes de montar o pedido, use <code>TefIPMoney.toChargeAmount</code> (1.7.0), que aplica a mesma regra:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kd">final</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TefIPMoney</span><span class="p">.</span><span class="n">toChargeAmount</span><span class="p">(</span><span class="m">10.50</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;amount&#39;</span><span class="p">);</span><span class="w"> </span><span class="c1">// 10.5</span>
+</code></pre></div>
 <hr />
 <h2 id="referencia-de-enums">Referência de enums</h2>
 <h3 id="tefiptransactiontype"><code>TefIPTransactionType</code></h3>

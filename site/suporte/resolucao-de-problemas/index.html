@@ -1024,7 +1024,7 @@
   <span class="md-ellipsis">
     
   
-    Dart (Oficial)
+    Dart
   
 
     
@@ -1101,6 +1101,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../sdk-csharp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C#
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sdk-java/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../sdk-ruby/" class="md-nav__link">
         
   
@@ -1108,7 +1164,7 @@
   <span class="md-ellipsis">
     
   
-    Ruby
+    Ruby (HTTP)
   
 
     
@@ -1292,22 +1348,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#mensagens-de-erro-no-terminal" class="md-nav__link">
+  <a href="#mensagens-de-erro" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Mensagens de Erro no Terminal
+        Mensagens de Erro
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Mensagens de Erro no Terminal">
+    <nav class="md-nav" aria-label="Mensagens de Erro">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#terminal-busy-ocupado" class="md-nav__link">
+  <a href="#servidor-ocupado-503" class="md-nav__link">
     <span class="md-ellipsis">
       
-        "Terminal Busy" / "Ocupado"
+        Servidor ocupado (503)
       
     </span>
   </a>
@@ -1315,10 +1371,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#app-em-segundo-plano" class="md-nav__link">
+  <a href="#app-em-segundo-plano-503" class="md-nav__link">
     <span class="md-ellipsis">
       
-        "App em Segundo Plano"
+        App em segundo plano (503)
       
     </span>
   </a>
@@ -1406,22 +1462,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#mensagens-de-erro-no-terminal" class="md-nav__link">
+  <a href="#mensagens-de-erro" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Mensagens de Erro no Terminal
+        Mensagens de Erro
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Mensagens de Erro no Terminal">
+    <nav class="md-nav" aria-label="Mensagens de Erro">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#terminal-busy-ocupado" class="md-nav__link">
+  <a href="#servidor-ocupado-503" class="md-nav__link">
     <span class="md-ellipsis">
       
-        "Terminal Busy" / "Ocupado"
+        Servidor ocupado (503)
       
     </span>
   </a>
@@ -1429,10 +1485,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#app-em-segundo-plano" class="md-nav__link">
+  <a href="#app-em-segundo-plano-503" class="md-nav__link">
     <span class="md-ellipsis">
       
-        "App em Segundo Plano"
+        App em segundo plano (503)
       
     </span>
   </a>
@@ -1484,27 +1540,30 @@
 
 
 <h1 id="resolucao-de-problemas">Resolução de Problemas</h1>
-<p>Use este guia para resolver as situações mais comuns encontradas durante a instalação ou operação do TEF IP no dia-a-dia.</p>
+<p>Situações comuns na instalação e na operação do TEF IP.</p>
 <hr />
 <h2 id="checklist-de-conectividade">Checklist de Conectividade</h2>
 <p>Se o PDV não conseguir se comunicar com o TEF IP, verifique:</p>
 <ol>
-<li><strong>Rede</strong>: O terminal de pagamento e o computador do PDV estão na mesma rede Wi-Fi/CABO?</li>
-<li><strong>IP</strong>: O IP configurado no seu sistema PDV é o mesmo que aparece na tela do app TEF IP?</li>
-<li><strong>Basic Auth</strong>: O usuário e a senha configurados no seu sistema estão corretos?</li>
-<li><strong>Firewall</strong>: Se estiver usando Windows, a porta <code>9050</code> está aberta para conexões de entrada?</li>
+<li><strong>Rede:</strong> o terminal de pagamento e o computador do PDV estão na mesma rede (Wi-Fi ou cabo)?</li>
+<li><strong>IP e porta:</strong> o endereço configurado no PDV é o mesmo que aparece na tela <strong>Servidores</strong> do app? Se a porta <code>9050</code> estiver ocupada, o TEF IP usa outra porta livre.</li>
+<li><strong>Ativação:</strong> o terminal está ativado? Sem ativação, o servidor fica parado.</li>
+<li><strong>Basic Auth:</strong> o usuário e a senha configurados no seu sistema são os mesmos de <strong>Configurações</strong>, tela <strong>API</strong>?</li>
+<li><strong>Firewall:</strong> no Windows, a porta usada pelo TEF IP está liberada para conexões de entrada?</li>
 </ol>
 <hr />
-<h2 id="mensagens-de-erro-no-terminal">Mensagens de Erro no Terminal</h2>
-<h3 id="terminal-busy-ocupado">"Terminal Busy" / "Ocupado"</h3>
+<h2 id="mensagens-de-erro">Mensagens de Erro</h2>
+<h3 id="servidor-ocupado-503">Servidor ocupado (503)</h3>
+<p>Mensagem: <code>Aplicativo ocupado realizando outra operação, tente mais tarde!</code></p>
 <ul>
-<li><strong>Causa</strong>: Outra operação (pagamento ou impressão) está em andamento.</li>
-<li><strong>Solução</strong>: Aguarde o término da operação atual. Se o terminal parecer travado, use <code>POST /restart</code> ou reinicie o app manualmente.</li>
+<li><strong>Causa:</strong> outra operação (pagamento, estorno, impressão ou gravação de configurações) está em andamento. A API responde <code>503</code>.</li>
+<li><strong>Solução:</strong> aguarde o término da operação atual; <code>GET /info</code> mostra <code>isBusy</code>. Veja <a href="../../comportamento/#servidor-ocupado">Servidor ocupado</a>.</li>
 </ul>
-<h3 id="app-em-segundo-plano">"App em Segundo Plano"</h3>
+<h3 id="app-em-segundo-plano-503">App em segundo plano (503)</h3>
+<p>Mensagem: <code>Aplicativo em segundo plano. Abra o app para concluir o pagamento.</code></p>
 <ul>
-<li><strong>Causa</strong>: O operador minimizou o app TEF IP.</li>
-<li><strong>Solução</strong>: Abra o app TEF IP no terminal. Verifique se as notificações estão habilitadas para o app.</li>
+<li><strong>Causa:</strong> o app TEF IP estava minimizado e não voltou ao primeiro plano em 15 segundos. No estorno, a mensagem termina com "concluir o estorno".</li>
+<li><strong>Solução:</strong> abra o app TEF IP no terminal e reenvie. Veja <a href="../../comportamento/#app-em-segundo-plano">App em segundo plano</a>.</li>
 </ul>
 <hr />
 <h2 id="coletando-evidencias-com-logs">Coletando evidências com logs</h2>
@@ -1517,11 +1576,17 @@
 <p>Veja os exemplos completos em <a href="../../api/logs/">Logs</a>.</p>
 <hr />
 <h2 id="como-usar-o-restart">Como usar o <code>/restart</code></h2>
-<p>O endpoint <code>POST /restart</code> é uma ferramenta poderosa. Ele força a reinicialização dos serviços internos do servidor sem precisar fechar o app manualmente.</p>
-<p>Use quando:
-*   O terminal não responder a novos comandos de venda mesmo estando ocioso.
-*   Houver erros persistentes de comunicação com a adquirente (Stone/Rede/Getnet).
-*   Você alterar configurações críticas de rede no app.</p>
+<p><code>POST /restart</code> reinicia o aplicativo TEF IP inteiro. Funciona só no Android; nas outras plataformas responde <code>403</code> com a mensagem "Reinicialização disponível apenas para dispositivos móveis". A rota responde mesmo com o terminal ocupado.</p>
+<p>Use quando:</p>
+<ul>
+<li>O terminal não responder a novos comandos mesmo estando ocioso.</li>
+<li>Houver erros persistentes de comunicação com a adquirente.</li>
+<li>Você alterar configurações de rede no app.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Cobrança em andamento</p>
+<p>Não reinicie durante uma cobrança ou um estorno. Se reiniciar, consulte <code>GET /transaction/{referenceId}</code> antes de cobrar de novo.</p>
+</div>
 
 
 

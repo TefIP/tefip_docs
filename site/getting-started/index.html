@@ -552,10 +552,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#windows-emulador-desenvolvimentotestes" class="md-nav__link">
+  <a href="#windows-emulador-para-desenvolvimento-e-testes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Windows (Emulador — desenvolvimento/testes)
+        Windows (emulador, para desenvolvimento e testes)
       
     </span>
   </a>
@@ -563,10 +563,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#emulador-apk-android-emulador-desenvolvimentotestes" class="md-nav__link">
+  <a href="#emulador-apk-android-para-desenvolvimento-e-testes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Emulador (APK Android) (Emulador — desenvolvimento/testes)
+        Emulador (APK Android, para desenvolvimento e testes)
       
     </span>
   </a>
@@ -575,6 +575,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ativando-o-terminal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ativando o terminal
+      
+    </span>
+  </a>
   
 </li>
       
@@ -1200,7 +1211,7 @@
   <span class="md-ellipsis">
     
   
-    Dart (Oficial)
+    Dart
   
 
     
@@ -1277,6 +1288,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../sdk-csharp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C#
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sdk-java/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../sdk-ruby/" class="md-nav__link">
         
   
@@ -1284,7 +1351,7 @@
   <span class="md-ellipsis">
     
   
-    Ruby
+    Ruby (HTTP)
   
 
     
@@ -1509,10 +1576,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#windows-emulador-desenvolvimentotestes" class="md-nav__link">
+  <a href="#windows-emulador-para-desenvolvimento-e-testes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Windows (Emulador — desenvolvimento/testes)
+        Windows (emulador, para desenvolvimento e testes)
       
     </span>
   </a>
@@ -1520,10 +1587,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#emulador-apk-android-emulador-desenvolvimentotestes" class="md-nav__link">
+  <a href="#emulador-apk-android-para-desenvolvimento-e-testes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Emulador (APK Android) (Emulador — desenvolvimento/testes)
+        Emulador (APK Android, para desenvolvimento e testes)
       
     </span>
   </a>
@@ -1532,6 +1599,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ativando-o-terminal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ativando o terminal
+      
+    </span>
+  </a>
   
 </li>
       
@@ -1586,62 +1664,105 @@
 
 
 <h1 id="primeiros-passos">Primeiros Passos</h1>
-<p>Este guia leva você da instalação até a primeira resposta real do terminal de pagamento. Ao final, você terá o servidor rodando e confirmará que ele responde às suas requisições — pronto para começar a integrar os endpoints de pagamento.</p>
+<p>Este guia vai da instalação até a primeira resposta do terminal de pagamento: servidor rodando e respondendo às suas requisições.</p>
 <h2 id="pre-requisitos">Pré-requisitos</h2>
 <ul>
-<li><strong>Hardware:</strong> terminal Android compatível (veja os <a href="../#adquirentes-suportados">adquirentes suportados</a>) <strong>ou</strong> computador com Windows 10 ou superior</li>
+<li><strong>Hardware:</strong> terminal Android compatível (veja os <a href="../#adquirentes-suportados">adquirentes suportados</a>) ou computador com Windows 10 ou superior</li>
 <li><strong>Rede local:</strong> o PDV e o terminal devem estar na mesma rede (ou usar <code>localhost</code> quando o TEF IP rodar na mesma máquina)</li>
+<li><strong>Internet na ativação:</strong> a ativação do terminal consulta o servidor TEF IP</li>
 </ul>
 <h3 id="no-terminal-adquirente-smartpos">No Terminal Adquirente (SmartPOS)</h3>
 <ol>
-<li><strong>Conectividade</strong>: O terminal deve estar na mesma rede Wi-Fi que o PDV.</li>
-<li><strong>IP Estático</strong>: Recomenda-se configurar um IP fixo para o terminal no roteador para evitar que o PDV perca a conexão.</li>
-<li><strong>Apps de Apoio</strong>: Garanta que as dependências externas listadas na tabela acima estejam instaladas e atualizadas.</li>
-<li><strong>Permissões</strong>: Ao abrir o TEF IP pela primeira vez, aceite todas as permissões de rede, telefone e armazenamento.</li>
+<li><strong>Conectividade:</strong> o terminal deve estar na mesma rede Wi-Fi que o PDV.</li>
+<li><strong>IP estático:</strong> configure um IP fixo para o terminal no roteador para que o PDV não perca a conexão.</li>
+<li><strong>Apps de apoio:</strong> garanta que os apps do adquirente listados em <a href="../suporte/versoes/#versoes-disponiveis">Versões</a> estejam instalados e atualizados.</li>
+<li><strong>Permissões:</strong> ao abrir o TEF IP pela primeira vez, aceite as permissões que o app pedir (por exemplo, notificações e câmera para ler o QR Code de ativação).</li>
 </ol>
 <h3 id="no-windows-emulador">No Windows (Emulador)</h3>
 <ol>
-<li><strong>Porta 9050</strong>: Certifique-se de que a porta <code>9050</code> está aberta no Firewall do Windows para conexões de entrada.</li>
-<li><strong>Basic Auth</strong>: Configure o usuário e a senha em <strong>Configurações → API</strong>.</li>
-<li><strong>Visual C++ Redistributable</strong>: Pode ser necessário para a execução do app em algumas versões do Windows.</li>
+<li><strong>Porta 9050:</strong> libere a porta <code>9050</code> no Firewall do Windows para conexões de entrada.</li>
+<li><strong>Basic Auth:</strong> configure o usuário e a senha em <strong>Configurações</strong>, tela <strong>API</strong>.</li>
 </ol>
 <hr />
 <h2 id="instalacao">Instalação</h2>
 <h3 id="terminais-android-adquirentes">Terminais Android (Adquirentes)</h3>
-<p>A instalação em terminais físicos é feita diretamente pela loja ou canal de distribuição do seu adquirente — o processo varia para cada um:</p>
+<p>A instalação em terminais físicos é feita pela loja ou canal de distribuição do seu adquirente, e o processo varia para cada um:</p>
 <ul>
 <li><strong>Stone:</strong> distribuído pela Stone via portal de parceiros.</li>
 <li><strong>Getnet:</strong> distribuído pela Getnet via canal de desenvolvedores.</li>
 <li><strong>Rede:</strong> distribuído pela Rede via canal de parceiros.</li>
 </ul>
-<p>Caso encontre alguma dificuldade, entre em contato com o nosso <a href="https://wa.me/551533243333?text=Ol%C3%A1%2C+tenho+interesse+em+come%C3%A7ar+a+usar+o+TEF+IP+e+preciso+de+mais+informa%C3%A7%C3%B5es.">SUPORTE</a>.</p>
-<h3 id="windows-emulador-desenvolvimentotestes">Windows <em>(Emulador — desenvolvimento/testes)</em></h3>
+<p>Caso encontre alguma dificuldade, entre em contato com o nosso <a href="https://wa.me/551533243333?text=Ol%C3%A1%2C+tenho+interesse+em+come%C3%A7ar+a+usar+o+TEF+IP+e+preciso+de+mais+informa%C3%A7%C3%B5es.">suporte</a>.</p>
+<h3 id="windows-emulador-para-desenvolvimento-e-testes">Windows (emulador, para desenvolvimento e testes)</h3>
 <ol>
-<li>Baixe o instalador <code>.exe</code> na <a href="../emulator/#download">página do Emulador</a>.</li>
-<li>Execute o instalador e siga o assistente de instalação.</li>
-<li>Ao final, o TEF IP será registrado como serviço do Windows e iniciará automaticamente.</li>
+<li>Obtenha o instalador <code>TefIPSetup.exe</code> (veja a <a href="../emulator/#download">página do Emulador</a>).</li>
+<li>Execute o instalador e siga o assistente.</li>
+<li>Ao final, marque a opção de abrir o TEF IP ou abra-o pelo menu Iniciar.</li>
 </ol>
+<p>O TEF IP no Windows é um aplicativo comum: não é instalado como serviço e não inicia com o Windows. Deixe-o aberto enquanto usar a API.</p>
 <div class="admonition info">
 <p class="admonition-title">Build com emulador</p>
-<p>O instalador Windows disponível nas releases inclui o emulador de hardware — ideal para desenvolvimento e testes sem terminal físico. Para uso em produção, utilize o app distribuído pelo seu adquirente no terminal Android correspondente.</p>
+<p>O instalador Windows inclui o emulador de hardware, para desenvolvimento e testes sem terminal físico. Para uso em produção, utilize o app distribuído pelo seu adquirente no terminal Android correspondente.</p>
 </div>
-<h3 id="emulador-apk-android-emulador-desenvolvimentotestes">Emulador (APK Android) <em>(Emulador — desenvolvimento/testes)</em></h3>
-<p>O APK Android disponível na <a href="../emulator/#download">página do Emulador</a> é o build com emulador de hardware — destinado a <strong>desenvolvimento e testes</strong> sem terminal físico.</p>
+<h3 id="emulador-apk-android-para-desenvolvimento-e-testes">Emulador (APK Android, para desenvolvimento e testes)</h3>
+<p>O APK Android disponível na <a href="../emulator/#download">página do Emulador</a> é o build com emulador de hardware, destinado a desenvolvimento e testes sem terminal físico.</p>
 <div class="admonition warning">
 <p class="admonition-title">Não usar em produção</p>
-<p>Este APK <strong>não deve ser instalado em terminais físicos de produção</strong>. Para terminais físicos, obtenha o app pelo canal do seu adquirente conforme descrito acima.</p>
+<p>Este APK não deve ser instalado em terminais físicos de produção. Para terminais físicos, obtenha o app pelo canal do seu adquirente, como descrito acima.</p>
 </div>
+<h2 id="ativando-o-terminal">Ativando o terminal</h2>
+<p>Na primeira abertura, depois da apresentação do app, o TEF IP pede a ativação. Enquanto o terminal não estiver ativado, o servidor HTTP fica parado.</p>
+<div class="admonition note">
+<p class="admonition-title">Vídeos de demonstração</p>
+<p>Os vídeos de ativação usam códigos e cadastros fictícios.</p>
+</div>
+<p>Vídeo: primeira abertura. As quatro telas de apresentação, até o botão <strong>Ativar terminal</strong>.</p>
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../assets/videos/tefip-zerado-primeira-abertura.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+<ol>
+<li>Na tela <strong>Ative seu terminal</strong>, digite o código do terminal (25 caracteres).</li>
+<li>Ou, no Android, toque em <strong>Ler QR Code</strong> e aponte a câmera para o QR Code exibido no painel TEF IP.</li>
+<li>Toque em <strong>Ativar terminal</strong>.</li>
+</ol>
+<p>O código fica no painel TEF IP: em <strong>Terminais</strong>, abra o terminal ou cadastre um em <strong>Novo terminal</strong>. O link <strong>Onde encontrar o código</strong>, na tela de ativação, mostra esse caminho e um QR Code para abrir o painel.</p>
+<p>Vídeo: no painel TEF IP, cadastro em <strong>Novo terminal</strong>, código de ativação com QR Code e detalhe do terminal.</p>
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../assets/videos/painel-cadastrar-e-abrir-terminal.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+<p>Vídeo: na tela de ativação, o link <strong>Onde encontrar o código</strong> abre o passo a passo, o QR Code e o botão para abrir o painel.</p>
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../assets/videos/tefip-zerado-onde-encontrar-codigo-ativacao.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+<p>Vídeo: digitação do código na tela de ativação e chegada à tela inicial.</p>
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../assets/videos/tefip-ativar-terminal-pelo-codigo-do-painel.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
 <h2 id="iniciando-o-servidor">Iniciando o servidor</h2>
-<p>Se for o primeiro acesso, a inicialização automática já estará ativa.</p>
+<p>Depois da ativação, o servidor inicia automaticamente (opção padrão).</p>
 <p>Para verificar os servidores ativos:</p>
 <ol>
 <li>Abra o aplicativo TEF IP no terminal.</li>
-<li>Acesse a seção <strong>Servidores</strong> na tela inicial.</li>
-<li>Se não aparecer na tela inicial, abra o menu → <strong>Configurações → Servidores</strong>.</li>
+<li>Toque no botão <strong>Servidores</strong> da tela inicial.</li>
+<li>Se o botão não aparecer, abra o menu lateral, toque em <strong>Configuração</strong> e depois em <strong>Servidores</strong>.</li>
 </ol>
-<p>Nessa tela é possível visualizar os IPs detectados e executar ações como reiniciar ou parar os serviços.</p>
-<p>A porta padrão é <code>9050</code> e o servidor usa HTTP por padrão. Se habilitar HTTPS nas configurações do servidor, use
-<code>https://</code> nos exemplos. Uma falha ao carregar o certificado ou a chave impede a inicialização HTTPS.</p>
+<p>Nessa tela aparecem os endereços e portas em uso, com os botões <strong>Iniciar todos</strong>, <strong>Parar todos</strong> e <strong>Reiniciar todos</strong>.</p>
+<p>Vídeo: parar e iniciar os servidores. <strong>Parar todos</strong> e <strong>Iniciar todos</strong> alternam os endereços entre parado e ativo; depois, a tela <strong>Servidores</strong> é reaberta pelo menu, em <strong>Configuração</strong>.</p>
+<video controls preload="metadata" playsinline width="100%">
+  <source src="../assets/videos/servidores-parar-iniciar-e-reabrir.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+<p>A porta preferida é <code>9050</code>. Se ela estiver ocupada, o TEF IP usa outra porta livre: confira a porta real na tela <strong>Servidores</strong>. A porta preferida e o endereço de rede ficam em <strong>Configurações</strong>, tela <strong>Rede</strong>.</p>
+<p>O servidor usa HTTP por padrão. Se ativar <strong>Usar HTTPS</strong> em <strong>Configurações</strong>, tela <strong>Rede</strong>, use <code>https://</code> nos exemplos. Uma falha ao carregar o certificado ou a chave impede a inicialização HTTPS.</p>
 <p><img alt="GIF do TEF IP entrando nos servidores ativos" src="../assets/gif/emulador-terminal-entrar-servidores.gif" style="display: block; margin: 0 auto;" /></p>
 <h2 id="verificando-a-conexao">Verificando a conexão</h2>
 <div class="admonition warning">
@@ -1668,38 +1789,34 @@
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">// TODO: pacote JavaScript ainda não criado — usando fetch diretamente</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kd">const</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="s1">&#39;http://localhost:9050/status&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nx">headers</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="s1">&#39;Authorization&#39;</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Basic &#39;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">btoa</span><span class="p">(</span><span class="s1">&#39;admin:1234&#39;</span><span class="p">),</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="p">},</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">});</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="kd">const</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">data</span><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kd">const</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="s1">&#39;http://localhost:9050/status&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nx">headers</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="s1">&#39;Authorization&#39;</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Basic &#39;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">btoa</span><span class="p">(</span><span class="s1">&#39;admin:1234&#39;</span><span class="p">),</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">});</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="kd">const</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">();</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">data</span><span class="p">);</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="cp">&lt;?php</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1">// TODO: pacote PHP ainda não criado — usando curl diretamente</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nv">$ch</span> <span class="o">=</span> <span class="nb">curl_init</span><span class="p">(</span><span class="s1">&#39;http://localhost:9050/status&#39;</span><span class="p">);</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nb">curl_setopt</span><span class="p">(</span><span class="nv">$ch</span><span class="p">,</span> <span class="nx">CURLOPT_USERPWD</span><span class="p">,</span> <span class="s1">&#39;admin:1234&#39;</span><span class="p">);</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">curl_setopt</span><span class="p">(</span><span class="nv">$ch</span><span class="p">,</span> <span class="nx">CURLOPT_RETURNTRANSFER</span><span class="p">,</span> <span class="k">true</span><span class="p">);</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nv">$response</span> <span class="o">=</span> <span class="nb">json_decode</span><span class="p">(</span><span class="nb">curl_exec</span><span class="p">(</span><span class="nv">$ch</span><span class="p">),</span> <span class="k">true</span><span class="p">);</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nb">curl_close</span><span class="p">(</span><span class="nv">$ch</span><span class="p">);</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nb">print_r</span><span class="p">(</span><span class="nv">$response</span><span class="p">);</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nv">$ch</span> <span class="o">=</span> <span class="nb">curl_init</span><span class="p">(</span><span class="s1">&#39;http://localhost:9050/status&#39;</span><span class="p">);</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">curl_setopt</span><span class="p">(</span><span class="nv">$ch</span><span class="p">,</span> <span class="nx">CURLOPT_USERPWD</span><span class="p">,</span> <span class="s1">&#39;admin:1234&#39;</span><span class="p">);</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nb">curl_setopt</span><span class="p">(</span><span class="nv">$ch</span><span class="p">,</span> <span class="nx">CURLOPT_RETURNTRANSFER</span><span class="p">,</span> <span class="k">true</span><span class="p">);</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nv">$response</span> <span class="o">=</span> <span class="nb">json_decode</span><span class="p">(</span><span class="nb">curl_exec</span><span class="p">(</span><span class="nv">$ch</span><span class="p">),</span> <span class="k">true</span><span class="p">);</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">print_r</span><span class="p">(</span><span class="nv">$response</span><span class="p">);</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># TODO: pacote Ruby ainda não criado — usando Net::HTTP diretamente</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">require</span><span class="w"> </span><span class="s1">&#39;net/http&#39;</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">require</span><span class="w"> </span><span class="s1">&#39;json&#39;</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">uri</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">URI</span><span class="p">(</span><span class="s1">&#39;http://localhost:9050/status&#39;</span><span class="p">)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">req</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">Net</span><span class="o">::</span><span class="no">HTTP</span><span class="o">::</span><span class="no">Get</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">uri</span><span class="p">)</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">req</span><span class="o">.</span><span class="n">basic_auth</span><span class="p">(</span><span class="s1">&#39;admin&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;1234&#39;</span><span class="p">)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">Net</span><span class="o">::</span><span class="no">HTTP</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">uri</span><span class="o">.</span><span class="n">hostname</span><span class="p">,</span><span class="w"> </span><span class="n">uri</span><span class="o">.</span><span class="n">port</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">|</span><span class="n">h</span><span class="o">|</span><span class="w"> </span><span class="n">h</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">req</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">JSON</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">body</span><span class="p">)</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nb">puts</span><span class="w"> </span><span class="n">data</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">require</span><span class="w"> </span><span class="s1">&#39;net/http&#39;</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">require</span><span class="w"> </span><span class="s1">&#39;json&#39;</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">uri</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">URI</span><span class="p">(</span><span class="s1">&#39;http://localhost:9050/status&#39;</span><span class="p">)</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">req</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">Net</span><span class="o">::</span><span class="no">HTTP</span><span class="o">::</span><span class="no">Get</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">uri</span><span class="p">)</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">req</span><span class="o">.</span><span class="n">basic_auth</span><span class="p">(</span><span class="s1">&#39;admin&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;1234&#39;</span><span class="p">)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">Net</span><span class="o">::</span><span class="no">HTTP</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">uri</span><span class="o">.</span><span class="n">hostname</span><span class="p">,</span><span class="w"> </span><span class="n">uri</span><span class="o">.</span><span class="n">port</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">|</span><span class="n">h</span><span class="o">|</span><span class="w"> </span><span class="n">h</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">req</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">JSON</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">body</span><span class="p">)</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nb">puts</span><span class="w"> </span><span class="n">data</span>
 </code></pre></div>
 </div>
 </div>
@@ -1712,13 +1829,13 @@
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">}</span>
 </code></pre></div>
 <h2 id="proximos-passos">Próximos passos</h2>
-<p>Com o servidor respondendo, o caminho natural é:</p>
+<p>Com o servidor respondendo, siga para:</p>
 <ol>
-<li><strong><a href="../comportamento/">Comportamento</a></strong> — entenda como o servidor lida com operações simultâneas, app em segundo plano e autenticação antes de integrar os endpoints.</li>
-<li><strong><a href="../api/transaction/">Transações</a></strong> — processe pagamentos e estornos.</li>
-<li><strong><a href="../api/sale/">Vendas</a></strong> — monte carrinho com itens e múltiplas formas de pagamento.</li>
-<li><strong><a href="../api/card/">Fila de Ordens</a></strong> — deixe cobranças, impressões e perguntas para o operador executar no terminal.</li>
-<li><strong><a href="../api/swagger/">Swagger UI</a></strong> — explore e teste todos os endpoints diretamente no terminal.</li>
+<li><a href="../comportamento/">Comportamento</a>: como o servidor lida com operações simultâneas, app em segundo plano e autenticação.</li>
+<li><a href="../api/transaction/">Transações</a>: pagamentos e estornos.</li>
+<li><a href="../api/sale/">Vendas</a>: carrinho com itens e várias formas de pagamento.</li>
+<li><a href="../api/card/">Fila de Ordens</a>: cobranças, impressões e perguntas para o operador executar no terminal.</li>
+<li><a href="../api/swagger/">Swagger UI</a>: explore e teste os endpoints no próprio terminal.</li>
 </ol>
 
 
