@@ -435,25 +435,6 @@ Vídeo: exibir texto. O operador executa a ordem `display_text`, fecha a tela e 
     echo $order->status->value, PHP_EOL; // pending
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/card')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = {
-      referenceId: 'PDV-PAG-001',
-      type: 'payment',
-      description: 'Mesa 12',
-      payload: { amount: 60.00, tPag: '03' }
-    }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -637,21 +618,6 @@ Ocorre quando não há ordem com esse `referenceId` neste terminal, quando a ord
     echo $order->result?->charge?->nsu, PHP_EOL;
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-    require 'erb'
-
-    reference_id = ERB::Util.url_encode('PDV-0091')
-    uri = URI("http://localhost:9050/card/#{reference_id}")
-    req = Net::HTTP::Get.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -758,21 +724,6 @@ A ordem com `status` `cancelled`, também quando ela já estava cancelada. Mesmo
     echo $order->status->value, PHP_EOL; // cancelled
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-    require 'erb'
-
-    reference_id = ERB::Util.url_encode('PDV-0091')
-    uri = URI("http://localhost:9050/card/#{reference_id}")
-    req = Net::HTTP::Delete.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -873,21 +824,6 @@ Vídeo: concluir por fora do terminal. O PDV cria uma ordem pendente, conclui po
     <?php
     $order = $tefip->card->complete('PDV-0093');
     var_export($order->result?->resolvedExternally); // true
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-    require 'erb'
-
-    reference_id = ERB::Util.url_encode('PDV-0093')
-    uri = URI("http://localhost:9050/card/#{reference_id}/complete")
-    req = Net::HTTP::Post.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
     ```
 
 === "Java"

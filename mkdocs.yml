@@ -77,7 +77,6 @@ nav:
     - PHP: sdk-php.md
     - C#: sdk-csharp.md
     - Java: sdk-java.md
-    - Ruby (HTTP): sdk-ruby.md
   - Suporte e Operações:
     - Versões: suporte/versoes.md
     - Resolução de Problemas: suporte/resolucao-de-problemas.md

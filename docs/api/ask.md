@@ -229,23 +229,6 @@ Os vídeos de cada tipo estão em [Vídeos por tipo de entrada](#videos-por-tipo
     echo $answer->value, PHP_EOL;
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/ask')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = {
-      parameters: { buttonText: 'Confirmar' },
-      question: { type: 'CPF', question: 'Informe seu CPF' },
-    }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -594,26 +577,6 @@ JSON malformado também retorna `400`, com `"message": "Requisição inválida: 
     }
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/ask/form')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = {
-      parameters: { buttonText: 'Próximo' },
-      questions: [
-        { id: 1, question: 'Nome', type: 'TEXT' },
-        { id: 2, question: 'CPF',  type: 'CPF'  },
-      ],
-    }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -722,19 +685,6 @@ Não há corpo na requisição.
     ```php
     <?php
     $tefip->askCancel->post();
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/ask/cancel')
-    req = Net::HTTP::Post.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
     ```
 
 === "Java"

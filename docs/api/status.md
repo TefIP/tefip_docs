@@ -97,19 +97,6 @@ Verifica se o servidor está no ar e retorna o tempo de atividade do aplicativo.
     echo $status->uptimeSeconds, PHP_EOL;
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/status')
-    req = Net::HTTP::Get.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -224,19 +211,6 @@ Retorna informações detalhadas sobre o aplicativo e o dispositivo, incluindo o
     echo "{$info->appName} v{$info->version}, isBusy: {$isBusy}", PHP_EOL;
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/info')
-    req = Net::HTTP::Get.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -330,19 +304,6 @@ Mesma estrutura de `GET /status`. A resposta é montada antes do reinício, ent�
     <?php
     $result = $tefip->restart->post();
     echo $result->status, PHP_EOL;
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/restart')
-    req = Net::HTTP::Post.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
     ```
 
 === "Java"

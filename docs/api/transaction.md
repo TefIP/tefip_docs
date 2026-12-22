@@ -287,20 +287,6 @@ Nos dois casos de `503`, nada foi enviado à adquirente.
     echo $result->cAut, PHP_EOL; // preenchido em crédito/débito
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/transaction')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json', 'X-Caller-Name' => 'Caixa Loja 1')
-    req.basic_auth('admin', '1234')
-    req.body = { tPag: '17', amount: 50.00, referenceId: 'pedido-001' }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -457,19 +443,6 @@ Array com os registros do histórico. Cada registro tem os mesmos campos retorna
     }
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/transaction')
-    req = Net::HTTP::Get.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -617,20 +590,6 @@ Versões anteriores do TEF IP respondem `500` em vez de `404` para um `reference
     echo $transaction->chargeOrigin?->value, PHP_EOL; // api
     echo $transaction->chargeIdentification, PHP_EOL; // Caixa Loja 1
     echo $transaction->cancelledAt?->format(DATE_ATOM), PHP_EOL; // DateTimeImmutable, null sem estorno
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    reference_id = 'pedido-001'
-    uri = URI("http://localhost:9050/transaction/#{reference_id}")
-    req = Net::HTTP::Get.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
     ```
 
 === "Java"
@@ -797,20 +756,6 @@ Mesmas mensagens de `POST /transaction`; em segundo plano, a mensagem termina co
         callerName: 'Caixa Loja 1', // opcional, enviado como X-Caller-Name
     );
     echo $result->nsu, PHP_EOL;
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    reference_id = 'pedido-001'
-    uri = URI("http://localhost:9050/transaction/#{reference_id}/reversal")
-    req = Net::HTTP::Post.new(uri, 'X-Caller-Name' => 'Caixa Loja 1')
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
     ```
 
 === "Java"

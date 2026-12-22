@@ -149,19 +149,6 @@ Vídeo: outra gravação da mesma consulta. A resposta aparece como uma lista co
     }
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/logs?level=error&source=http&limit=50&search=timeout')
-    req = Net::HTTP::Get.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -284,18 +271,6 @@ Os mesmos filtros de `GET /logs` são aceitos, exceto `search` e `includeDetails
     file_put_contents('tefip_logs.zip', $zipBytes);
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-
-    uri = URI('http://localhost:9050/logs/zip/download?level=error&limit=200')
-    req = Net::HTTP::Get.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    File.binwrite('tefip_logs.zip', res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -387,24 +362,6 @@ data: {"id":1043,"level":"info","source":"http","message":"POST /transaction 200
     foreach ($tefip->log->stream() as $log) {
         echo "[{$log->level->value}] {$log->message}", PHP_EOL;
     }
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-
-    uri = URI('http://localhost:9050/logs/stream')
-    req = Net::HTTP::Get.new(uri)
-    req.basic_auth('admin', '1234')
-
-    Net::HTTP.start(uri.hostname, uri.port) do |http|
-      http.request(req) do |res|
-        res.read_body do |chunk|
-          puts chunk
-        end
-      end
-    end
     ```
 
 === "Java"

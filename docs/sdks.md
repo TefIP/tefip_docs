@@ -13,7 +13,6 @@ Os SDKs do TEF IP são opcionais. A API continua sendo HTTP puro com Basic Auth,
 | PHP | [`tefip/sdk`](https://packagist.org/packages/tefip/sdk) (Packagist) | 1.0.0 | [SDK PHP](sdk-php.md) | [php_tefip](https://github.com/TefIP/php_tefip) |
 | C# / .NET | [`TefIP.Sdk`](https://www.nuget.org/packages/TefIP.Sdk) (NuGet) | 1.0.0 | [SDK C#](sdk-csharp.md) | [cs_tefip](https://github.com/TefIP/cs_tefip) |
 | Java / Kotlin | [`br.com.tefip:tefip-sdk`](https://central.sonatype.com/artifact/br.com.tefip/tefip-sdk) (Maven Central) | 1.0.0 | [SDK Java](sdk-java.md) | [java_tefip](https://github.com/TefIP/java_tefip) |
-| Ruby | - | Sem pacote oficial | [Ruby por HTTP](sdk-ruby.md) | - |
 
 O código de todos os SDKs fica na organização [TefIP no GitHub](https://github.com/TefIP), sob licença MIT.
 
@@ -52,8 +51,8 @@ Use sempre um `referenceId` novo por cobrança e guarde-o junto do pedido antes 
 | PDV ou backend em PHP | `tefip/sdk` |
 | PDV em .NET (Windows Forms, WPF, ASP.NET) | `TefIP.Sdk` |
 | PDV em Java, Kotlin ou Android | `br.com.tefip:tefip-sdk` |
-| Outra linguagem, ou prova de conceito | HTTP direto (cURL, fetch, curl, Net::HTTP) |
+| Outra linguagem, ou prova de conceito | HTTP direto (cURL ou o cliente HTTP da linguagem) |
 
 Um sistema na nuvem não alcança o terminal na rede da loja. Nesse caso, ative a **Comunicação remota** no terminal e use o endereço do relay mostrado ali como URL base em qualquer SDK. Pelo relay, o download do zip de logs, o stream de logs e as ordens da fila cujo `referenceId` contém `/` não estão disponíveis.
 
-A [referência da API](api/transaction.md) traz exemplos em cURL, Dart, JavaScript, PHP, Ruby, Java, Kotlin e C#. Os de Dart, JavaScript, PHP, Java, Kotlin e C# usam os SDKs oficiais; cURL e Ruby chamam a API direto por HTTP.
+A [referência da API](api/transaction.md) traz exemplos em cURL, Dart, JavaScript, PHP, Java, Kotlin e C#. Os de Dart, JavaScript, PHP, Java, Kotlin e C# usam os SDKs oficiais; o cURL chama a API direto por HTTP.

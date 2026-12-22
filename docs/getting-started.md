@@ -176,20 +176,6 @@ Use o endpoint `GET /status` para confirmar que o servidor está respondendo:
     echo $status->uptimeSeconds, PHP_EOL;
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/status')
-    req = Net::HTTP::Get.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    puts data
-    ```
-
 === "Java"
 
     ```java

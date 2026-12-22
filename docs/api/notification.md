@@ -144,23 +144,6 @@ Retornada pelas versões do terminal sem suporte a notificações locais (hoje, 
     ));
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/notification')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = {
-      title: 'Novo pagamento',
-      message: 'Restaure o aplicativo para processar',
-    }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java

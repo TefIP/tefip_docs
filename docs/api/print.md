@@ -145,21 +145,6 @@ Bytes binários da imagem, enviados diretamente no corpo da requisição.
     $tefip->printImage->post($imageData);
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    image_data = File.binread('comprovante.png')
-    uri = URI('http://localhost:9050/print/image')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/octet-stream')
-    req.basic_auth('admin', '1234')
-    req.body = image_data
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -328,24 +313,6 @@ A estrutura dos elementos não é validada antes da impressão.
     ]);
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/print/text')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = [
-      { line: { content: 'COMPROVANTE', customization: { font_size: 20, font_style: { bold: true }, alignment: 1 } } },
-      { line: { divider: true } },
-      { line: { content: 'Obrigado!', customization: { font_size: 14, alignment: 1 } } },
-    ].to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -491,21 +458,6 @@ XML malformado também responde `500`, com `{ "code": -1, "message": "Erro inesp
     $tefip->printXml->post($xml);
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    xml = File.read('nota-fiscal.xml')
-    uri = URI('http://localhost:9050/print/xml')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'text/xml')
-    req.basic_auth('admin', '1234')
-    req.body = xml
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -616,21 +568,6 @@ Texto puro com as tags ACBr. As tags não diferenciam maiúsculas de minúsculas
     ```php
     <?php
     $tefip->printAcbr->post("</ce><n>TEF IP</n>\n</ae>Obrigado pela compra!\n</linha_simples>");
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    layout = "</ce><n>TEF IP</n>\n</ae>Obrigado pela compra!\n</linha_simples>"
-    uri = URI('http://localhost:9050/print/acbr')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'text/plain')
-    req.basic_auth('admin', '1234')
-    req.body = layout
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
     ```
 
 === "Java"

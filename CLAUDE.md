@@ -34,7 +34,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Integration Tab Template
 
-Every endpoint page must include an **Integration Examples** section using `pymdownx.tabbed`. All eight tabs must always be present, in this order, with **exactly** these names (case-sensitive; they drive `content.tabs.link` sync across pages). The Dart, JavaScript, PHP, Java, Kotlin and C# tabs use the official SDKs (`dart_tefip`, `@tefip/sdk`, `tefip/sdk`, `br.com.tefip:tefip-sdk` for Java and Kotlin, `TefIP.Sdk`); cURL and Ruby call HTTP directly. Compile or type check every SDK snippet against the published package, never running it against a terminal. Every PHP block starts with `<?php`, even a fragment, or it loses syntax highlighting. No tab carries a TODO comment:
+Every endpoint page must include an **Integration Examples** section using `pymdownx.tabbed`. All seven tabs must always be present, in this order, with **exactly** these names (case-sensitive; they drive `content.tabs.link` sync across pages). The Dart, JavaScript, PHP, Java, Kotlin and C# tabs use the official SDKs (`dart_tefip`, `@tefip/sdk`, `tefip/sdk`, `br.com.tefip:tefip-sdk` for Java and Kotlin, `TefIP.Sdk`); only cURL calls HTTP directly. Compile or type check every SDK snippet against the published package, never running it against a terminal. Every PHP block starts with `<?php`, even a fragment, or it loses syntax highlighting. No tab carries a TODO comment:
 
 ```markdown
 === "cURL"
@@ -89,20 +89,6 @@ Every endpoint page must include an **Integration Examples** section using `pymd
     );
 
     $status = $tefip->status->get();
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/endpoint')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = { key: 'value' }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
     ```
 
 === "Java"
@@ -200,7 +186,7 @@ Ao escrever exemplos Dart, prefira os modelos e accessors reais do SDK:
    !!! warning "Autenticação"
        Use as credenciais configuradas no TEF IP. Veja a seção Autenticação da API em `docs/comportamento.md`.
    ```
-4. **Nomes de tab consistentes:** use exatamente `cURL`, `Dart`, `JavaScript`, `PHP`, `Ruby`, `Java`, `Kotlin`, `C#` em todo o site para que o `content.tabs.link` sincronize corretamente.
+4. **Nomes de tab consistentes:** use exatamente `cURL`, `Dart`, `JavaScript`, `PHP`, `Java`, `Kotlin`, `C#` em todo o site para que o `content.tabs.link` sincronize corretamente.
 5. **Idioma:** toda a documentação é escrita em **português do Brasil**.
 6. **Sem setas nem travessões:** nada de `→`, `←`, `⇒`, `—` ou `–` em prosa, títulos, tabelas, links ou comentários de código. Caminho de menu vira texto ("em **Configurações**, abra **API**"); célula vazia de tabela é `-`. Sintaxe de código e Mermaid (`-->`, `=>`, `->`) fica.
 7. **Tom:** direto e técnico, frases curtas. Sem frases de marketing ou enchimento ("e muito mais", "ideal para", "pronto para começar", "Clique aqui"), sem exclamação ou pergunta retórica em títulos e admonitions, sem emojis, negrito só para alerta real.
@@ -252,7 +238,6 @@ docs/
   sdk-php.md
   sdk-csharp.md
   sdk-java.md
-  sdk-ruby.md
   assets/
   api/
     erros.md

@@ -30,11 +30,11 @@ Site de documentação pública da API do [TEF IP](https://github.com/TefIP), um
 | [API: Swagger](https://tefip.github.io/tefip_docs/api/swagger/) | Documentação OpenAPI interativa disponível no próprio terminal |
 | [Integração com DJMonitor](https://tefip.github.io/tefip_docs/api/djmonitor/) | Configuração do DJMonitor e do DJPDV |
 | [Integração com Xpos](https://tefip.github.io/tefip_docs/api/xpos/) | Configuração do Xpos |
-| [SDKs](https://tefip.github.io/tefip_docs/sdks/) | SDKs Dart, JavaScript, PHP, C#, Java e Ruby |
+| [SDKs](https://tefip.github.io/tefip_docs/sdks/) | SDKs Dart, JavaScript, PHP, C# e Java |
 | [Versões](https://tefip.github.io/tefip_docs/suporte/versoes/) | Builds por adquirente e versão do SDK Dart |
 | [Resolução de problemas](https://tefip.github.io/tefip_docs/suporte/resolucao-de-problemas/) | Conectividade, mensagens de erro, logs e `/restart` |
 
-Os exemplos de integração das páginas da API estão em **cURL, Dart, JavaScript, PHP e Ruby**.
+Os exemplos de integração das páginas da API estão em **cURL, Dart, JavaScript, PHP, Java, Kotlin e C#**.
 
 ---
 
@@ -81,7 +81,7 @@ docs/
   emulator.md               emulador para testes sem hardware
   comportamento.md          regras do servidor (ocupado, segundo plano, autenticação, relay)
   sdks.md                   visão geral dos SDKs
-  sdk-dart.md · sdk-js.md · sdk-php.md · sdk-csharp.md · sdk-java.md · sdk-ruby.md
+  sdk-dart.md · sdk-js.md · sdk-php.md · sdk-csharp.md · sdk-java.md
   assets/                   imagens, GIFs e diagramas
   api/
     erros.md                códigos HTTP e formato de erro

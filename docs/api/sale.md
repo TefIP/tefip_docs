@@ -205,19 +205,6 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
     echo "Total: {$coupon->summary->total}", PHP_EOL;
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale')
-    req = Net::HTTP::Get.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -353,20 +340,6 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
     echo 'Itens: ', count($coupon->items), PHP_EOL;
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = { customerName: 'João Silva', sellerName: 'Maria' }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -448,20 +421,6 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
     $tefip->sale->patch(new SaleData(customerName: 'Maria Souza'));
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale')
-    req = Net::HTTP::Patch.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = { customerName: 'Maria Souza' }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -529,19 +488,6 @@ Retorna o cupom completo (`SaleCoupon`) já esvaziado (ver [Forma das respostas]
     ```php
     <?php
     $tefip->sale->clear();
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale/clear')
-    req = Net::HTTP::Delete.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
     ```
 
 === "Java"
@@ -691,23 +637,6 @@ Retorna o item criado (mesmo formato do corpo da requisição).
         total: 9.50,
     ));
     echo $item->id, PHP_EOL;
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale/item')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = {
-      id: 'item-001', code: '7891234567890', description: 'Coca-Cola 350ml',
-      quantity: 2, unitPrice: 5.00, discount: 0.50, total: 9.50,
-    }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
     ```
 
 === "Java"
@@ -864,20 +793,6 @@ Retorna o item atualizado (mesmo formato do corpo da requisição).
     ));
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale/item/item-001')
-    req = Net::HTTP::Patch.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = { code: '7891234567890', description: 'Coca-Cola 350ml', quantity: 3, unitPrice: 5.00, discount: 0.50, total: 14.50 }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -982,19 +897,6 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
     $tefip->saleItem->clear();
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale/item/clear')
-    req = Net::HTTP::Delete.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -1074,19 +976,6 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
     $tefip->saleItem->delete('item-001');
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale/item/item-001')
-    req = Net::HTTP::Delete.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -1160,19 +1049,6 @@ Retorna o cupom completo (`SaleCoupon`) com o item marcado como `canceled: true`
     ```php
     <?php
     $tefip->saleItem->cancel('item-001');
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale/item/item-001/cancel')
-    req = Net::HTTP::Post.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
     ```
 
 === "Java"
@@ -1317,20 +1193,6 @@ Retorna o pagamento criado (mesmo formato do corpo, com `tPag` numérico).
     echo $payment->id, PHP_EOL;
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale/payment')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = { id: 'pgto-001', tPag: '17', value: 50.00 }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -1454,20 +1316,6 @@ Retorna o pagamento atualizado (com `tPag` numérico).
     ));
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale/payment/pgto-001')
-    req = Net::HTTP::Patch.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = { tPag: '03', value: 50.00 }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -1553,19 +1401,6 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
     $tefip->salePayment->clear();
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale/payment/clear')
-    req = Net::HTTP::Delete.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -1639,19 +1474,6 @@ Retorna o cupom completo (`SaleCoupon`, ver [Forma das respostas](#forma-das-res
     ```php
     <?php
     $tefip->salePayment->delete('pgto-001');
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale/payment/pgto-001')
-    req = Net::HTTP::Delete.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
     ```
 
 === "Java"
@@ -1762,20 +1584,6 @@ Retorna o desconto criado (mesmo formato do corpo).
     echo $discount->id, PHP_EOL;
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale/discount')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = { id: 'desc-001', description: 'Cupom 10%', value: 5.00 }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -1867,20 +1675,6 @@ Vídeo: atualizar a descrição e o valor de um desconto.
     ));
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale/discount/desc-001')
-    req = Net::HTTP::Patch.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = { description: 'Cupom 15%', value: 7.50 }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -1963,24 +1757,6 @@ Vídeo: remover todos os descontos.
     <?php
     $tefip->saleDiscount->delete('desc-001');
     $tefip->saleDiscount->clear();
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    def delete(path)
-      uri = URI("http://localhost:9050#{path}")
-      req = Net::HTTP::Delete.new(uri)
-      req.basic_auth('admin', '1234')
-      res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-      JSON.parse(res.body)
-    end
-
-    delete('/sale/discount/desc-001')
-    data = delete('/sale/discount/clear')
     ```
 
 === "Java"
@@ -2094,20 +1870,6 @@ Retorna o acréscimo criado (mesmo formato do corpo).
     echo $addition->id, PHP_EOL;
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale/addition')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = { id: 'acrs-001', description: 'Taxa de serviço 10%', value: 4.50 }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -2199,20 +1961,6 @@ Vídeo: atualizar a descrição e o valor de um acréscimo.
     ));
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale/addition/acrs-001')
-    req = Net::HTTP::Patch.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = { description: 'Taxa de serviço 10%', value: 6.00 }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -2295,24 +2043,6 @@ Vídeo: remover todos os acréscimos.
     <?php
     $tefip->saleAddition->delete('acrs-001');
     $tefip->saleAddition->clear();
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    def delete(path)
-      uri = URI("http://localhost:9050#{path}")
-      req = Net::HTTP::Delete.new(uri)
-      req.basic_auth('admin', '1234')
-      res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-      JSON.parse(res.body)
-    end
-
-    delete('/sale/addition/acrs-001')
-    data = delete('/sale/addition/clear')
     ```
 
 === "Java"
@@ -2425,20 +2155,6 @@ O corpo pode ser omitido. Os padrões da tabela valem quando um corpo é enviado
     ));
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale/finalize')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = { message: 'Obrigado pela compra!', showMessage: true }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -2530,19 +2246,6 @@ Mesmo formato e mesmos padrões de `POST /sale/finalize`.
     ```php
     <?php
     $tefip->saleCancel->post();
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/sale/cancel')
-    req = Net::HTTP::Post.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
     ```
 
 === "Java"

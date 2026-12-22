@@ -118,20 +118,6 @@ Qualquer cliente HTTP funciona. Exemplo de um PIX de R$ 50,00:
     ));
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/transaction')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = { 'tPag' => '17', amount: 50.00, referenceId: 'pedido-001' }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -214,7 +200,6 @@ Não encontrou seu terminal? Fale com o suporte: novos modelos entram como um no
 | PHP | [`tefip/sdk`](https://packagist.org/packages/tefip/sdk) | Disponível |
 | C# / .NET | [`TefIP.Sdk`](https://www.nuget.org/packages/TefIP.Sdk) | Disponível |
 | Java / Kotlin | [`br.com.tefip:tefip-sdk`](https://central.sonatype.com/artifact/br.com.tefip/tefip-sdk) | Disponível |
-| Ruby | - | Sem pacote oficial no momento |
 
 Veja [SDKs](sdks.md) para instalação e regras comuns a todos.
 

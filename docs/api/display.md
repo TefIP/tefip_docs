@@ -166,21 +166,6 @@ Qualquer formato de imagem que o terminal consiga ler é aceito (PNG, JPG, GIF, 
     $tefip->displayImage->post($imageData);
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    image_data = File.binread('imagem.png')
-    uri = URI('http://localhost:9050/display/image')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/octet-stream')
-    req.basic_auth('admin', '1234')
-    req.body = image_data
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -272,20 +257,6 @@ Qualquer formato de imagem que o terminal consiga ler é aceito (PNG, JPG, GIF, 
         image: 'https://example.com/promocao.png', // ou a imagem em base64
         showCloseButton: true,
     ));
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/display/image')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = { image: 'https://example.com/promocao.png', showCloseButton: true }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
     ```
 
 === "Java"
@@ -439,26 +410,6 @@ Sem `content`, a resposta é `500` com `{ "code": -1, "message": "Erro inesperad
         backgroundColor: '#FFFFFF',
         showCloseButton: true,
     ));
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/display/text')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = {
-      content: [
-        { line: { content: 'Bem-vindo!', customization: { font_size: 24, font_style: { bold: true }, alignment: 1 } } },
-      ],
-      backgroundColor: '#FFFFFF',
-      showCloseButton: true,
-    }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
     ```
 
 === "Java"
@@ -648,29 +599,6 @@ Sem `images` ou com `transition` fora da tabela, a resposta é `500` com `{ "cod
     ));
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-    require 'base64'
-
-    img1 = Base64.strict_encode64(File.binread('imagem1.png'))
-    img2 = Base64.strict_encode64(File.binread('imagem2.png'))
-
-    uri = URI('http://localhost:9050/display/carousel')
-    req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
-    req.basic_auth('admin', '1234')
-    req.body = {
-      images: [img1, img2],
-      intervalMs: 3000,
-      transition: 'fade',
-      backgroundColor: '#000000',
-    }.to_json
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -786,19 +714,6 @@ Vídeo: limpar o display. Com um texto na tela, a chamada volta à tela inicial.
     $tefip->displayClear->post();
     ```
 
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/display/clear')
-    req = Net::HTTP::Post.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
-    ```
-
 === "Java"
 
     ```java
@@ -870,19 +785,6 @@ Vídeo: voltar à tela anterior. Uma imagem é aberta sobre um texto; a chamada 
     ```php
     <?php
     $tefip->displayPop->post();
-    ```
-
-=== "Ruby"
-
-    ```ruby
-    require 'net/http'
-    require 'json'
-
-    uri = URI('http://localhost:9050/display/pop')
-    req = Net::HTTP::Post.new(uri)
-    req.basic_auth('admin', '1234')
-    res = Net::HTTP.start(uri.hostname, uri.port) { |h| h.request(req) }
-    data = JSON.parse(res.body)
     ```
 
 === "Java"
