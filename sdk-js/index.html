@@ -256,7 +256,7 @@
           
   
   
-  API Reference
+  Referência da API
 
         </a>
       </li>
@@ -453,6 +453,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../primeira-venda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Primeira venda com cobrança
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../emulator/" class="md-nav__link">
         
   
@@ -539,7 +567,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Referência da API
   
 
     
@@ -555,7 +583,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    API Reference
+    Referência da API
   
 
           </label>
@@ -1578,7 +1606,7 @@
 </tr>
 </tbody>
 </table>
-<p>No Node.js, para HTTPS com o certificado do terminal, use <code>nodeTransport({ ca })</code>. No navegador, uma página HTTPS não chama um terminal HTTP (conteúdo misto) e o Basic Auth entre origens é bloqueado; use o DJ Local Agent (<code>dj_local_agent</code>) ou o seu servidor.</p>
+<p>No Node.js, para HTTPS com o certificado do terminal, use <code>nodeTransport({ ca })</code>. No navegador, uma página HTTPS não chama um terminal HTTP (conteúdo misto). Com Basic Auth configurado no terminal, a chamada de outra origem também falha: o <code>OPTIONS</code> que o navegador envia antes não leva credenciais e recebe <code>401</code>. Use o DJ Local Agent (<code>dj_local_agent</code>) ou o seu servidor.</p>
 <hr />
 <h2 id="cobranca-e-estorno">Cobrança e estorno</h2>
 <p>Os exemplos a seguir usam o cliente da seção Configuração. No PDV, guarde o <code>referenceId</code>, o valor e a modalidade junto ao pedido antes de enviar a cobrança.</p>
@@ -1601,7 +1629,7 @@
 <a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">transaction</span><span class="p">.</span><span class="nx">transactionStatus</span><span class="p">);</span>
 <a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="p">}</span>
 </code></pre></div>
-<p>Se a consulta retornar uma transação, confira o valor, a modalidade e o estado antes de atualizar o pedido. Se a consulta falhar ou retornar <code>404</code>, mantenha o pedido pendente de conferência no terminal ou na adquirente. Nunca reenvie a cobrança automaticamente. Veja <a href="../sdks/#resultado-desconhecido">Resultado desconhecido</a>.</p>
+<p>Se a cobrança ficar sem confirmação, siga os passos de conferência em <a href="../sdks/#resultado-desconhecido">Resultado desconhecido</a> antes de atualizar o pedido. Nunca reenvie a cobrança automaticamente.</p>
 <p>Execute o estorno separadamente, quando solicitado para uma cobrança aprovada. Se o resultado do estorno ficar desconhecido, consulte a mesma referência e verifique se o estado confirma o cancelamento.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">await</span><span class="w"> </span><span class="nx">tefip</span><span class="p">.</span><span class="nx">reversal</span><span class="p">.</span><span class="nx">post</span><span class="p">(</span><span class="s1">&#39;PEDIDO-1001&#39;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">callerName</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Gerente&#39;</span><span class="w"> </span><span class="p">});</span>
 </code></pre></div>

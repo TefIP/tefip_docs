@@ -258,7 +258,7 @@
           
   
   
-  API Reference
+  Referência da API
 
         </a>
       </li>
@@ -453,6 +453,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../primeira-venda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Primeira venda com cobrança
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../emulator/" class="md-nav__link">
         
   
@@ -544,7 +572,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Referência da API
   
 
     
@@ -560,7 +588,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    API Reference
+    Referência da API
   
 
           </label>
@@ -2656,14 +2684,14 @@
 
 
 <h1 id="venda">Venda</h1>
-<p>Endpoints para montar a venda na tela do terminal: abrir a venda, adicionar itens, pagamentos, descontos e acréscimos, e finalizar ou cancelar. A venda só mostra ao cliente o que está sendo vendido. A cobrança é feita à parte, em <code>POST /transaction</code>.</p>
+<p>Use <code>/sale</code> para mostrar ao cliente os itens, os pagamentos informados, os descontos e os acréscimos da venda. Abra a venda, atualize os dados e finalize ou cancele. Para cobrar, use <code>POST /transaction</code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Autenticação</p>
 <p>Use as credenciais configuradas no TEF IP. Veja <a href="../../comportamento/#autenticacao-da-api">Autenticação da API</a>.</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">Fluxo de venda</p>
-<p>Inicie a venda, adicione itens e pagamentos e, no fim, finalize ou cancele. Apenas uma venda pode estar ativa por vez.</p>
+<p>Inicie a venda, adicione itens e pagamentos e, no fim, finalize ou cancele. Apenas uma venda pode estar ativa por vez. Para o roteiro completo com a cobrança, veja <a href="../../primeira-venda/">Primeira venda com cobrança</a>.</p>
 </div>
 <hr />
 <h2 id="ciclo-de-vida-da-venda">Ciclo de vida da venda</h2>

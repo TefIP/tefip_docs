@@ -258,7 +258,7 @@
           
   
   
-  API Reference
+  Referência da API
 
         </a>
       </li>
@@ -453,6 +453,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../primeira-venda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Primeira venda com cobrança
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../emulator/" class="md-nav__link">
         
   
@@ -544,7 +572,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Referência da API
   
 
     
@@ -560,7 +588,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    API Reference
+    Referência da API
   
 
           </label>
@@ -1587,7 +1615,7 @@
   Seu navegador não consegue reproduzir este vídeo.
 </video>
 
-<p><strong>Query parameters</strong></p>
+<p><strong>Parâmetros de consulta</strong></p>
 <table>
 <thead>
 <tr>
@@ -1638,7 +1666,7 @@
 <td><code>includeDetails</code></td>
 <td>string</td>
 <td>Não</td>
-<td><code>false</code> omite <code>details</code> de cada registro. Qualquer outro valor, ou a ausência do parâmetro, inclui</td>
+<td><code>false</code> devolve <code>details</code> como <code>null</code> em cada registro e faz <code>search</code> procurar só em <code>message</code>. Qualquer outro valor, ou a ausência do parâmetro, inclui <code>details</code></td>
 </tr>
 </tbody>
 </table>
@@ -1829,7 +1857,7 @@
 <hr />
 <h2 id="get-logszipdownload">GET /logs/zip/download</h2>
 <p>Exporta os logs filtrados como um arquivo ZIP. O arquivo retornado contém <code>tefip_logs.log</code> em texto plano.</p>
-<p><strong>Query parameters</strong></p>
+<p><strong>Parâmetros de consulta</strong></p>
 <p>Os mesmos filtros de <code>GET /logs</code> são aceitos, exceto <code>search</code> e <code>includeDetails</code>.</p>
 <p><strong>Resposta 200</strong></p>
 <table>
@@ -1917,7 +1945,7 @@
 </div>
 <hr />
 <h2 id="get-logsstream">GET /logs/stream</h2>
-<p>Abre uma conexão SSE (Server-Sent Events) e envia um evento para cada log gerado enquanto a conexão estiver aberta. O evento traz o registro no mesmo formato de <code>GET /logs</code>.</p>
+<p>Acompanha os logs à medida que são gerados. O servidor mantém a conexão aberta e envia um evento para cada novo registro pelo protocolo SSE (Server-Sent Events). O evento traz o registro no mesmo formato de <code>GET /logs</code>.</p>
 <p><strong>Resposta</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>:&lt;1500 espaços&gt;
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>data: {&quot;id&quot;:1043,&quot;level&quot;:&quot;info&quot;,&quot;source&quot;:&quot;http&quot;,&quot;message&quot;:&quot;POST /transaction 200&quot;,&quot;details&quot;:null,&quot;createdAt&quot;:1718461800}

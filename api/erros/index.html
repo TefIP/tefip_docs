@@ -258,7 +258,7 @@
           
   
   
-  API Reference
+  Referência da API
 
         </a>
       </li>
@@ -453,6 +453,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../primeira-venda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Primeira venda com cobrança
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../emulator/" class="md-nav__link">
         
   
@@ -544,7 +572,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Referência da API
   
 
     
@@ -560,7 +588,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    API Reference
+    Referência da API
   
 
           </label>
@@ -1478,7 +1506,7 @@
 <tr>
 <td><code>400</code></td>
 <td>Bad Request</td>
-<td>O corpo da requisição (JSON, XML ou binário) é inválido, faltam campos obrigatórios, um valor está fora das regras (como <code>amount</code> em <code>POST /transaction</code>), o corpo em <code>/card</code> passa de 1 MiB ou o cabeçalho <code>X-Caller-Name</code> é inválido.</td>
+<td>O corpo da requisição (JSON, XML ou binário) é inválido, um valor está fora das regras (como <code>amount</code> em <code>POST /transaction</code>), o corpo em <code>/card</code> passa de 1 MiB ou o cabeçalho <code>X-Caller-Name</code> é inválido. Um campo ausente ou com tipo errado pode responder <code>500</code> em vez de <code>400</code>, conforme a rota.</td>
 </tr>
 <tr>
 <td><code>401</code></td>
@@ -1498,7 +1526,7 @@
 <tr>
 <td><code>409</code></td>
 <td>Conflict</td>
-<td>A operação conflita com o estado atual. Por exemplo: iniciar venda com outra aberta, reutilizar o <code>referenceId</code> de uma ordem da fila com outro corpo, criar uma ordem com o terminal não ativado, estorno na fila com referência de transação ambígua, cancelar uma ordem em execução ou já concluída, concluir uma ordem cancelada.</td>
+<td>A operação conflita com o estado atual. Veja os exemplos abaixo da tabela</td>
 </tr>
 <tr>
 <td><code>499</code></td>
@@ -1527,6 +1555,13 @@
 </tr>
 </tbody>
 </table>
+<p>A API responde <code>409</code> nas seguintes situações, entre outras:</p>
+<ul>
+<li>Já há uma venda aberta e o PDV tenta iniciar outra.</li>
+<li>O PDV tenta criar uma ordem em um terminal não ativado ou reutiliza o <code>referenceId</code> de uma ordem com outro corpo.</li>
+<li>A referência informada em uma ordem de estorno é ambígua.</li>
+<li>O PDV tenta cancelar uma ordem em execução ou já concluída, ou concluir uma ordem cancelada.</li>
+</ul>
 <hr />
 <h2 id="sugestoes-de-tratamento">Sugestões de Tratamento</h2>
 <ul>

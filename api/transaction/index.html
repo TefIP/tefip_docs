@@ -258,7 +258,7 @@
           
   
   
-  API Reference
+  Referência da API
 
         </a>
       </li>
@@ -453,6 +453,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../primeira-venda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Primeira venda com cobrança
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../emulator/" class="md-nav__link">
         
   
@@ -544,7 +572,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Referência da API
   
 
     
@@ -560,7 +588,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    API Reference
+    Referência da API
   
 
           </label>
@@ -1681,7 +1709,7 @@
 <td><code>referenceId</code></td>
 <td>string</td>
 <td style="text-align: center;">Não</td>
-<td>Identificador externo para conciliação, consulta e estorno. Use o número do pedido ou o UUID da venda, sem espaços, acentos, <code>/</code>, <code>?</code>, <code>#</code> ou <code>%</code>: o TEF IP não decodifica a referência na URL de consulta e de estorno. Uma referência já registrada no terminal responde <code>403</code></td>
+<td>Referência do seu sistema para conciliar, consultar ou estornar a transação. Veja as regras abaixo da tabela</td>
 </tr>
 <tr>
 <td><code>installments</code></td>
@@ -1703,6 +1731,7 @@
 </tr>
 </tbody>
 </table>
+<p>Como <code>referenceId</code>, use o número do pedido ou o UUID da venda, sem espaços, acentos, <code>/</code>, <code>?</code>, <code>#</code> ou <code>%</code>: o TEF IP não decodifica a referência nas URLs de consulta e de estorno. Se a referência já estiver registrada no terminal, a resposta é <code>403</code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">referenceId é necessário para estornos</p>
 <p>Se o PDV omitir <code>referenceId</code>, o TEF IP registra o NSU da adquirente como referência ou gera um UUID quando o NSU está vazio ou ausente. Consulte <code>GET /transaction</code> para obter a referência registrada.</p>
@@ -2299,6 +2328,7 @@
 </tr>
 </tbody>
 </table>
+<p>Depois de um estorno, <code>cnpj</code>, <code>cAut</code>, <code>tBand</code>, <code>tPag</code> e <code>txid</code> passam a mostrar os valores da resposta do estorno, que podem ser <code>null</code>. Guarde no seu sistema os valores retornados pela cobrança original.</p>
 <p><strong>Resposta 404</strong> (nenhuma transação com esse <code>referenceId</code>)</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="p">{</span>
 <a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="w">  </span><span class="nt">&quot;code&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">404</span><span class="p">,</span>
@@ -2306,7 +2336,7 @@
 <a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="p">}</span>
 </code></pre></div>
 <div class="admonition warning">
-<p class="admonition-title">Não encontrada não prova que não houve cobrança</p>
+<p class="admonition-title">Confirme o resultado antes de cobrar novamente</p>
 <p>O terminal grava a transação depois que a adquirente responde. Se a gravação falhar, a cobrança pode ter sido aprovada sem deixar registro. Quando a cobrança terminou sem resposta, confirme no terminal ou na adquirente antes de cobrar de novo.</p>
 </div>
 <p>Versões anteriores do TEF IP respondem <code>500</code> em vez de <code>404</code> para um <code>referenceId</code> inexistente.</p>

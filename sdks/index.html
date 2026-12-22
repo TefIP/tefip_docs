@@ -256,7 +256,7 @@
           
   
   
-  API Reference
+  Referência da API
 
         </a>
       </li>
@@ -453,6 +453,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../primeira-venda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Primeira venda com cobrança
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../emulator/" class="md-nav__link">
         
   
@@ -539,7 +567,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Referência da API
   
 
     
@@ -555,7 +583,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    API Reference
+    Referência da API
   
 
           </label>
@@ -1525,7 +1553,7 @@
 <h2 id="resultado-desconhecido">Resultado desconhecido</h2>
 <p>Guarde o <code>referenceId</code>, o valor e a modalidade junto ao pedido antes de enviar a cobrança. Se o resultado ficar desconhecido, consulte <code>GET /transaction/{referenceId}</code> e confira valor, modalidade e estado. Em um estorno, confira também se a transação já consta como cancelada.</p>
 <p>Se a consulta falhar, responder <code>404</code> ou mostrar um estado inconclusivo, mantenha o pedido pendente e confirme no terminal ou na adquirente. O terminal grava a transação depois da resposta da adquirente. Nunca repita a cobrança ou o estorno automaticamente.</p>
-<p>Use sempre um <code>referenceId</code> novo por cobrança e guarde-o junto do pedido antes de cobrar. O terminal recusa uma segunda cobrança com o mesmo <code>referenceId</code>.</p>
+<p>Use um <code>referenceId</code> novo para cada cobrança e guarde-o junto do pedido antes de cobrar. O terminal recusa com <code>403</code> um <code>referenceId</code> que já está gravado no histórico. Essa proteção não cobre uma cobrança que a adquirente aprovou e o terminal não conseguiu gravar: repetir a chamada nesse caso cobra o cliente de novo.</p>
 <hr />
 <h2 id="quando-usar-sdk">Quando usar SDK</h2>
 <table>
